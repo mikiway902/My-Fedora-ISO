@@ -1,5 +1,7 @@
 # TODO: My-Fedora-ISO
 
+[План и результаты разработки приложения My Fedora](PROGRESS.md)
+
 Полный чек-лист большого ТЗ лежит в [TASKS/megatask.md](TASKS/megatask.md).
 Здесь — краткое состояние.
 

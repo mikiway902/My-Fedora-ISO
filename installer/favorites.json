@@ -1,0 +1,912 @@
+{
+  "date": "2026-12-19",
+  "groups": {
+    "Браузеры и общение": {
+      "flatpak:org.chromium.Chromium": "Chromium",
+      "flatpak:io.github.Compass_Browser.Compass": "Compass Canary",
+      "flatpak:org.telegram.desktop": "Telegram",
+      "local:discord": "Discord",
+      "flatpak:cz.viceverse.serein": "Serein (nightly)"
+    },
+    "ИИ и ассистенты": {
+      "rpm:chatgpt": "ChatGPT",
+      "rpm:pi-desktop": "PI Desktop",
+      "rpm:deepseek-harness": "DeepSeek Harness (DSH Desktop)",
+      "cli:opencode": "OpenCode",
+      "cli:omp": "Oh My Pi",
+      "cli:llama": "llama.cpp",
+      "npm:rea-agents": "rea-agents"
+    },
+    "Офис, дизайн и САПР": {
+      "flatpak:ai.storyteller.artcraft-launcher": "ArtCraft Launcher",
+      "flatpak:ai.storyteller.cadcraft": "CADCraft",
+      "flatpak:ai.storyteller.deckcraft": "DeckCraft",
+      "flatpak:ai.storyteller.figcraft": "FigCraft",
+      "flatpak:ai.storyteller.gridcraft": "GridCraft",
+      "flatpak:ai.storyteller.pdfcraft": "PDFCraft",
+      "flatpak:io.tangencylabs.solidcraft": "SolidCraft",
+      "flatpak:ai.storyteller.wordcraft": "WordCraft",
+      "rpm:ascon-kompas-study-v25": "КОМПАС-3D v25 Учебная версия",
+      "rpm:ascon-polynom-library-24.0": "ПОЛИНОМ",
+      "local:mathcad15": "PTC Mathcad 15"
+    },
+    "Сеть и удалённый доступ": {
+      "rpm:happ": "Happ",
+      "rpm:tailscale": "Tailscale",
+      "rpm:qbittorrent": "qBittorrent",
+      "flatpak:com.anydesk.Anydesk": "AnyDesk",
+      "rpm:rudesktop": "RuDesktop",
+      "rpm:Sunshine": "Sunshine",
+      "flatpak:com.moonlight_stream.Moonlight": "Moonlight",
+      "rpm:gnome-connections": "Подключения GNOME",
+      "rpm:NetworkManager-openconnect-gnome": "OpenConnect для GNOME",
+      "rpm:NetworkManager-openvpn-gnome": "OpenVPN для GNOME",
+      "rpm:NetworkManager-ssh-gnome": "SSH для NetworkManager",
+      "rpm:samba-client": "Клиент Samba",
+      "rpm:cifs-utils": "Утилиты CIFS"
+    },
+    "Разработка": {
+      "rpm:code": "Visual Studio Code",
+      "rpm:git": "Git",
+      "rpm:nodejs22": "Node.js 22",
+      "rpm:nodejs22-npm": "npm для Node.js 22",
+      "rpm:gcc-c++": "GCC C++",
+      "rpm:gdb": "GDB",
+      "rpm:java-25-openjdk-devel": "OpenJDK 25",
+      "rpm:dotnet-sdk-8.0": ".NET SDK 8",
+      "cli:rustup": "Rustup",
+      "rpm:python3": "Python 3",
+      "profile:python-tools": "Python 3.14 · Jupyter, NumPy, pandas, PlatformIO и другие библиотеки",
+      "rpm:podman": "Podman",
+      "rpm:podman-docker": "Совместимость Podman с Docker CLI",
+      "rpm:podman-compose": "Podman Compose",
+      "flatpak:io.podman_desktop.PodmanDesktop": "Podman Desktop",
+      "rpm:toolbox": "Toolbx",
+      "cli:kubectl": "kubectl",
+      "rpm:binwalk": "Binwalk",
+      "rpm:radare2": "radare2",
+      "rpm:rizin": "Rizin",
+      "cli:ripgrep": "ripgrep",
+      "rpm:jq": "jq",
+      "rpm:rsync": "rsync",
+      "rpm:tree": "tree",
+      "rpm:dos2unix": "dos2unix",
+      "rpm:plocate": "plocate",
+      "rpm:nmap-ncat": "Ncat",
+      "rpm:whois": "whois",
+      "rpm:bind-utils": "Утилиты DNS"
+    },
+    "Фото, аудио и видео": {
+      "rpm:mpv": "mpv",
+      "rpm:deadbeef": "DeaDBeeF",
+      "rpm:decibels": "Аудиоплеер GNOME",
+      "rpm:showtime": "Видеоплеер GNOME",
+      "rpm:imv": "imv",
+      "rpm:loupe": "Просмотр изображений",
+      "rpm:snapshot": "Камера",
+      "rpm:ffmpeg": "FFmpeg",
+      "rpm:grim": "grim",
+      "rpm:slurp": "slurp",
+      "rpm:swappy": "Swappy"
+    },
+    "Файлы, диски и печать": {
+      "rpm:nautilus": "Файлы",
+      "rpm:papers": "Просмотр документов",
+      "rpm:sushi": "Быстрый просмотр Sushi",
+      "rpm:file-roller": "Менеджер архивов",
+      "rpm:7zip": "7-Zip",
+      "rpm:unrar": "UnRAR",
+      "rpm:zip": "ZIP",
+      "rpm:unzip": "UnZip",
+      "rpm:baobab": "Анализатор использования дисков",
+      "rpm:gnome-disk-utility": "Диски",
+      "rpm:btrfs-assistant": "Btrfs Assistant",
+      "rpm:compsize": "compsize",
+      "rpm:snapper": "Snapper",
+      "rpm:mediawriter": "Fedora Media Writer",
+      "rpm:system-config-printer": "Настройка принтеров",
+      "rpm:hplip-gui": "Инструменты HP",
+      "rpm:simple-scan": "Сканирование документов"
+    },
+    "Приложения GNOME": {
+      "flatpak:io.github.kolunmi.Bazaar": "Bazaar",
+      "flatpak:com.github.tchx84.Flatseal": "Flatseal",
+      "rpm:gnome-software": "Центр приложений",
+      "rpm:gnome-boxes": "Боксы",
+      "rpm:gnome-control-center": "Параметры",
+      "rpm:gnome-tweaks": "Дополнительные настройки",
+      "rpm:gnome-system-monitor": "Системный монитор",
+      "rpm:gnome-logs": "Журналы",
+      "rpm:ptyxis": "Терминал Ptyxis",
+      "rpm:gnome-text-editor": "Текстовый редактор",
+      "rpm:gnome-calculator": "Калькулятор",
+      "rpm:gnome-calendar": "Календарь",
+      "rpm:gnome-characters": "Символы",
+      "rpm:gnome-clocks": "Часы",
+      "rpm:gnome-contacts": "Контакты",
+      "rpm:gnome-font-viewer": "Шрифты",
+      "rpm:gnome-maps": "Карты",
+      "rpm:gnome-weather": "Погода",
+      "rpm:malcontent-control": "Родительский контроль",
+      "rpm:yelp": "Справка",
+      "rpm:gnome-tour": "Знакомство с GNOME"
+    },
+    "Расширения GNOME": {
+      "flatpak:com.mattjakeman.ExtensionManager": "Менеджер расширений",
+      "rpm:gnome-browser-connector": "Интеграция GNOME с браузером",
+      "rpm:gnome-shell-extension-appindicator": "AppIndicator",
+      "rpm:gnome-shell-extension-caffeine": "Caffeine",
+      "rpm:gnome-shell-extension-dash-to-dock": "Dash to Dock",
+      "gnome:add-to-desktop@tommimon.github.com": "Add to Desktop",
+      "gnome:clipboard-indicator@tudmotu.com": "Clipboard Indicator",
+      "gnome:just-perfection-desktop@just-perfection": "Just Perfection",
+      "gnome:oneclickbios@sao.studio": "One Click BIOS",
+      "gnome:quick-settings-audio-panel@rayzeq.github.io": "Quick Settings Audio Panel",
+      "gnome:ResourceBuzzLite@hridoybuzz.dev": "ResourceBuzz Lite",
+      "gnome:screencast.extra.feature@wissle.me": "Screencast Extra Features",
+      "gnome:tailscale-gnome-qs@tailscale-qs.github.io": "Tailscale Quick Settings",
+      "gnome:weatherpanel@attentivecoder": "Weather Panel"
+    }
+  },
+  "formerlyManual": [
+    "flatpak:io.github.Compass_Browser.Compass",
+    "local:discord",
+    "rpm:deepseek-harness"
+  ],
+  "manual": [
+    "rpm:ascon-kompas-study-v25",
+    "rpm:ascon-polynom-library-24.0",
+    "local:mathcad15",
+    "rpm:rudesktop",
+    "gnome:quick-settings-audio-panel@rayzeq.github.io",
+    "gnome:ResourceBuzzLite@hridoybuzz.dev"
+  ],
+  "presets": {
+    "rpm:deepseek-harness": {
+      "@deepseek-ai/dsh-subagent-codex": "Codex Subagent",
+      "@michengai/dsh-archive-manager": "Archive Manager",
+      "@michengai/dsh-skills-manager": "Skills Manager",
+      "dsh-better-sidebar": "Better Sidebar",
+      "dsh-claude-style": "Claude Style",
+      "dsh-client-auto-continue": "Auto Continue",
+      "dsh-free-search": "Free Search",
+      "dsh-ops": "DSH Ops",
+      "dsh-planning-with-files": "Planning with Files",
+      "dsh-pocket": "DSH Pocket",
+      "dsh-prompt-rewriter": "Prompt Rewriter",
+      "dsh-qwen38-local-qol": "Qwen 3.8 Local QoL",
+      "dsh-rewind-plugin": "Rewind"
+    },
+    "rpm:pi-desktop": {
+      "cn.star.skill-learning": "Skill Learning",
+      "pi.web-access": "Web Access",
+      "icedly.moyu-games": "Moyu Games",
+      "io.github.xideadev.skill-hub": "Skill Hub",
+      "pi.thinkrail": "ThinkRail",
+      "corripo.superagent-orchestrator": "Superagent Orchestrator",
+      "io.github.czp0312.subscription-quota": "Subscription Quota",
+      "io.github.jeasonloop.theme-craftdesk": "Craftdesk Theme"
+    },
+    "rpm:code": {
+      "anthropic.claude-code": "Claude Code",
+      "sst-dev.opencode": "OpenCode"
+    }
+  },
+  "extras": {
+    "extra:libreoffice": {
+      "title": "LibreOffice",
+      "group": "Офис и учёба",
+      "description": "Документы, электронные таблицы и презентации",
+      "flatpak": "org.libreoffice.LibreOffice",
+      "winget": "TheDocumentFoundation.LibreOffice"
+    },
+    "extra:obsidian": {
+      "title": "Obsidian",
+      "group": "Офис и учёба",
+      "description": "Заметки в Markdown со связями между страницами",
+      "flatpak": "md.obsidian.Obsidian",
+      "winget": "Obsidian.Obsidian"
+    },
+    "extra:joplin": {
+      "title": "Joplin",
+      "group": "Офис и учёба",
+      "description": "Блокноты, списки задач и синхронизация заметок",
+      "flatpak": "net.cozic.joplin_desktop",
+      "winget": "Joplin.Joplin"
+    },
+    "extra:zotero": {
+      "title": "Zotero",
+      "group": "Офис и учёба",
+      "description": "Научные статьи, цитаты и списки литературы",
+      "flatpak": "org.zotero.Zotero",
+      "winget": "DigitalScholar.Zotero"
+    },
+    "extra:calibre": {
+      "title": "Calibre",
+      "group": "Офис и учёба",
+      "description": "Библиотека и преобразование электронных книг",
+      "flatpak": "com.calibre_ebook.calibre",
+      "winget": "calibre.calibre"
+    },
+    "extra:pdfarranger": {
+      "title": "PDF Arranger",
+      "group": "Офис и учёба",
+      "description": "Объединение PDF и перестановка страниц",
+      "flatpak": "com.github.jeromerobert.pdfarranger",
+      "winget": "PDFArranger.PDFArranger"
+    },
+    "extra:rnote": {
+      "title": "Rnote",
+      "group": "Офис и учёба",
+      "description": "Рукописные конспекты и пометки на PDF",
+      "flatpak": "com.github.flxzt.rnote",
+      "winget": "flxzt.rnote"
+    },
+    "extra:freecad": {
+      "title": "FreeCAD",
+      "group": "Инженерия и моделирование",
+      "description": "Параметрические 3D-модели деталей и чертежи",
+      "flatpak": "org.freecad.FreeCAD",
+      "winget": "FreeCAD.FreeCAD"
+    },
+    "extra:kicad": {
+      "title": "KiCad",
+      "group": "Инженерия и моделирование",
+      "description": "Электрические схемы и печатные платы",
+      "flatpak": "org.kicad.KiCad",
+      "winget": "KiCad.KiCad"
+    },
+    "extra:openscad": {
+      "title": "OpenSCAD",
+      "group": "Инженерия и моделирование",
+      "description": "Построение 3D-моделей с помощью кода",
+      "flatpak": "org.openscad.OpenSCAD",
+      "winget": "OpenSCAD.OpenSCAD",
+      "linuxX64Only": true
+    },
+    "extra:blender": {
+      "title": "Blender",
+      "group": "Инженерия и моделирование",
+      "description": "3D-моделирование, анимация и рендеринг",
+      "flatpak": "org.blender.Blender",
+      "winget": "BlenderFoundation.Blender",
+      "linuxX64Only": true
+    },
+    "extra:drawio": {
+      "title": "draw.io",
+      "group": "Инженерия и моделирование",
+      "description": "Блок-схемы, диаграммы и схемы сетей",
+      "flatpak": "com.jgraph.drawio.desktop",
+      "winget": "JGraph.Draw"
+    },
+    "extra:gimp": {
+      "title": "GIMP",
+      "group": "Графика и фото",
+      "description": "Ретушь фотографий и работа со слоями",
+      "flatpak": "org.gimp.GIMP",
+      "winget": "GIMP.GIMP.3"
+    },
+    "extra:krita": {
+      "title": "Krita",
+      "group": "Графика и фото",
+      "description": "Цифровая живопись и иллюстрации",
+      "flatpak": "org.kde.krita",
+      "winget": "KDE.Krita"
+    },
+    "extra:inkscape": {
+      "title": "Inkscape",
+      "group": "Графика и фото",
+      "description": "Векторная графика и редактирование SVG",
+      "flatpak": "org.inkscape.Inkscape",
+      "winget": "Inkscape.Inkscape"
+    },
+    "extra:darktable": {
+      "title": "darktable",
+      "group": "Графика и фото",
+      "description": "Проявка RAW и обработка серий фотографий",
+      "flatpak": "org.darktable.Darktable",
+      "winget": "darktable.darktable"
+    },
+    "extra:pinta": {
+      "title": "Pinta",
+      "group": "Графика и фото",
+      "description": "Простое рисование и правка изображений",
+      "flatpak": "com.github.PintaProject.Pinta",
+      "winget": "Pinta.Pinta"
+    },
+    "extra:obs": {
+      "title": "OBS Studio",
+      "group": "Запись и мультимедиа",
+      "description": "Запись экрана и прямые трансляции",
+      "flatpak": "com.obsproject.Studio",
+      "winget": "OBSProject.OBSStudio",
+      "linuxX64Only": true
+    },
+    "extra:kdenlive": {
+      "title": "Kdenlive",
+      "group": "Запись и мультимедиа",
+      "description": "Монтаж видео на нескольких дорожках",
+      "flatpak": "org.kde.kdenlive",
+      "winget": "KDE.Kdenlive"
+    },
+    "extra:audacity": {
+      "title": "Audacity",
+      "group": "Запись и мультимедиа",
+      "description": "Запись и редактирование звука",
+      "flatpak": "org.audacityteam.Audacity",
+      "winget": "Audacity.Audacity"
+    },
+    "extra:handbrake": {
+      "title": "HandBrake",
+      "group": "Запись и мультимедиа",
+      "description": "Сжатие и конвертация видео",
+      "flatpak": "fr.handbrake.ghb",
+      "winget": "HandBrake.HandBrake",
+      "linuxX64Only": true
+    },
+    "extra:vlc": {
+      "title": "VLC",
+      "group": "Запись и мультимедиа",
+      "description": "Воспроизведение видео, музыки и сетевых потоков",
+      "flatpak": "org.videolan.VLC",
+      "winget": "VideoLAN.VLC"
+    },
+    "extra:musescore": {
+      "title": "MuseScore Studio",
+      "group": "Запись и мультимедиа",
+      "description": "Набор нот и воспроизведение партитур",
+      "flatpak": "org.musescore.MuseScore",
+      "winget": "Musescore.Musescore"
+    },
+    "extra:dbeaver": {
+      "title": "DBeaver Community",
+      "group": "Инструменты разработчика",
+      "description": "SQL-запросы и управление базами данных",
+      "flatpak": "io.dbeaver.DBeaverCommunity",
+      "winget": "DBeaver.DBeaver.Community"
+    },
+    "extra:postman": {
+      "title": "Postman",
+      "group": "Инструменты разработчика",
+      "description": "Проверка API и коллекции HTTP-запросов",
+      "flatpak": "com.getpostman.Postman",
+      "winget": "Postman.Postman"
+    },
+    "extra:godot": {
+      "title": "Godot Engine",
+      "group": "Инструменты разработчика",
+      "description": "Создание 2D- и 3D-игр",
+      "flatpak": "org.godotengine.Godot",
+      "winget": "GodotEngine.GodotEngine"
+    },
+    "extra:vscodium": {
+      "title": "VSCodium",
+      "group": "Инструменты разработчика",
+      "description": "Редактор кода на базе Code OSS",
+      "flatpak": "com.vscodium.codium",
+      "winget": "VSCodium.VSCodium"
+    },
+    "extra:localsend": {
+      "title": "LocalSend",
+      "group": "Общение и файлы",
+      "description": "Обмен файлами между устройствами в локальной сети",
+      "flatpak": "org.localsend.localsend_app",
+      "winget": "LocalSend.LocalSend"
+    },
+    "extra:thunderbird": {
+      "title": "Thunderbird",
+      "group": "Общение и файлы",
+      "description": "Почта, календарь и адресная книга",
+      "flatpak": "org.mozilla.thunderbird",
+      "winget": "Mozilla.Thunderbird",
+      "linuxX64Only": true
+    },
+    "extra:signal": {
+      "title": "Signal Desktop",
+      "group": "Общение и файлы",
+      "description": "Сообщения и звонки через Signal",
+      "flatpak": "org.signal.Signal",
+      "winget": "OpenWhisperSystems.Signal"
+    },
+    "extra:czkawka": {
+      "title": "Czkawka",
+      "group": "Общение и файлы",
+      "description": "Поиск дубликатов и похожих фотографий",
+      "flatpak": "com.github.qarmin.czkawka",
+      "winget": "qarmin.czkawka.gui"
+    },
+    "extra:keepassxc": {
+      "title": "KeePassXC",
+      "group": "Общение и файлы",
+      "description": "Локальная база паролей в формате KDBX",
+      "flatpak": "org.keepassxc.KeePassXC",
+      "winget": "KeePassXCTeam.KeePassXC"
+    },
+    "extra:bitwarden": {
+      "title": "Bitwarden",
+      "group": "Общение и файлы",
+      "description": "Менеджер паролей с синхронизацией",
+      "flatpak": "com.bitwarden.desktop",
+      "winget": "Bitwarden.Bitwarden"
+    },
+    "extra:steam": {
+      "title": "Steam",
+      "group": "Игры",
+      "description": "Магазин и библиотека игр Steam",
+      "flatpak": "com.valvesoftware.Steam",
+      "winget": "Valve.Steam",
+      "linuxX64Only": true
+    },
+    "extra:heroic": {
+      "title": "Heroic Games Launcher",
+      "group": "Игры",
+      "description": "Игры из библиотек Epic Games, GOG и Amazon",
+      "flatpak": "com.heroicgameslauncher.hgl",
+      "winget": "HeroicGamesLauncher.HeroicGamesLauncher"
+    },
+    "extra:prism": {
+      "title": "Prism Launcher",
+      "group": "Игры",
+      "description": "Управление сборками и модами Minecraft",
+      "flatpak": "org.prismlauncher.PrismLauncher",
+      "winget": "PrismLauncher.PrismLauncher"
+    },
+    "extra:anki": {
+      "title": "Anki",
+      "group": "Офис и учёба",
+      "description": "Карточки для запоминания слов и подготовки к экзаменам",
+      "flatpak": "net.ankiweb.Anki",
+      "winget": "Anki.Anki"
+    },
+    "extra:xournalpp": {
+      "title": "Xournal++",
+      "group": "Офис и учёба",
+      "description": "Рукописные записи, формулы и аннотации PDF",
+      "flatpak": "com.github.xournalpp.xournalpp",
+      "winget": "Xournal++.Xournal++"
+    },
+    "extra:okular": {
+      "title": "Okular",
+      "group": "Офис и учёба",
+      "description": "Чтение PDF, EPUB и DjVu с пометками",
+      "flatpak": "org.kde.okular",
+      "winget": "KDE.Okular"
+    },
+    "extra:logseq": {
+      "title": "Logseq",
+      "group": "Офис и учёба",
+      "description": "Ежедневник и связанные заметки в виде списков",
+      "flatpak": "com.logseq.Logseq",
+      "winget": "Logseq.Logseq"
+    },
+    "extra:scribus": {
+      "title": "Scribus",
+      "group": "Офис и учёба",
+      "description": "Вёрстка буклетов, журналов и плакатов для печати",
+      "flatpak": "net.scribus.Scribus",
+      "winget": "Scribus.Scribus"
+    },
+    "extra:sigil": {
+      "title": "Sigil",
+      "group": "Офис и учёба",
+      "description": "Создание и редактирование электронных книг EPUB",
+      "flatpak": "com.sigil_ebook.Sigil",
+      "winget": "Sigil-Ebook.Sigil"
+    },
+    "extra:qalculate": {
+      "title": "Qalculate!",
+      "group": "Наука и расчёты",
+      "description": "Инженерный калькулятор с единицами измерения и графиками",
+      "flatpak": "io.github.Qalculate",
+      "winget": "Qalculate.Qalculate"
+    },
+    "extra:octave": {
+      "title": "GNU Octave",
+      "group": "Наука и расчёты",
+      "description": "Матричные вычисления и численные методы на языке, близком к MATLAB",
+      "flatpak": "org.octave.Octave",
+      "winget": "GNU.Octave"
+    },
+    "extra:scilab": {
+      "title": "Scilab",
+      "group": "Наука и расчёты",
+      "description": "Численные расчёты и моделирование динамических систем",
+      "flatpak": "org.scilab.Scilab",
+      "winget": "Scilab.Scilab",
+      "linuxX64Only": true
+    },
+    "extra:labplot": {
+      "title": "LabPlot",
+      "group": "Наука и расчёты",
+      "description": "Построение графиков и анализ экспериментальных данных",
+      "flatpak": "org.kde.labplot",
+      "winget": "KDE.LabPlot"
+    },
+    "extra:texstudio": {
+      "title": "TeXstudio",
+      "group": "Наука и расчёты",
+      "description": "Редактор LaTeX для научных статей и отчётов",
+      "flatpak": "org.texstudio.TeXstudio",
+      "winget": "TeXstudio.TeXstudio"
+    },
+    "extra:jabref": {
+      "title": "JabRef",
+      "group": "Наука и расчёты",
+      "description": "Ведение библиографии в форматах BibTeX и BibLaTeX",
+      "flatpak": "org.jabref.jabref",
+      "winget": "JabRef.JabRef"
+    },
+    "extra:stellarium": {
+      "title": "Stellarium",
+      "group": "Наука и расчёты",
+      "description": "Интерактивная карта звёздного неба и планет",
+      "flatpak": "org.stellarium.Stellarium",
+      "winget": "Stellarium.Stellarium"
+    },
+    "extra:avogadro": {
+      "title": "Avogadro",
+      "group": "Наука и расчёты",
+      "description": "Построение и просмотр трёхмерных моделей молекул",
+      "flatpak": "org.openchemistry.Avogadro2",
+      "winget": "Avogadro.Avogadro"
+    },
+    "extra:librecad": {
+      "title": "LibreCAD",
+      "group": "Инженерия и моделирование",
+      "description": "Двумерные чертежи и работа с файлами DXF",
+      "flatpak": "org.librecad.librecad",
+      "winget": "LibreCAD.LibreCAD"
+    },
+    "extra:solvespace": {
+      "title": "SolveSpace",
+      "group": "Инженерия и моделирование",
+      "description": "Параметрические эскизы, сборки и механизмы в 3D",
+      "flatpak": "com.solvespace.SolveSpace",
+      "winget": "SolveSpace.SolveSpace"
+    },
+    "extra:meshlab": {
+      "title": "MeshLab",
+      "group": "Инженерия и моделирование",
+      "description": "Проверка и обработка полигональных сеток после 3D-сканирования",
+      "flatpak": "net.meshlab.MeshLab",
+      "winget": "CNRISTI.MeshLab",
+      "linuxX64Only": true
+    },
+    "extra:prusa": {
+      "title": "PrusaSlicer",
+      "group": "Инженерия и моделирование",
+      "description": "Подготовка моделей и создание G-кода для 3D-печати",
+      "flatpak": "com.prusa3d.PrusaSlicer",
+      "winget": "Prusa3D.PrusaSlicer"
+    },
+    "extra:orca": {
+      "title": "OrcaSlicer",
+      "group": "Инженерия и моделирование",
+      "description": "Нарезка моделей и калибровка 3D-принтера",
+      "flatpak": "com.orcaslicer.OrcaSlicer",
+      "winget": "SoftFever.OrcaSlicer"
+    },
+    "extra:arduino": {
+      "title": "Arduino IDE",
+      "group": "Инженерия и моделирование",
+      "description": "Разработка скетчей для микроконтроллеров Arduino",
+      "flatpak": "cc.arduino.IDE2",
+      "winget": "ArduinoSA.IDE.stable",
+      "linuxX64Only": true
+    },
+    "extra:digikam": {
+      "title": "digiKam",
+      "group": "Графика и фото",
+      "description": "Каталогизация фотографий по альбомам, меткам и лицам",
+      "flatpak": "org.kde.digikam",
+      "winget": "KDE.digiKam"
+    },
+    "extra:rawtherapee": {
+      "title": "RawTherapee",
+      "group": "Графика и фото",
+      "description": "Обработка RAW с настройкой цвета и экспозиции",
+      "flatpak": "com.rawtherapee.RawTherapee",
+      "winget": "RawTherapee.RawTherapee"
+    },
+    "extra:hugin": {
+      "title": "Hugin",
+      "group": "Графика и фото",
+      "description": "Сборка панорам из нескольких фотографий",
+      "flatpak": "net.sourceforge.Hugin",
+      "winget": "Hugin.Hugin"
+    },
+    "extra:pixelorama": {
+      "title": "Pixelorama",
+      "group": "Графика и фото",
+      "description": "Рисование пиксельной графики и анимированных спрайтов",
+      "flatpak": "com.orama_interactive.Pixelorama",
+      "winget": "OramaInteractive.Pixelorama"
+    },
+    "extra:fontforge": {
+      "title": "FontForge",
+      "group": "Графика и фото",
+      "description": "Создание шрифтов и редактирование контуров символов",
+      "flatpak": "org.fontforge.FontForge",
+      "winget": "FontForge.FontForge"
+    },
+    "extra:upscayl": {
+      "title": "Upscayl",
+      "group": "Графика и фото",
+      "description": "Увеличение разрешения изображений с помощью нейросетей",
+      "flatpak": "org.upscayl.Upscayl",
+      "winget": "Upscayl.Upscayl",
+      "linuxX64Only": true
+    },
+    "extra:shotcut": {
+      "title": "Shotcut",
+      "group": "Запись и мультимедиа",
+      "description": "Монтаж видео с фильтрами и переходами",
+      "flatpak": "org.shotcut.Shotcut",
+      "winget": "Meltytech.Shotcut"
+    },
+    "extra:losslesscut": {
+      "title": "LosslessCut",
+      "group": "Запись и мультимедиа",
+      "description": "Быстрая обрезка видео без перекодирования",
+      "flatpak": "no.mifi.losslesscut",
+      "winget": "ch.LosslessCut"
+    },
+    "extra:aegisub": {
+      "title": "Aegisub",
+      "group": "Запись и мультимедиа",
+      "description": "Создание субтитров и синхронизация реплик со звуком",
+      "flatpak": "org.aegisub.Aegisub",
+      "winget": "Aegisub.Aegisub"
+    },
+    "extra:lmms": {
+      "title": "LMMS",
+      "group": "Запись и мультимедиа",
+      "description": "Создание музыки с синтезаторами и секвенсором",
+      "flatpak": "io.lmms.LMMS",
+      "winget": "LMMS.LMMS"
+    },
+    "extra:mixxx": {
+      "title": "Mixxx",
+      "group": "Запись и мультимедиа",
+      "description": "Сведение треков и запись диджейских сетов",
+      "flatpak": "org.mixxx.Mixxx",
+      "winget": "Mixxx.Mixxx"
+    },
+    "extra:picard": {
+      "title": "MusicBrainz Picard",
+      "group": "Запись и мультимедиа",
+      "description": "Распознавание треков и заполнение тегов аудиофайлов",
+      "flatpak": "org.musicbrainz.Picard",
+      "winget": "MusicBrainz.Picard"
+    },
+    "extra:lmstudio": {
+      "title": "LM Studio",
+      "group": "ИИ и локальные модели",
+      "description": "Загрузка и запуск языковых моделей на компьютере",
+      "flatpak": "ai.lmstudio.lm-studio",
+      "winget": "ElementLabs.LMStudio"
+    },
+    "extra:jan": {
+      "title": "Jan",
+      "group": "ИИ и локальные модели",
+      "description": "Чат с локальными моделями и подключение внешних провайдеров",
+      "flatpak": "ai.jan.Jan",
+      "winget": "Jan.Jan",
+      "linuxX64Only": true
+    },
+    "extra:gpt4all": {
+      "title": "GPT4All",
+      "group": "ИИ и локальные модели",
+      "description": "Локальный чат с поиском по документам",
+      "flatpak": "io.gpt4all.gpt4all",
+      "winget": "nomic.gpt4all"
+    },
+    "extra:cherrystudio": {
+      "title": "Cherry Studio",
+      "group": "ИИ и локальные модели",
+      "description": "Работа с несколькими ИИ-ассистентами и базами знаний",
+      "flatpak": "com.cherry_ai.CherryStudio",
+      "winget": "kangfenmao.CherryStudio"
+    },
+    "extra:idea": {
+      "title": "IntelliJ IDEA",
+      "group": "Среды разработки",
+      "description": "Проекты на Java и Kotlin, отладка и рефакторинг",
+      "flatpak": "com.jetbrains.IntelliJ-IDEA-Ultimate",
+      "winget": "JetBrains.IntelliJIDEA"
+    },
+    "extra:pycharm": {
+      "title": "PyCharm",
+      "group": "Среды разработки",
+      "description": "Разработка, тестирование и отладка на Python",
+      "flatpak": "com.jetbrains.PyCharm-Professional",
+      "winget": "JetBrains.PyCharm"
+    },
+    "extra:clion": {
+      "title": "CLion",
+      "group": "Среды разработки",
+      "description": "Проекты на C и C++ с поддержкой CMake",
+      "flatpak": "com.jetbrains.CLion",
+      "winget": "JetBrains.CLion"
+    },
+    "extra:webstorm": {
+      "title": "WebStorm",
+      "group": "Среды разработки",
+      "description": "Веб-разработка на JavaScript и TypeScript",
+      "flatpak": "com.jetbrains.WebStorm",
+      "winget": "JetBrains.WebStorm"
+    },
+    "extra:rider": {
+      "title": "Rider",
+      "group": "Среды разработки",
+      "description": "Разработка на C# и .NET, работа с Unity",
+      "flatpak": "com.jetbrains.Rider",
+      "winget": "JetBrains.Rider"
+    },
+    "extra:rustrover": {
+      "title": "RustRover",
+      "group": "Среды разработки",
+      "description": "Разработка на Rust и управление проектами Cargo",
+      "flatpak": "com.jetbrains.RustRover",
+      "winget": "JetBrains.RustRover"
+    },
+    "extra:zed": {
+      "title": "Zed",
+      "group": "Среды разработки",
+      "description": "Редактор исходного кода с совместным редактированием",
+      "flatpak": "dev.zed.Zed",
+      "winget": "ZedIndustries.Zed"
+    },
+    "extra:geany": {
+      "title": "Geany",
+      "group": "Среды разработки",
+      "description": "Лёгкий редактор кода со встроенными командами сборки",
+      "flatpak": "org.geany.Geany",
+      "winget": "Geany.Geany"
+    },
+    "extra:bruno": {
+      "title": "Bruno",
+      "group": "Инструменты разработчика",
+      "description": "Тестирование API с хранением коллекций запросов в Git",
+      "flatpak": "com.usebruno.Bruno",
+      "winget": "Bruno.Bruno",
+      "linuxX64Only": true
+    },
+    "extra:sqlitebrowser": {
+      "title": "DB Browser for SQLite",
+      "group": "Инструменты разработчика",
+      "description": "Просмотр таблиц и редактирование файлов баз данных SQLite",
+      "flatpak": "org.sqlitebrowser.sqlitebrowser",
+      "winget": "DBBrowserForSQLite.DBBrowserForSQLite"
+    },
+    "extra:gitbutler": {
+      "title": "GitButler",
+      "group": "Инструменты разработчика",
+      "description": "Графическое управление параллельными ветками Git",
+      "flatpak": "com.gitbutler.gitbutler",
+      "winget": "GitButler.GitButler"
+    },
+    "extra:meld": {
+      "title": "Meld",
+      "group": "Инструменты разработчика",
+      "description": "Сравнение папок и объединение изменений в файлах",
+      "flatpak": "org.gnome.meld",
+      "winget": "Meld.Meld"
+    },
+    "extra:wezterm": {
+      "title": "WezTerm",
+      "group": "Инструменты разработчика",
+      "description": "Терминал с вкладками и разделением окна на панели",
+      "flatpak": "org.wezfurlong.wezterm",
+      "winget": "wez.wezterm"
+    },
+    "extra:termius": {
+      "title": "Termius",
+      "group": "Инструменты разработчика",
+      "description": "SSH-клиент для подключения к удалённым серверам",
+      "flatpak": "com.termius.Termius",
+      "winget": "Termius.Termius",
+      "linuxX64Only": true
+    },
+    "extra:brave": {
+      "title": "Brave",
+      "group": "Браузеры и связь",
+      "description": "Браузер со встроенной блокировкой рекламы и трекеров",
+      "flatpak": "com.brave.Browser",
+      "winget": "Brave.Brave"
+    },
+    "extra:vivaldi": {
+      "title": "Vivaldi",
+      "group": "Браузеры и связь",
+      "description": "Браузер с рабочими пространствами и группами вкладок",
+      "flatpak": "com.vivaldi.Vivaldi",
+      "winget": "Vivaldi.Vivaldi"
+    },
+    "extra:zoom": {
+      "title": "Zoom Workplace",
+      "group": "Браузеры и связь",
+      "description": "Видеоконференции и демонстрация экрана",
+      "flatpak": "us.zoom.Zoom",
+      "winget": "Zoom.Zoom",
+      "linuxX64Only": true
+    },
+    "extra:slack": {
+      "title": "Slack",
+      "group": "Браузеры и связь",
+      "description": "Рабочие каналы, личные сообщения и созвоны",
+      "flatpak": "com.slack.Slack",
+      "winget": "SlackTechnologies.Slack",
+      "linuxX64Only": true
+    },
+    "extra:element": {
+      "title": "Element",
+      "group": "Браузеры и связь",
+      "description": "Чаты и звонки в сети Matrix",
+      "flatpak": "im.riot.Riot",
+      "winget": "Element.Element"
+    },
+    "extra:mumble": {
+      "title": "Mumble",
+      "group": "Браузеры и связь",
+      "description": "Голосовые каналы с низкой задержкой для командных игр",
+      "flatpak": "info.mumble.Mumble",
+      "winget": "Mumble.Mumble.Client"
+    },
+    "extra:peazip": {
+      "title": "PeaZip",
+      "group": "Утилиты и резервные копии",
+      "description": "Создание и распаковка архивов ZIP, 7z и других форматов",
+      "flatpak": "io.github.peazip.PeaZip",
+      "winget": "Giorgiotani.Peazip"
+    },
+    "extra:flameshot": {
+      "title": "Flameshot",
+      "group": "Утилиты и резервные копии",
+      "description": "Снимки экрана со стрелками и пояснениями",
+      "flatpak": "org.flameshot.Flameshot",
+      "winget": "Flameshot.Flameshot"
+    },
+    "extra:nextcloud": {
+      "title": "Nextcloud Desktop",
+      "group": "Утилиты и резервные копии",
+      "description": "Синхронизация папок с собственным сервером Nextcloud",
+      "flatpak": "com.nextcloud.desktopclient.nextcloud",
+      "winget": "Nextcloud.NextcloudDesktop"
+    },
+    "extra:kopia": {
+      "title": "KopiaUI",
+      "group": "Утилиты и резервные копии",
+      "description": "Резервные копии файлов с расписанием и историей версий",
+      "flatpak": "io.kopia.KopiaUI",
+      "winget": "Kopia.KopiaUI"
+    },
+    "extra:cryptomator": {
+      "title": "Cryptomator",
+      "group": "Утилиты и резервные копии",
+      "description": "Шифрование файлов перед синхронизацией с облаком",
+      "flatpak": "org.cryptomator.Cryptomator",
+      "winget": "Cryptomator.Cryptomator"
+    },
+    "extra:supertuxkart": {
+      "title": "SuperTuxKart",
+      "group": "Игры",
+      "description": "Аркадные гонки на картах с одиночным и сетевым режимами",
+      "flatpak": "net.supertuxkart.SuperTuxKart",
+      "winget": "SuperTuxKart.SuperTuxKart"
+    },
+    "extra:openttd": {
+      "title": "OpenTTD",
+      "group": "Игры",
+      "description": "Строительство транспортных сетей и управление перевозками",
+      "flatpak": "org.openttd.OpenTTD",
+      "winget": "OpenTTD.OpenTTD"
+    },
+    "extra:zeroad": {
+      "title": "0 A.D.",
+      "group": "Игры",
+      "description": "Стратегия в реальном времени об античных цивилизациях",
+      "flatpak": "com.play0ad.zeroad",
+      "winget": "WildfireGames.0AD"
+    }
+  }
+}

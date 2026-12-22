@@ -98,6 +98,9 @@ HARDWARE_PROFILE=desktop-nvidia bash "$REPO/build_files/generate-kickstarts.sh" 
 grep -Fxq 'HARDWARE_PROFILE=desktop-nvidia bash /root/my-fedora-payload/classic-post.sh gnome' \
     "$TMP/desktop/gnome.ks" || fail "desktop profile is not passed to GNOME post-install"
 for ks in "$TMP/driftwm.ks" "$TMP/gnome.ks" "$TMP/desktop/gnome.ks"; do
+    for package in python3.14 ripgrep rustup openssl3-libs hplip gtk3-devel lshw; do
+        grep -Fxq "    $package" "$ks" || fail "$ks does not install $package"
+    done
     if grep -qE '^(clearpart|zerombr|autopart|part|partition|raid|volgroup|logvol|ignoredisk)([[:space:]]|$)' "$ks"; then
         fail "$ks configures storage automatically"
     fi

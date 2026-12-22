@@ -39,7 +39,7 @@ case $1 in
         touch "$vendor_done"
         while IFS=$'\t' read -r app version url sha; do
             [[ -z $app || $app == \#* ]] && continue
-            [[ $app =~ ^[a-zA-Z0-9_.-]+$ && $version =~ ^[0-9]+(\.[0-9]+)*$ &&
+            [[ $app =~ ^[a-zA-Z0-9_.-]+$ && $version =~ ^[0-9]+(\.[0-9]+)*(-nightly\.[0-9]{8}\.[0-9]+)?$ &&
                 $url == https://* && $sha =~ ^[0-9a-f]{64}$ ]] || {
                 echo "Invalid vendor Flatpak entry: $app" >&2
                 exit 1

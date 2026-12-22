@@ -1,0 +1,1320 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'">
+<title>My Fedora · Избранное</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.45 system-ui,sans-serif;color:#1b2435;background:#f7f8fb;--blue:#4558d8;--edge:#e1e5ef;--muted:#626d82}
+body,h1,h2,p{margin:0}
+button,input{font:inherit;color:inherit}
+button,label,input[type=checkbox]{cursor:pointer}
+button{border:0;background:none;font-size:14px;font-weight:550;padding:9px 13px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover{background:#edf0f7}
+button:focus-visible,input:focus-visible{outline:3px solid #90abff;outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+aside{position:fixed;inset:0 auto 0 0;width:268px;padding:27px 16px 18px;background:white;border-right:1px solid var(--edge);overflow:auto;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:730;letter-spacing:-.7px;margin:0 12px 30px}
+.brand svg{height:36px;width:36px;background:var(--blue);color:white;padding:6px;border-radius:11px}
+nav button{display:flex;width:100%;justify-content:start;padding:11px 12px;gap:11px;font-weight:500;margin-bottom:3px;color:#444f64;text-align:left}
+nav button small{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+nav button[aria-current=true]{background:#edf0ff;color:#384ec8;font-weight:650}
+nav button[aria-current=true] small{color:inherit}
+nav h2{color:#7b8597;font-size:11px;text-transform:uppercase;letter-spacing:1.1px;margin:25px 12px 10px}
+aside p{margin:auto 12px 0;padding-top:24px;color:var(--muted);font-size:13px}
+main{margin-left:268px;padding:32px clamp(20px,4vw,70px) 60px;max-width:1180px}
+header,.tools,.actions,.preset-title,.app,.plugin{display:flex;gap:10px;align-items:center}
+header,.tools,.preset-title{justify-content:space-between;flex-wrap:wrap}
+h1{font-size:29px;letter-spacing:-.9px;line-height:1.25}
+#stats{margin-top:5px;color:var(--muted);font-size:14px}
+.actions button{background:white;border:1px solid #d9deea;box-shadow:0 1px 2px #1b254209;white-space:nowrap}
+.actions button:hover{border-color:var(--blue);color:var(--blue)}
+.actions .primary{background:var(--blue);color:white;border-color:var(--blue)}
+.actions .primary:hover{color:white;background:#374ac8}
+.tools{margin:27px 0 24px;gap:6px}
+#category,#sort{max-width:100%;width:235px;min-height:42px;padding:8px 10px;background:white;border:1px solid #d8deea;border-radius:10px;font:inherit;font-size:14px;color:inherit;cursor:pointer;margin-right:8px}
+.search{display:flex;align-items:center;gap:10px;flex:1;background:white;border:1px solid #d8deea;border-radius:10px;padding:10px 14px;color:var(--muted);min-width:215px;margin-right:8px}
+.search:focus-within{border-color:var(--blue)}
+.search input{width:100%;min-width:0;background:transparent;border:none;outline:none;padding:0;color:#1b2435;font-size:14px}
+.tools button,.preset-title button{font-size:13px;color:var(--blue);padding:8px}
+.group{margin:0 0 24px}
+.group h2{font-size:16px;letter-spacing:-.2px;margin:0 0 10px}
+.group h2 span{font-size:13px;font-weight:500;color:var(--muted);margin-left:10px}
+.list{border:1px solid var(--edge);background:white;border-radius:15px;overflow:hidden;box-shadow:0 2px 3px #1b254204}
+article+article{border-top:1px solid var(--edge)}
+.app{gap:14px;min-height:67px;padding:11px 19px}
+.app:hover{background:#f9faff}
+.app label{display:flex;align-items:center;gap:15px;flex:1;min-width:0}
+input[type=checkbox]{width:19px;height:19px;flex:none;accent-color:var(--blue);margin:0}
+strong{font-size:15px;font-weight:610;overflow-wrap:anywhere}
+.info{display:block;color:var(--muted);font-size:12px;margin-top:1px;overflow-wrap:anywhere}
+.manual{color:#98601d}
+.expand{color:var(--blue);font-size:13px;background:#f0f3ff}
+.expand[aria-expanded=true] svg{transform:rotate(180deg)}
+.expand svg{width:16px}
+.plugins{background:#f9faff;padding:6px 21px 12px 53px;border-top:1px solid var(--edge)}
+.preset-title{font-size:13px;font-weight:600;padding:6px 0}
+.plugin{justify-content:space-between;padding:10px 0;border-top:1px solid #e8ebf3;font-size:14px;font-weight:550}
+.plugin .info{font-weight:400}
+input.switch{appearance:none;position:relative;width:38px;height:22px;border-radius:12px;background:#b9c1d0;transition:background .15s}
+.switch:checked{background:var(--blue)}
+.switch:after{content:'';position:absolute;left:3px;top:3px;background:white;height:16px;width:16px;border-radius:50%;box-shadow:0 1px 3px #0002;transition:transform .15s}
+.switch:checked:after{transform:translateX(16px)}
+#empty{text-align:center;padding:50px 10px;color:var(--muted)}
+#notice{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#222e48;padding:12px 19px;border-radius:12px;color:white;box-shadow:0 4px 18px #0002}
+[hidden]{display:none!important}
+@media(max-width:900px){
+ aside{position:static;width:auto;padding:15px;border-bottom:1px solid var(--edge)}
+ .brand{margin:0 4px 14px;font-size:18px}.brand svg{width:30px;height:30px}
+ nav{display:flex;overflow:auto;gap:4px}nav button{white-space:nowrap;width:auto;padding:9px}
+ nav h2,aside p{display:none}main{margin:0;padding:20px 16px}
+ nav button[data-section="extras"]{order:-2}
+ nav button:first-child{order:-3}
+}
+@media(max-width:550px){
+ .app{padding:10px 12px;gap:7px;flex-wrap:wrap}.app label{gap:10px;flex-basis:100%}
+ .expand{margin-left:29px;padding:6px 10px}.plugins{padding:5px 13px 10px 20px}
+ .tools{margin:18px 0 12px}.search{flex-basis:100%;margin-right:0}
+ #category,#sort{width:100%;margin-right:0}
+ h1{font-size:24px}header{gap:16px}.actions button{font-size:13px}
+}
+#favorite-bar,#extension-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#eef1ff;padding:14px 18px;border-radius:12px;margin:18px 0;position:sticky;top:8px;z-index:1}
+#favorite-hint,#hint{font-size:14px;flex:1;min-width:190px}
+#review-favorites,#review,#confirm{background:var(--blue);color:white}
+dialog{border:none;border-radius:18px;padding:24px;width:min(92vw,565px);color:inherit;box-shadow:0 10px 40px #18223c30}
+dialog::backdrop{background:#121c3666}
+dialog p{margin:12px 0;color:var(--muted);font-size:14px}
+#plan{max-height:48vh;overflow:auto;margin:15px 0}
+#plan summary{cursor:pointer;padding:12px 0;font-weight:600}
+#plan>details,#plan>div,#plan details>div{border-top:1px solid var(--edge);padding:9px 0}
+#plan p{margin:3px 0 0;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+.failed{color:#a03928}
+.done{color:#14744f}
+dialog footer{display:flex;gap:10px;justify-content:end;flex-wrap:wrap}
+.badge{color:var(--muted);font-size:12px;font-weight:550}
+#discovery,.sources{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#discovery{justify-content:space-between;margin:18px 0 0}
+.sources{padding:4px;background:#e8ebf3;border-radius:12px}
+.sources button{font-size:13px;color:var(--muted)}
+.sources [aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 1px 3px #223a6f1c}
+#sort{margin:0;width:auto}
+#discovery:not([hidden])+.tools{margin:12px 0 14px}
+.results{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+#result-label{margin:0 0 14px;overflow-wrap:anywhere}
+#installed-filter{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+#more,#find-more{margin:10px auto;color:var(--blue);display:flex;background:#eef0ff}
+#feed .info{white-space:normal;overflow-wrap:anywhere}
+#feed .badge{white-space:nowrap}
+#reload{font-size:13px;color:var(--blue)}
+@media(max-width:550px){.sources button{padding:8px}.sources{gap:0}#sort{flex:1}}
+#updates header{margin-bottom:20px}
+#updates p{color:var(--muted);font-size:13px;margin:3px 0 0;overflow-wrap:anywhere}
+#updates #update-subtitle{font-size:14px}
+.update-row{display:flex;align-items:center;gap:16px;padding:14px 19px}
+.update-row+.update-row,#update-tools,#update-results,#update-items:not(:empty){border-top:1px solid var(--edge)}
+.update-row>:first-child:not(input,svg),.summary div{flex:1;min-width:0}
+label.update-row{cursor:pointer}
+#updates input:disabled{opacity:.52;cursor:default}
+.summary{background:#eef1ff}
+.summary svg{width:24px;height:24px;color:var(--blue)}
+#update-items{max-height:300px;overflow:auto}
+#update-items label div{flex:1;min-width:0}
+#update-items label:hover{background:#f8f9ff}
+#update-tools{justify-content:space-between;padding:10px 12px;color:var(--blue)}
+#update-selected{background:var(--blue);color:white}
+#updates #update-note{margin-top:11px}
+#update-results{padding:10px 18px;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap;max-height:180px;overflow:auto}
+#updates select{font:inherit;font-size:13px;background:white;color:inherit;border:1px solid #d8deea;border-radius:8px;padding:8px}
+#install-my{white-space:normal}
+@media(max-width:900px){nav #updates-tab{order:-1}}
+@media(max-width:550px){.update-row{flex-wrap:wrap;gap:8px;padding:12px}.update-row>div:first-child,.update-row>label{min-width:160px}.update-row input.switch{margin-left:auto}}
+
+#source-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 8px;color:var(--muted);font-size:13px}
+#source-bar select,#source-choice{font:inherit;background:white;border:1px solid #d8deea;border-radius:9px;padding:8px;color:inherit}
+#source-order{font-size:12px}
+.pick-source{font-size:12px;padding:6px 9px;color:#4052c3;background:#f1f3ff;max-width:170px}
+#source-dialog label{display:flex;gap:10px;align-items:center;margin:15px 0}
+#source-choice{width:100%}
+#source-dialog h2{margin:0;font-size:20px}
+#source-error{color:#ae3a25}
+@media(max-width:740px){.app{flex-wrap:wrap}.app label{flex-basis:60%}.pick-source{margin-left:auto}}
+#inventory header p,#inventory-status,#inventory .copy-note{font-size:13px;color:var(--muted);margin:5px 0}
+#inventory .tools{margin:20px 0 12px;gap:12px}
+#inventory .tools select{background:white;border:1px solid #d8deea;border-radius:10px;font:inherit;font-size:14px;padding:10px;max-width:100%}
+#inventory .tools label{display:flex;align-items:center;gap:8px;font-size:14px}
+#inventory-list{margin-top:14px}
+#inventory-list article{padding:14px 18px;overflow-wrap:anywhere}
+#inventory-list h2{display:flex;align-items:center;gap:10px;font-size:16px;margin:0}
+#inventory-list h2 span,#inventory-list .active-copy{font-size:12px;padding:3px 9px;border-radius:12px;background:#edf0ff;color:#384ec8;font-weight:550}
+#inventory-list .active-copy{background:#e2f6ec;color:#126942}
+#inventory-list details{margin-top:8px}
+#inventory-list summary{cursor:pointer;font-size:14px;color:#4052ae}
+#inventory-list summary span{display:inline-block;margin:2px 6px 2px 0}
+#inventory-list dl{display:grid;grid-template-columns: minmax(75px,auto) 1fr;gap:5px 15px;background:#f7f8fb;padding:12px;border-radius:10px;margin:8px 0 0;font-size:13px;user-select:text}
+#inventory-list dt{color:var(--muted)}
+#inventory-list dd{margin:0;min-width:0}
+#inventory-issues{color:#953d1c;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:900px){nav #inventory-tab{order:-1}}
+.copy-tools{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0 6px}
+.copy-tools button,.copy-tools select{font-size:13px;border:1px solid var(--edge);background:white;color:#384ec8;border-radius:9px;padding:8px;max-width:100%}
+.copy-tools button:hover{background:#edf0ff}
+.copy-tools .remove-copy,#copy-dialog .danger{color:#ae3024;background:#fff2ef}
+#copy-dialog h2{margin-top:0;font-size:20px}
+#copy-dialog p,#copy-plan li{overflow-wrap:anywhere}
+#copy-plan{padding-left:22px;max-height:42vh;overflow:auto;font-size:14px}
+#copy-plan li{padding:5px 0}
+#copy-dialog label{display:flex;gap:10px;align-items:center;font-size:14px}
+#copy-message[role="alert"]{color:#ae3024}
+#copy-confirm{background:var(--blue);color:white}
+#copy-confirm.danger{background:#aa3224;color:white}
+</style>
+<aside>
+ <div class="brand"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>My Fedora</div>
+ <nav aria-label="Каталог"></nav>
+ <p id="date"></p>
+</aside>
+<main id="library">
+ <header>
+  <div><h1>Избранное</h1><p id="stats" aria-live="polite"></p></div>
+  <div class="actions">
+   <input id="file" type="file" accept=".json,application/json" hidden>
+   <button id="open"><svg viewBox="0 0 24 24"><path d="M3 19V5a1 1 0 0 1 1-1h5l3 3h7a1 1 0 0 1 1 1v2M3 19l3-9h16l-3 9z"/></svg>Открыть</button>
+   <button id="save" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Сохранить профиль</button>
+  </div>
+ </header>
+ <div id="source-bar" hidden>
+  <label for="source-default">Предпочтительный источник</label>
+  <select id="source-default"></select><span id="source-order"></span>
+ </div>
+ <div id="favorite-bar" hidden>
+  <span id="favorite-hint"></span><button id="review-favorites">Установить избранное…</button>
+ </div>
+ <div id="extension-bar" hidden>
+  <span id="hint"></span><button id="review">Установить…</button>
+ </div>
+ <div id="discovery" hidden>
+  <div class="sources" role="group" aria-label="Источник программ">
+   <button data-source="local">Подборка</button>
+   <button data-source="remote">Flathub</button>
+   <button data-source="chosen">Выбрано</button>
+  </div>
+  <select id="sort" aria-label="Сортировка">
+   <option value="default">По умолчанию</option>
+   <option value="asc">Название А → Я</option>
+   <option value="desc">Название Я → А</option>
+   <option value="checked">Сначала выбранные</option>
+  </select>
+ </div>
+ <div class="tools">
+  <select id="category" aria-label="Категория дополнительных программ" hidden>
+   <option value="">Все категории</option>
+  </select>
+  <label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6"/></svg><input id="search" type="search" aria-label="Поиск" placeholder="Поиск программ и плагинов"></label>
+  <button id="reload" hidden>Обновить</button>
+  <button id="all">Выбрать все</button><button id="none">Снять выбор</button>
+ </div>
+ <div class="results">
+  <p id="result-label" role="status" hidden></p>
+  <label id="installed-filter" hidden><input type="checkbox" id="hide-installed">Скрыть установленные</label>
+ </div>
+ <div id="catalog"></div>
+ <div id="feed"></div>
+ <button id="more" hidden>Показать ещё</button>
+ <button id="find-more" hidden></button>
+ <p id="empty" hidden>Ничего не найдено. Попробуйте другое название.</p>
+</main>
+<main id="inventory" hidden>
+ <header>
+  <div><h1>Установленные</h1><p id="inventory-about"></p></div>
+  <div class="actions"><button id="inventory-refresh">Обновить список</button></div>
+ </header>
+ <div class="tools">
+  <label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6"/></svg><input id="inventory-query" type="search" aria-label="Поиск установленных программ" placeholder="Программа, версия или путь"></label>
+  <select id="inventory-source" aria-label="Источник установки"><option value="">Все источники</option></select>
+  <label><input id="duplicates" type="checkbox">Только дубликаты</label>
+ </div>
+ <p id="inventory-status" role="status"></p>
+ <div id="inventory-issues" role="alert"></div>
+ <div id="inventory-list" class="list"></div>
+</main>
+<main id="updates" hidden>
+ <header>
+  <div><h1>Обновления</h1><p id="update-subtitle"></p></div>
+  <div class="actions"><button id="check-now" class="primary"><svg viewBox="0 0 24 24"><path d="M20 5v6h-6M4 19v-6h6M5 8a8 8 0 0 1 15 3M4 13a8 8 0 0 0 15 3"/></svg>Проверить сейчас</button></div>
+ </header>
+ <section class="group">
+  <div class="list">
+   <div class="update-row summary">
+    <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+    <div role="status"><strong id="update-summary">Загрузка…</strong><p id="update-when"></p></div>
+   </div>
+   <div id="update-items"></div>
+   <div id="update-tools" class="update-row" hidden><button id="update-all">Выбрать все</button><button id="update-selected">Обновить выбранные</button></div>
+   <div id="update-results" hidden></div>
+  </div>
+ </section>
+ <section class="group">
+  <h2>My Fedora на этом компьютере</h2>
+  <div class="list">
+   <div class="update-row">
+    <div><strong id="install-label">Установка для текущего пользователя</strong><p id="install-path"></p></div>
+    <div class="actions"><button id="install-my">Установить My Fedora</button></div>
+   </div>
+   <label class="update-row">
+    <div><strong>Сворачивать в трей при закрытии</strong><p id="tray-description">Выйти из приложения можно через меню значка.</p></div>
+    <input id="pref-toTray" class="switch" type="checkbox">
+   </label>
+   <label class="update-row">
+    <div><strong>Запускать при входе в систему</strong><p>My Fedora откроется в трее. Если трей недоступен, появится окно.</p></div>
+    <input id="pref-startup" class="switch" type="checkbox">
+   </label>
+  </div>
+ </section>
+ <section class="group">
+  <h2>Автоматические обновления</h2>
+  <div class="list">
+   <div class="update-row">
+    <label for="pref-check"><strong>Проверять по расписанию</strong><p>Работает, пока My Fedora открыта или находится в трее.</p></label>
+    <select id="pref-hours" aria-label="Интервал проверки">
+     <option value="6">Каждые 6 часов</option><option value="12">Каждые 12 часов</option><option value="24">Раз в сутки</option>
+    </select>
+    <input id="pref-check" class="switch" type="checkbox">
+   </div>
+   <label class="update-row">
+    <div><strong>Устанавливать обновления автоматически</strong><p id="auto-description"></p></div>
+    <input id="pref-auto" class="switch" type="checkbox">
+   </label>
+  </div>
+  <p id="update-note">Для фоновой работы установите My Fedora. Системные пакеты обновляются только после подтверждения.</p>
+ </section>
+</main>
+<dialog id="copy-dialog" aria-labelledby="copy-title">
+ <h2 id="copy-title"></h2>
+ <p id="copy-message" role="status"></p>
+ <label id="copy-keep"><input type="checkbox" checked id="keep-settings">Сохранить настройки на месте</label>
+ <ol id="copy-plan"></ol>
+ <footer><button id="copy-close">Отмена</button><button id="copy-confirm" hidden>Подтвердить</button></footer>
+</dialog>
+<dialog id="source-dialog" aria-labelledby="source-heading">
+ <h2 id="source-heading"></h2>
+ <p id="source-info"></p>
+ <label for="source-choice">Источник установки</label>
+ <select id="source-choice"></select>
+ <label><input id="source-fallback" type="checkbox">Если пакета нет, предложить следующий источник</label>
+ <label><input id="source-auto" type="checkbox">Разрешить фоновое обновление</label>
+ <label id="vendor-toggle" hidden><input id="vendor-auto" type="checkbox"><span id="vendor-label"></span></label>
+ <p id="vendor-info" hidden></p>
+ <p>Для фоновых обновлений включите расписание и автоматическую установку в разделе «Обновления». Системные пакеты требуют подтверждения.</p>
+ <p id="source-error" role="alert"></p>
+ <footer><button id="source-cancel">Отмена</button><button class="primary" id="source-apply">Сохранить</button></footer>
+</dialog>
+<dialog id="review-dialog" aria-labelledby="plan-title">
+ <h2 id="plan-title">Проверка перед установкой</h2>
+ <p id="method"></p>
+ <div id="plan" aria-live="polite"></div>
+ <footer><button id="cancel">Отмена</button><button id="confirm">Установить</button></footer>
+</dialog>
+<div id="notice" role="status" hidden></div>
+<script>
+'use strict';
+const catalog = /*CATALOG*/;
+const {groups, presets, extras} = catalog;
+const bridge = /*BRIDGE*/null;
+const windows = bridge?.platform === 'windows';
+const manager = windows ? 'WinGet' : 'Flatpak';
+const extraGroups = {};
+for (const [key,app] of Object.entries(extras)) (extraGroups[app.group] ??= {})[key] = app.title;
+const extraKeys = Object.keys(extras);
+const category = document.getElementById('category');
+for (const [name, apps] of Object.entries(extraGroups)) {
+  category.add(new Option(name + ' · ' + Object.keys(apps).length, name));
+}
+const storeName = windows ? 'WinGet' : 'Flathub';
+const prefix = windows ? 'winget:' : 'flathub:';
+const packageField = windows ? 'winget' : 'flatpak';
+const storeID = key => typeof key === 'string' && key.length <= 208 &&
+  /^(flathub|winget):[A-Za-z0-9_][A-Za-z0-9_+-]*(\.[A-Za-z0-9_+-]+)+$/.test(key);
+const localByID = new Map(extraKeys.map(key => [extras[key][packageField],key]));
+const selection = new Set();
+const pageSize = 32;
+let remote = new Map(), source = 'local', loading = false, storeError = '';
+let limit = pageSize, visibleKeys = [];
+const appFor = key => extras[key] || remote.get(key) || {title:key.slice(key.indexOf(':')+1),description:'Недоступно в текущем источнике'};
+const supported = key => (Object.hasOwn(extras,key) || remote.has(key)) && (!bridge || routeFor(key).length>0);
+const items = Object.assign({}, ...Object.values(groups));
+const manual = new Set(catalog.manual);
+const sources = {rpm:'RPM', flatpak:'Flatpak', local:'Локальное приложение', cli:'Командная строка',
+                 profile:'Набор библиотек', gnome:'GNOME Shell', npm:'npm'};
+const $ = selector => document.querySelector(selector);
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text) node.textContent = text;
+  return node;
+};
+const paths = [
+ 'm12 2 3 6.5 7 .9-5.2 5 1.4 7.1L12 18l-6.2 3.5 1.4-7.1L2 9.4l7-.9z',
+ 'M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z',
+ 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM17.5 14v7M14 17.5h7',
+ 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18',
+ 'M10 3q0 8-8 9 8 1 8 9 1-8 9-9-8-1-9-9M19 2v6m-3-3h6',
+ 'M5 2h10l4 4v16H5zM9 10h6m-6 4h6m-6 4h3',
+ 'M3 4h18v13H3zM12 17v4m-5 0h10',
+ 'm8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18',
+ 'M3 4h18v16H3zM10 8l6 4-6 4z',
+ 'M2 6h7l2 3h11v11H2z',
+ 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ 'M4 5h6a3 3 0 1 1 6 0h4v6a3 3 0 1 0 0 6v3H4z'
+];
+const labels = ['Избранное','Мои предустановки','Ещё программы',...Object.keys(groups)];
+const rows = new Map(), sections = [];
+let tab = 0, timer;
+const prefs = /*SOURCE_PREFS*/null;
+const canonicalKey = key => bridge?.aliases[key] || key;
+const routeFor = key => bridge?.routes[canonicalKey(key)] || (storeID(key) ? [windows?'winget':'flatpak'] : []);
+function optionLabels(select, ids, initial, autoLabel) {
+  select.replaceChildren(new Option(autoLabel,''));
+  for(const id of ids) select.add(new Option(bridge.sourceNames[id],id));
+  select.value=initial || '';
+}
+function syncSources() {
+  const preferred = prefs.first;
+  const order=[...bridge.sourceOrder];
+  if(preferred && order.includes(preferred)) order.unshift(...order.splice(order.indexOf(preferred),1));
+  $('#source-order').textContent=order.map(id=>bridge.sourceNames[id]).join(' → ');
+  for(const b of document.querySelectorAll('.pick-source')){
+    const key=b.dataset.key, ids=routeFor(key), opt=prefs.apps[key]||{};
+    const first=ids.includes(opt.first) ? opt.first : (ids.includes(preferred) ? preferred : ids[0]);
+    b.textContent=(ids.length>1&&!opt.first&&!preferred?'Авто':bridge.sourceNames[first])+' ▾';
+    b.title=ids.map(id=>bridge.sourceNames[id]).join(' · ');
+  }
+}
+async function saveSources(next) {
+  const resp=await post('sources',next);
+  if(!resp.ok) throw Error('Дождитесь окончания операции и повторите.');
+  const result=await resp.json();
+  if(result.error) throw Error(result.error);
+  prefs.first=result.first||'';
+  prefs.apps=result.apps;
+  syncSources();
+}
+if(bridge){
+  const field=$('#source-default');
+  $('#source-bar').hidden=false;
+  optionLabels(field,bridge.sourceOrder,prefs.first,'Автоматически');
+  field.onchange=async()=>{
+    field.disabled=true;
+    try{await saveSources({...prefs,first:field.value});}
+    catch(e){field.value=prefs.first||'';notify(e.message);}
+    finally{field.disabled=false;}
+  };
+  $('#source-cancel').onclick=()=>$('#source-dialog').close();
+}
+function sourceControl(app,key,title){
+  if(!bridge)return;
+  const ids=routeFor(key);
+  const vendor= !windows && (ids.includes('canary')||ids.includes('discord')||(ids.includes('appimage')&&['rpm:deepseek-harness','rpm:pi-desktop'].includes(canonicalKey(key))));
+  if(!ids.length || (!vendor&&ids.length===1&&!['flatpak','winget'].includes(ids[0])))return;
+  key=canonicalKey(key);
+  const btn=el('button','pick-source');
+  btn.dataset.key=key;
+  btn.setAttribute('aria-label','Источник · '+title);
+  btn.onclick=()=>{
+    const opt=prefs.apps[key]||{}, dialog=$('#source-dialog'), field=$('#source-choice');
+    $('#source-heading').textContent=title;
+    const describe=()=>{
+      const first=field.value || prefs.first;
+      const order=[...ids];
+      if(first&&order.includes(first))order.unshift(...order.splice(order.indexOf(first),1));
+      if(!$('#source-fallback').checked)order.splice(1);
+      $('#source-info').textContent='Порядок проверки — '+order.map(id=>bridge.sourceNames[id]).join(' → ')+'. Наличие пакета проверим перед установкой.';
+    };
+    field.onchange=$('#source-fallback').onchange=describe;
+    optionLabels(field,ids,opt.first,'По общей настройке');
+    field.disabled=ids.length===1;
+    $('#source-fallback').checked=!opt.strict;
+    $('#source-fallback').parentElement.hidden=ids.length<2;
+    $('#vendor-toggle').hidden=!vendor;
+    $('#vendor-auto').checked=!!opt.vendorAuto;
+    $('#vendor-label').textContent=ids.includes('discord')?'Обновлять локальный Discord в фоне, когда он закрыт':ids.includes('canary')?'Обновлять пользовательскую сборку Canary в фоне':'Обновлять AppImage из My Fedora в фоне';
+    $('#vendor-info').hidden=!vendor;
+    $('#vendor-info').textContent=ids.includes('discord')?'Локальная версия использует обновлятор Discord. Для версии из Flathub действует отдельный переключатель.':ids.includes('canary')?'Канал Canary содержит предварительные выпуски Compass. Системный Flatpak требует подтверждения.':(key==='rpm:deepseek-harness'?'Сборки сообщества butterpurse-dot могут включать RC. ':'')+'My Fedora сверяет SHA256 с GitHub Releases. Уже установленный системный пакет останется в своём формате.';
+    $('#source-auto').parentElement.lastChild.textContent=ids.includes('discord')?'Разрешить фоновое обновление версии Flathub':'Разрешить фоновое обновление';
+    $('#source-auto').checked=!opt.manualUpdates;
+    $('#source-auto').parentElement.hidden=!ids.some(id=>['flatpak','winget'].includes(id));
+    describe();
+    $('#source-error').textContent='';
+    const save=$('#source-apply');
+    save.onclick=async()=>{
+      const next={vendorAuto:vendor&&$('#vendor-auto').checked,first:field.value,strict:!$('#source-fallback').checked,manualUpdates:!$('#source-auto').checked};
+      const apps={...prefs.apps};
+      if(next.first||next.strict||next.manualUpdates||next.vendorAuto) apps[key]=next; else delete apps[key];
+      save.disabled=true;
+      try{await saveSources({...prefs,apps});dialog.close();}
+      catch(e){$('#source-error').textContent=e.message;}
+      finally{save.disabled=false;}
+    };
+    dialog.showModal();
+  };
+  app.append(btn);
+}
+function notify(text) {
+  $('#notice').textContent = text;
+  $('#notice').hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => $('#notice').hidden = true, 4000);
+}
+function refresh() {
+  if(bridge)syncSources();
+  let total = 0, count = 0;
+  for (const {box, toggles, expand, panel, bulk} of rows.values()) {
+    if (box.checked) total++;
+    if (!expand) continue;
+    const enabled = [...toggles.values()].filter(t => t.checked).length;
+    if (box.checked) count += enabled;
+    expand.disabled = !box.checked;
+    expand.firstChild.textContent = 'Предустановки · ' + enabled + ' из ' + toggles.size;
+    panel.hidden = !box.checked || expand.getAttribute('aria-expanded') !== 'true';
+    bulk.textContent = enabled ? 'Выключить все' : 'Включить все';
+  }
+  const extraCount = chosenExtras().length;
+  const ready = chosenExtras().filter(supported).length;
+  $('#stats').textContent = tab === 2 ? 'Выбрано программ: ' + extraCount :
+    'В избранном ' + total + ' из ' + Object.keys(items).length + ' · Плагинов ' + count +
+    (extraCount ? ' · Дополнительно ' + extraCount : '');
+  $('#favorite-bar').hidden = tab === 2;
+  $('#favorite-hint').textContent = bridge ?
+    'Перед установкой проверьте весь выбор, включая скрытые фильтрами программы.' :
+    'Для установки откройте сохранённый профиль в приложении My Fedora для Linux или Windows.';
+  $('#review-favorites').hidden = !bridge;
+  $('#review-favorites').disabled = !total || loading;
+  $('#extension-bar').hidden = tab !== 2;
+  $('#hint').textContent = !bridge ? 'Для установки сохраните профиль и откройте его в приложении My Fedora для Linux или Windows.' :
+    'Проверим источники и покажем план до установки.';
+  if (ready !== extraCount) $('#hint').textContent += ' Недоступно сейчас: ' + (extraCount-ready);
+  $('#review').disabled = !ready || !bridge || loading;
+  $('[data-source="chosen"]').textContent = 'Выбрано · ' + extraCount;
+  $('#review').textContent = 'Установить (' + ready + ')';
+}
+function filter() {
+  const browsing = tab === 2;
+  $('#discovery').hidden = !browsing;
+  $('#catalog').hidden = browsing;
+  $('#feed').hidden = !browsing;
+  $('#result-label').hidden = !browsing;
+  $('#installed-filter').hidden = !browsing || source !== 'remote' || windows || !bridge?.available;
+  $('#more').hidden = $('#reload').hidden = $('#find-more').hidden = true;
+  $('#all').hidden = $('#none').hidden = browsing && source === 'remote';
+  if (browsing) { renderFeed(); return; }
+  const q = $('#search').value.trim().toLowerCase();
+  let any = false;
+  for (const {section, group, keys} of sections) {
+    let n = 0;
+    for (const key of keys) {
+      const row = rows.get(key);
+      row.node.hidden = (tab === 1 && !row.expand) || (tab > 2 && group !== labels[tab]) ||
+                        !row.index.includes(q);
+      if (!row.node.hidden) {
+        n++;
+        if (row.expand && q && row.plugins.includes(q)) row.expand.setAttribute('aria-expanded','true');
+      }
+    }
+    section.hidden = !n;
+    section.querySelector('h2 span').textContent = n;
+    any ||= n > 0;
+  }
+  $('#empty').hidden = any;
+  refresh();
+}
+function navigate(index) {
+  tab = index;
+  $('#library').hidden = index < 0;
+  $('#inventory').hidden = index !== -2;
+  $('#updates').hidden = index !== -1;
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current',Number(b.dataset.page) === index));
+  if (index === -2) {
+    loadInventory();
+    window.scrollTo(0,0);
+    return;
+  }
+  if (index === -1) {
+    desktopRequest('updates-status');
+    window.scrollTo(0,0);
+    return;
+  }
+  source = 'local';
+  limit = pageSize;
+  category.hidden = index !== 2;
+  $('#sort').value = 'default';
+  $('#search').placeholder = index === 2 ? 'Название, описание или ID' : 'Поиск программ и плагинов';
+  category.value = '';
+  $('#search').value = '';
+  $('h1').textContent = labels[index];
+  if (index === 1) rows.get('rpm:deepseek-harness').expand.setAttribute('aria-expanded','true');
+  filter();
+  window.scrollTo(0,0);
+}
+function addApp(list, group, key, title) {
+  const node = el('article'), app = el('div','app'), label = el('label'), box = el('input');
+  box.type = 'checkbox';
+  box.checked = true;
+  box.onchange = refresh;
+  box.setAttribute('aria-label',title);
+  const name = el('span'), info = el('span','info',sources[key.split(':')[0]]);
+  if(bridge && routeFor(key).length)info.textContent=routeFor(key).map(id=>bridge.sourceNames[id]).join(' · ');
+  else if(bridge && catalog.formerlyManual.includes(key))info.textContent='Нет источника для этой системы';
+  if (manual.has(key)) info.append(el('span','manual',' · Установить вручную'));
+  name.append(el('strong','',title),info);
+  label.append(box,name);
+  app.append(label);
+  sourceControl(app,key,title);
+  node.append(app);
+  list.append(node);
+  const plugins = Object.entries(presets[key] || {}).flat().join(' ').toLowerCase();
+  const row = {node,box,plugins,index:[group,key,title,plugins].join(' ').toLowerCase(),toggles:new Map()};
+  rows.set(key,row);
+  if (!presets[key]) return;
+  const expand = el('button','expand'), panel = el('div','plugins');
+  const top = el('div','preset-title','Мои предустановки'), bulk = el('button');
+  Object.assign(row,{expand,panel,bulk});
+  expand.innerHTML = '<span></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+  expand.setAttribute('aria-expanded','false');
+  expand.onclick = () => {
+    expand.setAttribute('aria-expanded',expand.getAttribute('aria-expanded') !== 'true');
+    refresh();
+  };
+  bulk.onclick = () => {
+    const active = ![...row.toggles.values()].some(t => t.checked);
+    row.toggles.forEach(t => t.checked = active);
+    refresh();
+  };
+  top.append(bulk);
+  panel.append(top);
+  app.append(expand);
+  node.append(panel);
+  for (const [id, text] of Object.entries(presets[key])) {
+    const plugin = el('label','plugin'), caption = el('span','',text), toggle = el('input','switch');
+    caption.append(el('span','info',id));
+    toggle.type = 'checkbox';
+    toggle.setAttribute('role','switch');
+    toggle.setAttribute('aria-label',text);
+    toggle.checked = true;
+    toggle.onchange = refresh;
+    row.toggles.set(id,toggle);
+    plugin.append(caption,toggle);
+    panel.append(plugin);
+  }
+}
+function chosenExtras() {
+  return [...selection];
+}
+function exportProfile() {
+  const profile = {format:'my-fedora-favorites-v2',selected:[],manual:[],presets:{}};
+  for (const [key,row] of rows) {
+    if (!row.box.checked) continue;
+    profile[manual.has(key) ? 'manual' : 'selected'].push(key);
+    if (row.expand) profile.presets[key] = [...row.toggles.keys()].filter(id => row.toggles.get(id).checked);
+  }
+  const local = extraKeys.filter(key => selection.has(key));
+  const store = chosenExtras().filter(storeID);
+  if (local.length) profile.extras = local;
+  if (store.length) profile.store = store;
+  return profile;
+}
+function loadProfile(profile) {
+  const legacy = profile.format === 'my-fedora-favorites-v1';
+  const check = valid => { if (!valid) throw Error('Несовместимый профиль'); };
+  check(legacy || profile.format === 'my-fedora-favorites-v2');
+  const chosen = new Set(), plugins = legacy ? {'rpm:code':[]} : profile.presets;
+  for (const field of ['selected','manual']) {
+    check(Array.isArray(profile[field]));
+    for (const key of profile[field]) {
+      check(typeof key === 'string');
+      if (legacy && field === 'selected' && key.startsWith('vscode:')) {
+        plugins['rpm:code'].push(key.slice(7));
+      } else {
+        check(Object.hasOwn(items,key) && !chosen.has(key) && (manual.has(key) === (field === 'manual') || catalog.formerlyManual.includes(key)));
+        chosen.add(key);
+      }
+    }
+  }
+  if (Object.hasOwn(profile,'extras')) {
+    check(!legacy && Array.isArray(profile.extras));
+    for (const key of profile.extras) {
+      check(typeof key === 'string' && Object.hasOwn(extras,key));
+      chosen.add(key);
+    }
+  }
+  if (Object.hasOwn(profile,'store')) {
+    check(!legacy && Array.isArray(profile.store) && profile.store.every(storeID));
+  }
+  check(plugins && typeof plugins === 'object' && !Array.isArray(plugins));
+  for (const [key, ids] of Object.entries(plugins)) {
+    check(Object.hasOwn(presets,key) && (legacy || chosen.has(key)) && Array.isArray(ids));
+    check(ids.every(id => typeof id === 'string' && Object.hasOwn(presets[key],id)));
+  }
+  if (!legacy) for (const key of Object.keys(presets)) check(chosen.has(key) === Object.hasOwn(plugins,key));
+  for (const [key,row] of rows) {
+    row.box.checked = chosen.has(key);
+    row.toggles.forEach((toggle,id) => toggle.checked = (plugins[key] || []).includes(id));
+  }
+  restoreSelection([...(profile.extras || []), ...(profile.store || [])]);
+  navigate(selection.size ? 2 : 0);
+  if (profile.store?.length) {
+    source = 'chosen';
+    filter();
+    if (bridge?.available && !remote.size) loadStore();
+  }
+}
+$('#date').textContent = 'Снимок от ' + catalog.date.split('-').reverse().join('.');
+labels.forEach((title,i) => {
+  if (i === 3 && bridge) {
+    const installed = el('button');
+    installed.id = 'inventory-tab';
+    installed.dataset.page = -2;
+    installed.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 4h18v13H3zM8 21h8M12 17v4M8 10l3 3 5-6"/></svg>Установленные';
+    installed.onclick = () => navigate(-2);
+    $('nav').append(installed);
+  }
+  if (i === 3 && bridge?.desktop) {
+    const updates = el('button');
+    updates.id = 'updates-tab';
+    updates.dataset.page = -1;
+    updates.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20 5v6h-6M4 19v-6h6M5 8a8 8 0 0 1 15 3M4 13a8 8 0 0 0 15 3"/></svg>Обновления<small id="updates-count"></small>';
+    updates.onclick = () => navigate(-1);
+    $('nav').append(updates);
+  }
+  if (i === 3) $('nav').append(el('h2','','Категории'));
+  const button = el('button');
+  button.dataset.page = i;
+  if (i === 2) button.dataset.section = 'extras';
+  button.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + paths[i] + '"/></svg>';
+  button.append(title,el('small','',String(Object.keys([items,presets,extras][i] || groups[title]).length)));
+  button.onclick = () => navigate(i);
+  $('nav').append(button);
+});
+for (const [group,apps] of Object.entries(groups)) {
+  const section = el('section','group'), heading = el('h2','',group), list = el('div','list');
+  heading.append(el('span'));
+  section.append(heading,list);
+  $('#catalog').append(section);
+  sections.push({section,group,keys:Object.keys(apps)});
+  for (const [key,title] of Object.entries(apps)) addApp(list,group,key,title);
+}
+function restoreSelection(keys) {
+  selection.clear();
+  for (const key of keys) {
+    const local = key.startsWith(prefix) && localByID.get(key.slice(prefix.length));
+    selection.add(local || key);
+  }
+}
+async function loadStore() {
+  if (loading || !bridge?.available) return;
+  loading = true;
+  storeError = '';
+  filter();
+  try {
+    const response = await post('catalog',null);
+    if (!response.ok) throw Error('Не удалось загрузить каталог. Перезапустите My Fedora.');
+    const data = await response.json();
+    if (data.error) throw Error(data.error);
+    const fresh = new Map();
+    for (const item of data.items) {
+      const key = localByID.get(item.id) || prefix + item.id;
+      fresh.set(key, {...item, [packageField]:item.id});
+    }
+    remote = fresh;
+  } catch (error) {
+    storeError = error.message;
+  } finally {
+    loading = false;
+    filter();
+  }
+}
+function switchSource(value) {
+  source = value;
+  if (source === 'chosen') $('#search').value = '';
+  limit = pageSize;
+  if (source === 'remote' && !remote.size && !loading && bridge?.available) loadStore();
+  else filter();
+}
+const collator = new Intl.Collator('ru', {sensitivity:'base',numeric:true});
+function renderFeed() {
+  const local = source === 'local', store = source === 'remote';
+  const query = $('#search').value.trim().toLowerCase();
+  const order = $('#sort').value;
+  category.hidden = !local;
+  for (const btn of document.querySelectorAll('[data-source]')) btn.setAttribute('aria-pressed', btn.dataset.source === source);
+  $('#reload').hidden = !store || !bridge?.available;
+  $('#reload').disabled = loading;
+  const keys = local ? extraKeys : store ? [...remote.keys()] : chosenExtras();
+  const records = keys.map(key => [key,store ? remote.get(key) : appFor(key)])
+    .filter(([key,a]) => (!local || !category.value || category.value === a.group) &&
+      !(store && $('#hide-installed').checked && a.installed) &&
+      [key,a.title,a.description,a.flatpak,a.winget,a.group].join(' ').toLowerCase().includes(query));
+  const grouped = local && order === 'default';
+  if (!grouped) records.sort(([ka,a],[kb,b]) => {
+    if (order === 'checked' && selection.has(ka)!==selection.has(kb)) return selection.has(ka) ? -1 : 1;
+    return collator.compare(a.title,b.title) * (order === 'desc' ? -1 : 1);
+  });
+  const result = $('#result-label');
+  const shown = store ? records.slice(0,limit) : records;
+  result.textContent = 'Найдено: ' + records.length + (shown.length < records.length ? ' · Показано: ' + shown.length : '');
+  if (store && !bridge?.available) result.textContent = bridge ?
+    'Для доступа к каталогу нужен ' + manager + '.' : 'Поиск в магазине доступен в исполняемой версии My Fedora для Linux или Windows.';
+  else if (!local && loading) result.textContent = 'Загрузка каталога ' + storeName + '…';
+  else if (!local && storeError) result.textContent = storeName + ' · ' + storeError;
+  $('#empty').hidden = !!records.length || loading || (store && (!bridge?.available || !!storeError));
+  $('#more').hidden = shown.length >= records.length;
+  $('#find-more').hidden = !local || !query || !bridge?.available;
+  $('#find-more').textContent = 'Искать «' + query + '» в ' + storeName;
+  visibleKeys = shown.map(([key])=>key);
+  const fragment = document.createDocumentFragment(), lists = new Map();
+  for (const [key,item] of shown) {
+    const title = grouped ? item.group : '';
+    if (!lists.has(title)) {
+      const section = el('section','group'), list = el('div','list');
+      if (title) section.append(el('h2','',title));
+      section.append(list);
+      fragment.append(section);
+      lists.set(title,list);
+    }
+    const node = el('article'), app = el('div','app'), label = el('label'), box = el('input');
+    box.type = 'checkbox';
+    box.checked = selection.has(key);
+    box.setAttribute('aria-label',item.title);
+    box.onchange = () => {
+      if (box.checked) selection.add(key); else selection.delete(key);
+      if (source === 'chosen' || order === 'checked') renderFeed(); else refresh();
+    };
+    const text = el('span');
+    text.append(el('strong','',item.title));
+    if (item.description) text.append(el('span','info',item.description));
+    if (item.id) text.append(el('span','info',item.id));
+    label.append(box,text);
+    app.append(label);
+    sourceControl(app,key,item.title);
+    if (bridge && (!supported(key)||remote.get(key)?.installed)) {
+      const status = !supported(key) ? (extras[key]?.linuxX64Only ? 'Только x86-64' : 'Недоступно') :
+        remote.get(key)?.installed ? 'Установлено' : item.id ? storeName : manager;
+      app.append(el('span','badge',status));
+    }
+    node.append(app);
+    lists.get(title).append(node);
+  }
+  $('#feed').replaceChildren(fragment);
+  refresh();
+}
+$('[data-source="remote"]').textContent = bridge ? storeName : 'Магазин';
+for (const button of document.querySelectorAll('[data-source]')) button.onclick = () => switchSource(button.dataset.source);
+$('#find-more').onclick = () => switchSource('remote');
+$('#reload').onclick = loadStore;
+$('#hide-installed').onchange = () => {limit = pageSize; filter();};
+$('#more').onclick = () => {limit += pageSize; renderFeed();};
+$('#search').oninput = () => {limit = pageSize; filter();};
+category.onchange = filter;
+$('#sort').onchange = () => {limit = pageSize; filter();};
+for (const action of ['all','none']) $('#'+action).onclick = () => {
+  if (tab === 2) {
+    if (source === 'remote') return;
+    for (const key of visibleKeys) {
+      if (action === 'all') selection.add(key); else selection.delete(key);
+    }
+    renderFeed();
+    return;
+  }
+  for (const row of rows.values()) if (!row.node.hidden) row.box.checked = action === 'all';
+  refresh();
+};
+$('#open').onclick = () => $('#file').click();
+$('#file').onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    loadProfile(JSON.parse(await file.text()));
+    notify('Профиль открыт');
+  } catch {
+    notify('Профиль не соответствует каталогу. Выбор сохранён.');
+  }
+  event.target.value = '';
+};
+$('#save').onclick = async () => {
+  const content = new Blob([JSON.stringify(exportProfile(),null,2)+'\n'],{type:'application/json'});
+  if (windows && window.showSaveFilePicker) {
+    try {
+      const file = await window.showSaveFilePicker({suggestedName:'my-fedora.json',
+        types:[{description:'Профиль My Fedora',accept:{'application/json':['.json']}}]});
+      const write = await file.createWritable();
+      await write.write(content);
+      await write.close();
+      notify('Профиль сохранён');
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+      if (e.name !== 'SecurityError' && e.name !== 'NotSupportedError') {
+        notify('Не удалось сохранить профиль. Проверьте права на запись.');
+        return;
+      }
+    }
+  }
+  const link = el('a');
+  link.href = URL.createObjectURL(content);
+  link.download = 'my-fedora.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href),30000);
+};
+const review = $('#review-dialog');
+let installing = false;
+function post(path, body) {
+  return fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+}
+let inventory = [], inventoryBackups = [], scanning = false;
+const copyDialog = $('#copy-dialog');
+const copyLabels = {update:'Обновить',reinstall:'Переустановить',backup:'Сохранить настройки',restore:'Восстановить',remove:'Удалить',
+  'switch-rpm':'Перейти на RPM','switch-flatpak':'Перейти на Flatpak','switch-appimage':'Перейти на AppImage'};
+function copyTools(app) {
+  const tools = el('div','copy-tools');
+  for (const action of app.actions || []) {
+    const button = el('button',action === 'remove' ? 'remove-copy' : '',copyLabels[action]);
+    button.onclick = () => previewCopy(app,action);
+    tools.append(button);
+  }
+  const backups = inventoryBackups.filter(b => b.profile===app.profile);
+  if (backups.length) {
+    const select = el('select');
+    select.setAttribute('aria-label','Резервная копия настроек');
+    for (const b of backups) {
+      const option = new Option(new Date(b.date).toLocaleString('ru-RU'),b.id);
+      option.title = b.fields;
+      select.add(option);
+    }
+    const restore = el('button','','Восстановить');
+    restore.onclick = () => previewCopy(app,'restore',select.value);
+    tools.append(select,restore);
+  }
+  if (!tools.children.length) tools.append(el('span','info','Для этой копии доступен только просмотр.'));
+  return tools;
+}
+async function copyRequest(path,body) {
+  const response = await post(path,body);
+  if (!response.ok) throw Error(response.status===409 ? 'Дождитесь окончания другой операции.' : 'Запрос не выполнен. Обновите список.');
+  const data = await response.json();
+  if (data.error) throw Error(data.error);
+  return data;
+}
+function previewCopy(app,action,snapshot='') {
+  if (copyDialog.open) return;
+  const confirm = $('#copy-confirm'), close = $('#copy-close'), keep = $('#keep-settings');
+  const plan = $('#copy-plan'), message = $('#copy-message');
+  const removing = action==='remove';
+  $('#copy-title').textContent = copyLabels[action]+' · '+app.title;
+  $('#copy-keep').hidden = !removing || !app.trash;
+  keep.checked = true;
+  close.disabled = false;
+  close.textContent = 'Отмена';
+  confirm.classList.toggle('danger',removing);
+  confirm.textContent = copyLabels[action];
+  const error = e => {message.setAttribute('role','alert');message.textContent=e.message;};
+  let generation = 0;
+  async function check() {
+    const id = ++generation;
+    confirm.hidden = true;
+    plan.replaceChildren();
+    message.setAttribute('role','status');
+    message.textContent = 'Проверяем выбранную копию…';
+    try {
+      const data = await copyRequest('copy-plan',{ref:app.ref,action,snapshot,trash:removing && !!app.trash && !keep.checked});
+      if (id!==generation || !copyDialog.open) return;
+      for (const step of data.steps) plan.append(el('li','',step));
+      message.textContent = action.startsWith('switch-') ? 'Проверьте оба формата перед заменой.' :
+        removing && !app.trash ? 'Отдельный каталог настроек не найден или используется совместно. Настройки сохранятся.' : 'Проверьте изменения перед подтверждением.';
+      confirm.hidden = false;
+      confirm.onclick = async () => {
+        confirm.hidden = true;
+        close.disabled = true;
+        $('#copy-keep').hidden = true;
+        plan.replaceChildren();
+        message.textContent = 'Выполняем операцию и проверяем результат…';
+        try {
+          const result = await copyRequest('copy-apply',{token:data.token});
+          message.textContent = result.status;
+        } catch(e) { error(e); }
+        finally {
+          close.textContent = 'Закрыть';
+          close.disabled = false;
+          loadInventory();
+        }
+      };
+    } catch(e) { if (id===generation) error(e); }
+  }
+  keep.onchange = check;
+  close.onclick = () => copyDialog.close();
+  copyDialog.oncancel = event => { if (close.disabled) event.preventDefault(); };
+  copyDialog.onclose = () => { generation++; };
+  copyDialog.showModal();
+  check();
+}
+const inventorySource = $('#inventory-source');
+const sourceFamily = app => app.source.split(' · ')[0];
+$('#inventory-about').textContent = windows ? 'Программы из реестра Windows и Scoop' :
+  'Системные пакеты из каталога, Flatpak, AppImage и локальные сборки';
+function showInventory() {
+  if (scanning) return;
+  const query = $('#inventory-query').value.toLowerCase().trim();
+  const groups = new Map();
+  for (const app of inventory) {
+    if (!groups.has(app.key)) groups.set(app.key,[]);
+    groups.get(app.key).push(app);
+  }
+  const list = $('#inventory-list'), fragment = document.createDocumentFragment();
+  let count = 0, duplicates = 0;
+  for (const copies of groups.values()) {
+    const multi = copies.length > 1;
+    if (!multi && $('#duplicates').checked) continue;
+    const shown = copies.filter(a => (!inventorySource.value || sourceFamily(a) === inventorySource.value) &&
+      [a.title,a.id,a.version,a.path,a.source,a.scope,a.launcher,a.note].join(' ').toLowerCase().includes(query));
+    if (!shown.length) continue;
+    count += shown.length;
+    const card = el('article'), title = el('h2','',copies[0].title);
+    card.append(title);
+    if (multi) {
+      duplicates++;
+      title.append(el('span','','Копий · '+copies.length));
+      if (!copies.some(a => a.active)) card.append(el('p','copy-note','Основной ярлык не определён. Выберите копию для просмотра.'));
+    }
+    for (const app of shown) {
+      const details = el('details'), summary = el('summary'), data = el('dl');
+      summary.append(el('span','',[app.source,app.scope || 'Область неизвестна',app.version || 'Версия неизвестна',app.size || 'Размер неизвестен'].join(' · ')));
+      if (app.active) summary.append(el('span','active-copy','По ярлыку'));
+      for (const [label,value] of [['Пакет',app.id],['Путь',app.path],['Ярлык',app.launcher],['Примечание',app.note]]) {
+        if (!value && (label==='Примечание' || windows && label==='Ярлык')) continue;
+        data.append(el('dt','',label),el('dd','',value || 'Нет данных'));
+      }
+      details.append(summary,data,copyTools(app));
+      card.append(details);
+    }
+    fragment.append(card);
+  }
+  list.replaceChildren(fragment);
+  list.hidden = !count;
+  $('#inventory-status').textContent = count ? 'Показано копий · '+count+' из '+inventory.length+'    /    Программ с дубликатами · '+duplicates :
+    inventory.length ? 'По этим условиям ничего не найдено.' : 'Нет данных об установленных программах.';
+}
+async function loadInventory() {
+  if (scanning) return;
+  scanning = true;
+  $('#inventory-refresh').disabled = true;
+  $('#inventory-status').textContent = 'Проверяем установленные программы…';
+  $('#inventory-issues').replaceChildren();
+  $('#inventory-list').hidden = true;
+  try {
+    const response = await post('inventory',null);
+    if (!response.ok) throw new Error('Не удалось получить список программ. Повторите проверку.');
+    const result = await response.json();
+    inventoryBackups = result.backups || [];
+    inventory = result.items.sort((a,b) => collator.compare(a.title,b.title) || Number(!!b.active)-Number(!!a.active) || collator.compare(a.source,b.source));
+    for (const issue of result.errors || []) $('#inventory-issues').append(el('p','',issue));
+    const previous = inventorySource.value;
+    inventorySource.replaceChildren(new Option('Все источники',''));
+    for (const name of [...new Set(inventory.map(sourceFamily))].sort(collator.compare)) inventorySource.add(new Option(name,name));
+    inventorySource.value = previous;
+    if (inventorySource.selectedIndex<0) inventorySource.selectedIndex = 0;
+  } catch (error) {
+    inventory = [];
+    $('#inventory-issues').textContent = error.message;
+  } finally {
+    scanning = false;
+    $('#inventory-refresh').disabled = false;
+    showInventory();
+  }
+}
+$('#inventory-refresh').onclick = loadInventory;
+$('#inventory-query').oninput = showInventory;
+inventorySource.onchange = $('#duplicates').onchange = showInventory;
+function showPlan() { return showFavorites(true); }
+async function showFavorites(additional=false) {
+  if (!bridge || installing) return;
+  const plan = $('#plan');
+  plan.replaceChildren();
+  $('#plan-title').textContent = 'Проверяем источники…';
+  $('#method').textContent = 'Сверяем список с установленными программами и плагинами.';
+  $('#confirm').hidden = true;
+  $('#cancel').textContent = 'Закрыть';
+  review.showModal();
+  const controller = new AbortController();
+  review.addEventListener('close', () => controller.abort(), {once:true});
+  try {
+    const {selected, manual, presets} = exportProfile();
+    const response = await post('favorites-plan', additional ? {extraKeys:chosenExtras().filter(supported)} : {selected,manual,presets});
+    if (!response.ok) throw Error(response.status === 409 ? 'Дождитесь окончания другой операции.' : 'Перезапустите My Fedora.');
+    const data = await response.json();
+    if (controller.signal.aborted) return;
+    if (data.error) throw Error(data.error);
+    const actions = [];
+    data.steps.forEach((step,index) => {
+      if (step.state !== 'ready') return;
+      const row = el('div'), status = el('p');
+      row.append(el('strong','',step.title),el('p','',step.detail),status);
+      plan.append(row);
+      actions.push({path:'favorites-step',body:{token:data.token,index},status});
+    });
+    for (const [state,label] of [['manual','Вручную'],['installed','Уже установлено']]) {
+      const group = data.steps.filter(step => step.state === state);
+      if (!group.length) continue;
+      const details = el('details');
+      details.open=state==='manual';
+      details.append(el('summary','',label + ' · ' + group.length));
+      for (const step of group) {
+        const row = el('div');
+        row.append(el('strong','',step.title));
+        if (step.detail !== 'Уже установлено') row.append(el('p','',step.detail));
+        details.append(row);
+      }
+      plan.append(details);
+    }
+    $('#plan-title').textContent = (additional?'Ещё программы':'Избранное')+' · проверка перед установкой';
+    const notes = ['Проверьте источники программ и плагинов. Установщик также загрузит необходимые зависимости.'];
+    if(data.steps.some(s=>s.state==='ready'&&s.detail.startsWith('AUR')))notes.push('AUR содержит пользовательские сценарии сборки. Проверьте их в терминале.');
+    if (windows) notes.push('Windows может запросить подтверждение.');
+    if (data.steps.some(s => s.state === 'ready' && s.detail.includes('Polkit'))) notes.push('Для системных пакетов нужны права администратора.');
+    if (data.steps.some(s => s.state === 'ready' && /^(Flathub|Flatpak)/.test(s.detail))) notes.push('При необходимости добавится Flathub для текущего пользователя.');
+    $('#method').textContent = actions.length ? notes.join(' ') : 'Нет автоматических действий для этого выбора.';
+    if (actions.length) confirmPlan(actions, 'Выполнить', data.steps.filter(step => step.state === 'manual').length);
+    plan.scrollTop = 0;
+  } catch (e) {
+    if (controller.signal.aborted) return;
+    $('#plan-title').textContent = 'Не удалось подготовить план';
+    $('#method').textContent = e.message;
+  }
+}
+function confirmPlan(actions, label, manualCount = 0) {
+  $('#cancel').textContent = 'Отмена';
+  $('#confirm').hidden = false;
+  $('#confirm').textContent = label + ' (' + actions.length + ')';
+  $('#confirm').onclick = async () => {
+    installing = true;
+    $('#cancel').disabled = true;
+    $('#confirm').hidden = true;
+    let errors = 0, index = 0;
+    for (const {path,body,status} of actions) {
+      $('#plan-title').textContent = 'Установка · ' + (++index) + ' из ' + actions.length;
+      status.textContent = 'Установка…';
+      status.scrollIntoView({block:'nearest'});
+      try {
+        const response = await post(path, body);
+        if (!response.ok) throw Error(response.status === 409 ? 'Установка уже выполняется' : 'Перезапустите My Fedora.');
+        const result = await response.json();
+        if (result.error) throw Error(result.error);
+
+        status.textContent = result.status;
+        status.className = 'done';
+      } catch (e) {
+        errors++;
+        status.textContent = 'Ошибка. ' + e.message;
+        status.className = 'failed';
+        status.scrollIntoView({block:'center'});
+        if(index<actions.length) {
+          $('#plan-title').textContent='Установка приостановлена';
+          $('#method').textContent='Проверьте ошибку. Можно остановиться или пропустить этот шаг и продолжить с выбранными источниками.';
+          const stop=el('button','','Остановить'), next=el('button','primary','Продолжить');
+          const proceed=await new Promise(resolve=>{
+            stop.onclick=()=>resolve(false);
+            next.onclick=()=>resolve(true);
+            review.querySelector('footer').append(stop,next);
+          });
+          stop.remove();next.remove();
+          if(!proceed)break;
+          $('#method').textContent='Выполняем оставшиеся шаги.';
+        }
+      }
+    }
+    $('#plan-title').textContent = errors ? 'Завершено с ошибками · ' + errors : 'Установка завершена';
+    $('#method').textContent = 'Успешно выполнено ' + (index-errors) + ' из ' + actions.length +
+      (manualCount ? ' · Вручную ' + manualCount : '');
+    $('#plan').scrollTop = 0;
+    $('#cancel').textContent = 'Закрыть';
+    $('#cancel').disabled = false;
+    installing = false;
+    filter();
+  };
+}
+$('#review-favorites').onclick = () => showFavorites();
+$('#review').onclick = showPlan;
+$('#cancel').onclick = () => review.close();
+review.oncancel = event => { if (installing) event.preventDefault(); };
+window.addEventListener('beforeunload',event=>{
+  if (installing) {event.preventDefault(); event.returnValue = true;}
+});
+if (bridge) {
+  // Files are opened only through the profile picker. Dropping a file or a
+  // link on the embedded view must not replace the application.
+  for (const event of ['dragover','drop']) window.addEventListener(event, e => e.preventDefault());
+  $('#open').title = 'Открыть профиль (Ctrl+O)';
+  $('#save').title = 'Сохранить профиль (Ctrl+S)';
+  $('#search').title = 'Поиск (Ctrl+F)';
+  window.addEventListener('keydown', event => {
+    const shortcut = {KeyO:'#open',KeyS:'#save',KeyF:'#search'}[event.code];
+    if (!shortcut || !event.ctrlKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    if (review.open || copyDialog.open || $('#source-dialog').open || event.repeat || tab === -1) return;
+    if (tab === -2) {
+      if (shortcut === '#search') { $('#inventory-query').focus(); $('#inventory-query').select(); }
+      return;
+    }
+    if (shortcut === '#search') {
+      $(shortcut).focus();
+      $(shortcut).select();
+    } else $(shortcut).click();
+  });
+  restoreSelection(bridge.selected || []);
+}
+let updateState, updatingUI = false;
+const settingsKeys = ['toTray','startup','check','auto','hours'];
+function offeredVersion(app) {
+  if (app.build && (!app.next || app.next === app.current)) return 'сборка ' + app.build;
+  return app.next || 'Новая сборка';
+}
+function pickedUpdates() {
+  return [...document.querySelectorAll('#update-items input:checked')].map(box => box.value);
+}
+function refreshUpdateTools() {
+  const count = pickedUpdates().length;
+  $('#update-selected').textContent = 'Обновить выбранные ('+count+')';
+  $('#update-selected').disabled = !count || !!updateState.running;
+  $('#update-all').disabled = !!updateState.running;
+  $('#update-all').textContent = count === updateState.result.items?.length ? 'Снять выбор' : 'Выбрать все';
+}
+function renderUpdates(state) {
+  const {result, installed, current, running, prefs, tray} = state;
+  const items = result.items || [], issues = result.errors || [], done = result.applied || [];
+  const count = items.length;
+  const last = result.checked ? new Date(result.checked*1000).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}) : '';
+  $('#updates-count').textContent = count || '';
+  $('#update-summary').textContent = running || (count ? 'Доступно обновлений · '+count :
+    !result.generation ? 'Проверьте установленные программы' :
+    issues.length ? 'Проверка завершена с замечаниями' : 'Доступных обновлений нет');
+  let timing = last ? 'Последняя проверка · '+last : 'Проверка ещё не выполнялась';
+  if (prefs.check && last && !running) {
+    const next = new Date((result.checked+prefs.hours*3600)*1000);
+    timing += ' · Следующая '+next.toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
+  }
+  $('#update-when').textContent = timing;
+  $('#check-now').disabled = !!running;
+  if (updateState?.result.generation !== result.generation || !updateState) {
+    const list = $('#update-items');
+    list.replaceChildren();
+    for (const app of items) {
+      const row = el('label','update-row'), box = el('input'), info = el('div');
+      box.type = 'checkbox'; box.value = app.key;
+      box.onchange = refreshUpdateTools;
+      info.append(el('strong','',app.title),el('p','',app.source+' · '+(app.current||'Установлено')+' → '+offeredVersion(app)+(app.auto?' · Разрешено в фоне':' · По подтверждению')));
+      row.append(box,info);
+      list.append(row);
+    }
+    const log = $('#update-results');
+    log.replaceChildren();
+    log.hidden = !issues.length && !done.length;
+    if (done.length) log.append(el('div','done','Обновлено · '+done.join(', ')));
+    for (const message of issues) log.append(el('div','failed',message));
+  }
+  updateState = state;
+  $('#update-tools').hidden = !count;
+  refreshUpdateTools();
+  $('#install-label').textContent = installed ? 'Установлено для текущего пользователя' : 'Переносная версия';
+  $('#install-path').textContent = installed ? state.path : 'Добавьте приложение в меню системы, чтобы настроить трей и расписание.';
+  $('#install-my').hidden = installed && current;
+  $('#install-my').disabled = !!running;
+  $('#install-my').textContent = installed ? 'Заменить этой сборкой' : 'Установить My Fedora';
+  $('#tray-description').textContent = installed && !tray ? 'Трей пока недоступен. В GNOME проверьте расширение AppIndicator.' : 'Чтобы полностью закрыть My Fedora, выберите «Выйти» в меню значка.';
+  for (const key of settingsKeys) {
+    const field = $('#pref-'+key);
+    if (key === 'hours') field.value = prefs.hours;
+    else field.checked = prefs[key];
+    field.disabled = !installed || !!running;
+  }
+  $('#update-note').textContent = (installed ? '' : 'Для фоновой работы установите My Fedora. ') +
+    'Системные пакеты обновляются только после подтверждения. Новую версию My Fedora можно установить из свежей сборки.';
+}
+async function desktopRequest(endpoint, payload = {}) {
+  if (updatingUI || !bridge?.desktop) return;
+  updatingUI = true;
+  try {
+    const response = await post(endpoint,payload);
+    if (!response.ok) throw Error('Не удалось связаться с приложением');
+    const data = await response.json();
+    if (data.error) throw Error(data.error);
+    renderUpdates(data);
+    if (data.openUpdates && tab!==-1 && !review.open && !copyDialog.open) navigate(-1);
+    if (endpoint === 'desktop-install') notify('My Fedora добавлена в меню приложений');
+  } catch (error) {
+    if (updateState) renderUpdates(updateState);
+    notify(error.message);
+  } finally { updatingUI = false; }
+}
+if (bridge?.desktop) {
+  $('#update-subtitle').textContent = windows ? 'WinGet, Scoop и прямые загрузки' : 'Программы из системных репозиториев, Flathub и прямых загрузок';
+  $('#auto-description').textContent = 'Обновлять приложения текущего пользователя из '+storeName+
+    (windows ? '.' : ' на канале stable.')+' Для локального Discord, AppImage DSH и PI, а также Compass Canary отдельно разрешите фоновые обновления в карточке.';
+  $('#check-now').onclick = () => desktopRequest('updates-check');
+  $('#install-my').onclick = () => desktopRequest('desktop-install');
+  for (const key of settingsKeys) {
+    const field = $('#pref-'+key);
+    field.onchange = () => {
+      if (!updateState || updatingUI) { if (updateState) renderUpdates(updateState); return; }
+      const prefs = {...updateState.prefs,[key]:key==='hours' ? Number(field.value) : field.checked};
+      if (key==='auto' && prefs.auto) prefs.check = true;
+      if (!prefs.check) prefs.auto = false;
+      if (key==='startup' && prefs.startup) prefs.toTray = true;
+      if (!prefs.toTray) prefs.startup = false;
+      desktopRequest('desktop-settings',prefs);
+    };
+  }
+  $('#update-all').onclick = () => {
+    const mark = pickedUpdates().length !== updateState.result.items.length;
+    for (const box of document.querySelectorAll('#update-items input')) box.checked = mark;
+    refreshUpdateTools();
+  };
+  $('#update-selected').onclick = () => {
+    const keys = pickedUpdates(), generation = updateState.result.generation;
+    if (!keys.length) return;
+    $('#plan-title').textContent = 'Обновить выбранные программы?';
+    $('#method').textContent = 'Версии будут проверены повторно. Для системных пакетов могут потребоваться права администратора.';
+    $('#plan').replaceChildren();
+    for (const item of updateState.result.items.filter(item => keys.includes(item.key))) {
+      const row = el('div');
+      row.append(el('strong','',item.title), el('p','',item.source+' · '+offeredVersion(item)));
+      $('#plan').append(row);
+    }
+    $('#cancel').textContent = 'Отмена';
+    $('#confirm').hidden = false;
+    $('#confirm').textContent = 'Обновить ('+keys.length+')';
+    $('#confirm').onclick = () => {
+      review.close();
+      desktopRequest('updates-apply',{generation,keys});
+    };
+    review.showModal();
+  };
+  desktopRequest('updates-status');
+  window.addEventListener('focus', () => { if (!review.open) desktopRequest('updates-status'); });
+  setInterval(() => {
+    if (!document.hidden && !review.open && (tab===-1 || updateState?.running)) desktopRequest('updates-status');
+  }, 1800);
+}
+navigate(bridge?.browse || selection.size ? 2 : 0);
+if (bridge?.profile) {
+  loadProfile({format:'my-fedora-favorites-v2', ...bridge.profile});
+  showFavorites();
+} else if (bridge?.browse) {
+  $('#search').value = bridge.query;
+  switchSource('remote');
+} else if (selection.size) {
+  if (chosenExtras().some(storeID)) {
+    source = 'chosen';
+    filter();
+    loadStore().then(showPlan);
+  } else showPlan();
+}
+</script>
+</html>

@@ -216,11 +216,11 @@ More details: /usr/share/doc/akmods/README.secureboot
 EOF
 fi
 
-# code comes from the VS Code repo in system_files; unrar from RPM Fusion nonfree
-run_optional "VS Code" dnf5 -y install code
-run_optional "unrar" dnf5 -y install unrar
+for package in "${THIRD_PARTY_PACKAGES[@]}"; do
+    run_optional "$package" dnf5 -y install "$package"
+done
 
-### Vendor RPMs (Happ); /opt is a normal directory on classic Fedora
+### Vendor RPMs; /opt is a normal directory on classic Fedora
 while IFS=$'\t' read -r url sha; do
     run_optional "vendor RPM ${url##*/}" install_vendor_rpm "$url" "$sha"
 done < <(vendor_rpms)
@@ -228,10 +228,9 @@ done < <(vendor_rpms)
 ### opencode CLI (terminal), not the desktop app
 run_optional "opencode CLI" install_opencode
 
-if [[ $VARIANT == gnome ]]; then
-    run_optional "Additional desktop applications and development tools" \
-        /usr/libexec/my-fedora-install-tools
-fi
+while IFS= read -r component; do
+    run_optional "$component" bash /usr/libexec/my-fedora-install-tools "$component"
+done < <(bash /usr/libexec/my-fedora-install-tools list)
 
 if [[ $VARIANT == driftwm ]]; then
     for copr in "${DRIFTWM_COPRS[@]}"; do

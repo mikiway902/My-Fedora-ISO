@@ -23,7 +23,7 @@ if [[ $VARIANT == driftwm ]]; then
     for copr in "${DRIFTWM_COPRS[@]}"; do dnf5 -y copr enable "$copr"; done
 fi
 
-dnf5 -y install "${SESSION[@]}" "${THIRD_PARTY_PACKAGES[@]}"
+dnf5 -y --refresh install "${SESSION[@]}" "${THIRD_PARTY_PACKAGES[@]}"
 install_vendor_rpms
 
 if [[ $VARIANT == driftwm ]]; then
@@ -43,10 +43,7 @@ cp -a /ctx/system_files/etc/tuned/profiles/. /etc/tuned/profiles/
 # pinned SHA256; /usr, not /usr/local, is part of the bootc image.
 install_opencode
 
-# Fresh applications, not a copy of host credentials or application databases.
-if [[ $VARIANT == gnome ]]; then
-    bash /usr/libexec/my-fedora-install-tools
-fi
+bash /usr/libexec/my-fedora-install-tools
 
 # git on Windows drops the exec bit; keep the helpers executable everywhere
 chmod +x /usr/libexec/my-fedora-* /usr/bin/my-fedora-* /usr/bin/thinkpad-diagnostics

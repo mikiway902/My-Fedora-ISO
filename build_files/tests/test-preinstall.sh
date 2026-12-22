@@ -95,6 +95,12 @@ before=$(grep -c '^curl ' "$LOG")
 if run flatpaks; then fail "malformed checksum accepted"; fi
 [[ $(grep -c '^curl ' "$LOG") == "$before" ]] || fail "invalid entry downloaded"
 
+vendor_list 1.0.0-nightly.20261208.122 "$changed_sha" > "$work/lists/vendor-flatpaks.tsv"
+run flatpaks
+grep -Fq $'org.example.First\t1.0.0-nightly.20261208.122\t' "$state/vendor-flatpaks.done"
+vendor_list 1.0.0-nightly.bad "$changed_sha" > "$work/lists/vendor-flatpaks.tsv"
+if run flatpaks; then fail "malformed nightly version accepted"; fi
+
 if FAIL_CODE=1 run vscode-extensions; then fail "extension failure ignored"; fi
 [[ ! -s $state/vscode-extensions.done ]]
 run vscode-extensions

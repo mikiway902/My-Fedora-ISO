@@ -1,0 +1,53 @@
+{
+  "pi": {
+    "cn.star.skill-learning": {
+      "sha256": "5e77be8ab6b4dba3eaac69a86267844ed16f1f0b9376d8ed60cd2a35718d4db6",
+      "version": "0.2.0"
+    },
+    "pi.web-access": {
+      "sha256": "09009c2ef122548b3a13fbee3f13fbab26f10f2c92cc68e375d35ecfd45b2c64",
+      "version": "0.2.1"
+    },
+    "icedly.moyu-games": {
+      "sha256": "de444524454fd447b06cc447f97077b383a0d3a48a1d8baa9ba85f193c3b59f2",
+      "version": "0.5.0"
+    },
+    "io.github.xideadev.skill-hub": {
+      "sha256": "29b9c435fd5023f91243919344a179a9d2239e444bc68b458536cc8ad8c14e79",
+      "version": "0.1.0"
+    },
+    "pi.thinkrail": {
+      "sha256": "39fd03cc3a9de76151e54a9e84c6dbaf1a3699827e83f8c6352e146563fa7f5c",
+      "version": "1.7.1"
+    },
+    "corripo.superagent-orchestrator": {
+      "sha256": "0c7bea0cb6588720471173828dc6432c15e85d8223f68d5f7e52c8c642613a20",
+      "version": "0.2.0"
+    },
+    "io.github.czp0312.subscription-quota": {
+      "sha256": "840ccf87ae96b269cc8df02fb6b1d094285cb7bca1b27de50cd9e810eb3895f9",
+      "version": "0.4.2"
+    },
+    "io.github.jeasonloop.theme-craftdesk": {
+      "sha256": "21152b75da1fea005b352da706f09a959c2b2a43e24019dc8fd1ab00590c354a",
+      "version": "1.4.9"
+    }
+  },
+  "dsh": {
+    "@deepseek-ai/dsh-subagent-codex": "0.3.0-rc.3",
+    "dsh-better-sidebar": "0.35.1",
+    "dsh-client-auto-continue": "0.24.1",
+    "dsh-free-search": "1.0.9",
+    "dsh-pocket": "2.13.3",
+    "dsh-qwen38-local-qol": "github:Yunado/dsh-qwen-local-qol#v0.4.5",
+    "dsh-rewind-plugin": "0.29.0"
+  },
+  "dshManual": {
+    "@michengai/dsh-archive-manager": "Конфликт зависимостей с другими плагинами набора.",
+    "@michengai/dsh-skills-manager": "Требуется отдельная проверка сценариев сборки зависимости koffi.",
+    "dsh-claude-style": "Не удалось подобрать совместимую версию зависимостей интерфейса.",
+    "dsh-ops": "Нет заявленной совместимости с DSH 0.3.0-rc.3.",
+    "dsh-planning-with-files": "Нет заявленной совместимости с DSH 0.3.0-rc.3.",
+    "dsh-prompt-rewriter": "Не удалось подобрать совместимую версию зависимостей интерфейса."
+  }
+}

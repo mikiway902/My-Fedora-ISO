@@ -58,14 +58,31 @@ contains code "${THIRD_PARTY_PACKAGES[@]}" || fail "code is missing from THIRD_P
 if contains greetd "${GNOME_ALL_PACKAGES[@]}"; then fail "greetd leaked into the GNOME package set"; fi
 if contains gnome-tweaks "${DRIFTWM_ALL_PACKAGES[@]}"; then fail "gnome-tweaks leaked into the DriftWM package set"; fi
 
-# Every third-party download has a pinned version and a real SHA256.
-for value in "$HAPP_VERSION" "$OPENCODE_VERSION"; do
-    [[ -n $value ]] || fail "a third-party version is not pinned"
+for value in "$HAPP_VERSION" "$PI_DESKTOP_VERSION" "$SUNSHINE_VERSION" "$OPENCODE_VERSION"; do
+    [[ $value =~ ^[0-9]+(\.[0-9]+)+$ ]] || fail "invalid vendor version: $value"
 done
-for sum in "$HAPP_SHA256" "$OPENCODE_SHA256"; do
-    [[ $sum =~ ^[0-9a-f]{64}$ ]] || fail "invalid SHA256: $sum"
+mapfile -t rpm_sources < <(vendor_rpms)
+((${#rpm_sources[@]} == 3)) || fail "expected Happ, PI-Desktop and Sunshine"
+for row in "${rpm_sources[@]}" "$OPENCODE_URL"$'\t'"$OPENCODE_SHA256"; do
+    IFS=$'\t' read -r url sum <<< "$row"
+    [[ $url == https://* && $sum =~ ^[0-9a-f]{64}$ ]] || fail "invalid vendor source: $row"
 done
-[[ $OPENCODE_VERSION == 2.3.0 ]] || fail "OpenCode must match the captured installation"
+
+# run_optional invokes the helper in a conditional, where errexit is disabled.
+(
+    curl() { printf 'wrong file\n' > "${@: -2:1}"; }
+    dnf5() { touch "$marker"; }
+    workspace=$(mktemp -d "${PI_SCRATCH_DIR:-${TMPDIR:-/tmp}}/vendor-rpm-test.XXXXXXXX")
+    trap 'rm -rf "$workspace"' EXIT
+    marker="$workspace/installed"
+    if RETRY_ATTEMPTS=1 retry install_vendor_rpm "$HAPP_URL" "$HAPP_SHA256" >/dev/null 2>&1; then
+        fail "vendor RPM accepted a bad checksum"
+    fi
+    [[ ! -e $marker ]] || fail "dnf5 called after checksum failure"
+    expected=$(printf 'wrong file\n' | sha256sum)
+    RETRY_ATTEMPTS=1 retry install_vendor_rpm "$HAPP_URL" "${expected%% *}" >/dev/null
+    [[ -e $marker ]] || fail "dnf5 not called after checksum success"
+)
 
 # ppd.conf must only reference profiles that exist in the repo.
 PPD="$REPO/system_files/etc/tuned/ppd.conf"

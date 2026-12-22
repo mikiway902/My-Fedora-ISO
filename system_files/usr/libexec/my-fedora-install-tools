@@ -1,28 +1,88 @@
 #!/bin/bash
-# Fresh application installs only: never copy accounts, devices, or host data.
 set -euo pipefail
 
-dnf5 -y install google-chrome-stable chatgpt tailscale python3.14
+fetch=(curl --proto '=https' -fLsS --retry 3 --retry-all-errors)
+components=(google-chrome-stable chatgpt tailscale python npm kubectl omp dotnet llama)
 
-work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
-sunshine_url=https://github.com/SunshineStream/Sunshine/releases/download/v2026.914.233613/Sunshine-2026.914.233613-1.fc45.x86_64.rpm
-curl -fL --retry 3 --retry-all-errors "$sunshine_url" -o "$work/sunshine.rpm"
-printf '%s  %s\n' a46b83e8c8e6c8fc2e0601464b43e9c3fd2f67907a23b537ea64ff58ba4fadf3 \
-    "$work/sunshine.rpm" | sha256sum -c -
-dnf5 -y install "$work/sunshine.rpm"
+install_binary() {
+    local url=$1 sha=$2 target=$3 file="$work/download"
+    "${fetch[@]}" -o "$file" "$url"
+    printf '%s  %s\n' "$sha" "$file" | sha256sum -c -
+    install -m 0755 "$file" "$target"
+}
 
-# A venv avoids altering Fedora's Python package set.
-python3.14 -m venv /usr/share/my-fedora/python-tools
-/usr/share/my-fedora/python-tools/bin/python -m pip install \
-    -r /usr/share/my-fedora/python-requirements.txt
-npm install -g --prefix /usr --cache "$work/npm" rea-agents@6.7.0
-
-curl -fL --retry 3 --retry-all-errors \
-    https://dl.k8s.io/release/v1.37.2/bin/linux/amd64/kubectl -o "$work/kubectl"
-printf '%s  %s\n' c04487523e7aa7d1493f7808174c899db93d7a9cf57531420cd76b9bd415f8f4 \
-    "$work/kubectl" | sha256sum -c -
-install -m 0755 "$work/kubectl" /usr/bin/kubectl
-
-# Tailscale, Sunshine and Happ require new-device authorization. No auto-login.
-printf 'Applications installed; sign in and pair devices manually.\n'
+case ${1:-all} in
+    list) printf '%s\n' "${components[@]}" ;;
+    all)
+        for component in "${components[@]}"; do
+            bash "$0" "$component"
+        done ;;
+    google-chrome-stable|chatgpt|tailscale)
+        dnf5 -y install "$1" ;;
+    python)
+        python3.14 -m venv /usr/share/my-fedora/python-tools
+        /usr/share/my-fedora/python-tools/bin/python -m pip --isolated install \
+            --index-url https://pypi.org/simple --upgrade --prefer-binary \
+            -r /usr/share/my-fedora/python-requirements.txt ;;
+    npm)
+        work=$(mktemp -d)
+        trap 'rm -rf "$work"' EXIT
+        npm install -g --prefix /usr --cache "$work/npm" --engine-strict \
+            --registry=https://registry.npmjs.org rea-agents ;;
+    kubectl)
+        work=$(mktemp -d)
+        trap 'rm -rf "$work"' EXIT
+        version=$("${fetch[@]}" https://dl.k8s.io/release/stable-1.37.txt)
+        if [[ ! $version =~ ^v1\.37\.[0-9]+$ ]]; then
+            printf 'Invalid kubectl version: %s\n' "$version" >&2
+            exit 1
+        fi
+        url="https://dl.k8s.io/release/$version/bin/linux/amd64/kubectl"
+        sha=$("${fetch[@]}" "$url.sha256")
+        if [[ ! $sha =~ ^[0-9a-f]{64}$ ]]; then
+            printf 'Invalid kubectl checksum for %s\n' "$version" >&2
+            exit 1
+        fi
+        install_binary "$url" "$sha" /usr/bin/kubectl ;;
+    omp)
+        work=$(mktemp -d)
+        trap 'rm -rf "$work"' EXIT
+        install_binary https://github.com/can1357/oh-my-pi/releases/download/v19.4.11/omp-linux-x64 \
+            677e13a5741fbb7b5485799f90e2c5493d3aec9cc22ccb98bd8fe81cdac344e7 /usr/bin/omp ;;
+    llama)
+        work=$(mktemp -d)
+        trap 'rm -rf "$work"' EXIT
+        "${fetch[@]}" -o "$work/llama.tar.gz" \
+            https://github.com/ggml-org/llama.cpp/releases/download/b12977/llama-b12977-bin-ubuntu-x64.tar.gz
+        printf '%s  %s\n' 59087e9af2e630a53bc41949c297b69a34d8c2b5aa6b60e1aa1fe11804d0a76b \
+            "$work/llama.tar.gz" | sha256sum -c -
+        mkdir -p /usr/lib/my-fedora/llama
+        tar --no-same-owner --strip-components=1 -xzf "$work/llama.tar.gz" -C /usr/lib/my-fedora/llama
+        for binary in llama llama-server llama-cli; do
+            ln -sfn "/usr/lib/my-fedora/llama/$binary" "/usr/bin/$binary"
+        done ;;
+    dotnet)
+        work=$(mktemp -d)
+        trap 'rm -rf "$work"' EXIT
+        asset=$("${fetch[@]}" https://builds.dotnet.microsoft.com/dotnet/release-metadata/8.0/releases.json | python3.14 -c '
+import json, re, sys
+channel = json.load(sys.stdin)
+version = channel["latest-sdk"]
+if not re.fullmatch(r"8\.0\.[0-9]+", version):
+    sys.exit("Invalid .NET 8 SDK version")
+url = f"https://builds.dotnet.microsoft.com/dotnet/Sdk/{version}/dotnet-sdk-{version}-linux-x64.tar.gz"
+hashes = {asset["hash"] for release in channel["releases"] for sdk in release.get("sdks", [])
+          if sdk["version"] == version for asset in sdk["files"] if asset["url"] == url}
+if len(hashes) != 1 or not re.fullmatch(r"[a-f0-9]{128}", next(iter(hashes))):
+    sys.exit("Missing .NET SDK SHA512")
+print(url, hashes.pop())')
+        read -r url sha <<< "$asset"
+        "${fetch[@]}" -o "$work/dotnet.tar.gz" "$url"
+        printf '%s  %s\n' "$sha" "$work/dotnet.tar.gz" | sha512sum -c -
+        mkdir -p /usr/lib/my-fedora/dotnet
+        tar --no-same-owner -xzf "$work/dotnet.tar.gz" -C /usr/lib/my-fedora/dotnet
+        ln -sfn /usr/lib/my-fedora/dotnet/dotnet /usr/bin/dotnet ;;
+    *)
+        printf 'Unknown application component: %s\n' "$1" >&2
+        exit 2 ;;
+esac

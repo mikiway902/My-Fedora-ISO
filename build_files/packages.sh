@@ -43,14 +43,19 @@ DEVELOPMENT_PACKAGES=(
     nodejs22 nodejs22-npm               # match the laptop's Node.js major
     gcc-c++ gdb java-25-openjdk-devel
     python3-pip python3-numpy python3-pandas python3-matplotlib python3-ipykernel
+    python3.14 ripgrep rustup libgomp
+    glib2-devel gtk3-devel libappindicator-gtk3-devel librsvg2-devel
+    libxdo-devel openssl-devel webkit2gtk4.1-devel
+    libicu krb5-libs zlib-ng-compat openssl3-libs  # .NET SDK runtime dependencies
     binwalk radare2 rizin
     jq rsync unzip zip tree
+    dos2unix nmap-ncat whois bind-utils plocate lshw
     podman-docker podman-compose       # docker / docker compose on rootless podman
 )
 
 ### MULTIMEDIA: players and hardware decode checks
 MULTIMEDIA_PACKAGES=(
-    mpv imv
+    mpv imv showtime
     libva-utils                        # vainfo, used by thinkpad-diagnostics
 )
 
@@ -60,8 +65,9 @@ OPTIONAL_PACKAGES=(
     nautilus file-roller 7zip
     qbittorrent
     grim slurp swappy                  # screenshots (ShareX replacement)
-    btrfs-assistant snapper
-    cups system-config-printer         # printing
+    btrfs-assistant btrfs-progs compsize snapper
+    cups system-config-printer hplip libsane-hpaio simple-scan gutenprint-cups
+    cifs-utils samba-client
     liberation-fonts-all google-carlito-fonts google-crosextra-caladea-fonts  # MS Office metric-compatible fonts
     jetbrains-mono-fonts-all           # monospace for VS Code and terminals
     hunspell-ru langpacks-ru            # Russian locale and spell check
@@ -73,6 +79,10 @@ GNOME_PACKAGES=(
     gnome-tweaks
     gnome-boxes gnome-connections gnome-browser-connector mediawriter
     gnome-weather gnome-clocks gnome-system-monitor
+    baobab gnome-calculator gnome-calendar gnome-characters gnome-contacts
+    gnome-disk-utility gnome-font-viewer gnome-logs gnome-maps gnome-text-editor
+    loupe papers ptyxis snapshot sushi yelp
+    NetworkManager-openconnect-gnome NetworkManager-openvpn-gnome NetworkManager-ssh-gnome
 )
 
 ### DriftWM only: runtime libs, login screen, portals and the shell around it
@@ -100,6 +110,7 @@ DRIFTWM_COPR_PACKAGES=(quickshell swayosd)
 THIRD_PARTY_PACKAGES=(
     code                               # VS Code, repo in /etc/yum.repos.d/vscode.repo
     unrar                              # RPM Fusion nonfree
+    deadbeef                           # RPM Fusion free
 )
 
 COMMON_PACKAGES=(
@@ -117,15 +128,21 @@ DRIFTWM_ALL_PACKAGES=("${COMMON_PACKAGES[@]}" "${DRIFTWM_PACKAGES[@]}")
 ### Third-party binaries: pinned versions with SHA256 from the release
 ### assets. Update the three values together when a
 ### new release is wanted; builds fail instead of installing an unverified file.
-HAPP_VERSION="4.6.1"
-HAPP_SHA256="374d175138040abe38ad49cbb783029c21f129dd2ba58ca83823cb9adbaabefb"
+HAPP_VERSION="4.8.17"
+HAPP_SHA256="15cce1d070c79c68a683e9138c7381e92cdd9153216eb1a955df39b7a02e579a"
 HAPP_RPM="Happ.linux.x64.rpm"
 HAPP_URL="https://github.com/Happ-proxy/happ-desktop/releases/download/${HAPP_VERSION}/${HAPP_RPM}"
+PI_DESKTOP_VERSION="0.24.0"
+PI_DESKTOP_SHA256="5dc5167666f855f036ac41743466747683b06ec229ac3a84ec7e8e29fc814d3a"
+PI_DESKTOP_URL="https://github.com/vastsa/PI-Desktop/releases/download/v${PI_DESKTOP_VERSION}/pi-desktop-${PI_DESKTOP_VERSION}-x86_64.rpm"
+SUNSHINE_VERSION="2026.914.233613"
+SUNSHINE_SHA256="a46b83e8c8e6c8fc2e0601464b43e9c3fd2f67907a23b537ea64ff58ba4fadf3"
+SUNSHINE_URL="https://github.com/SunshineStream/Sunshine/releases/download/v${SUNSHINE_VERSION}/Sunshine-${SUNSHINE_VERSION}-1.fc45.x86_64.rpm"
 
 # opencode is the terminal (TUI) program; the desktop RPM is not used.
-OPENCODE_VERSION="2.3.0"
-OPENCODE_SHA256="fc0f81522aceeabac47693d88389efa2bc517ce74c2c38fd6967819fcc6e4d3b"
-OPENCODE_URL="https://opencode.ai/files/bin/${OPENCODE_VERSION}/opencode-linux-x64.tar.gz"
+OPENCODE_VERSION="2.5.1"
+OPENCODE_SHA256="44fb9fb3de611c98ea42a1f5b5fc016952044f69afafd392b86f867b64291def"
+OPENCODE_URL="https://github.com/anomalyco/opencode/releases/download/v${OPENCODE_VERSION}/opencode-linux-x64.tar.gz"
 
 ### Helpers used by both build paths
 
@@ -140,18 +157,19 @@ retry() {
 
 # Print "URL<TAB>SHA256" for every vendor RPM.
 vendor_rpms() {
-    printf '%s\t%s\n' "$HAPP_URL" "$HAPP_SHA256"
+    printf '%s\t%s\n' "$HAPP_URL" "$HAPP_SHA256" \
+        "$PI_DESKTOP_URL" "$PI_DESKTOP_SHA256" "$SUNSHINE_URL" "$SUNSHINE_SHA256"
 }
 
-install_vendor_rpm() {
+install_vendor_rpm() (
     local url=$1 sha=$2 dir file
-    dir=$(mktemp -d)
+    dir=$(mktemp -d) || return
+    trap 'rm -rf "$dir"' EXIT
     file="$dir/${url##*/}"
-    retry curl -fL --retry 3 --retry-all-errors -o "$file" "$url"
-    printf '%s  %s\n' "$sha" "$file" | sha256sum -c -
+    retry curl --proto '=https' -fL --retry 3 --retry-all-errors -o "$file" "$url" || return
+    printf '%s  %s\n' "$sha" "$file" | sha256sum -c - || return
     dnf5 -y install "$file"
-    rm -rf "$dir"
-}
+)
 
 install_vendor_rpms() {
     local url sha
@@ -160,14 +178,13 @@ install_vendor_rpms() {
     done < <(vendor_rpms)
 }
 
-install_opencode() {
+install_opencode() (
     local dir file
-    dir=$(mktemp -d)
+    dir=$(mktemp -d) || return
+    trap 'rm -rf "$dir"' EXIT
     file="$dir/opencode-linux-x64.tar.gz"
-    retry curl -fL --retry 3 --retry-all-errors -o "$file" "$OPENCODE_URL"
-    printf '%s  %s\n' "$OPENCODE_SHA256" "$file" | sha256sum -c -
-    tar -xzf "$file" -C /usr/bin opencode
-    chown root:root /usr/bin/opencode
-    chmod 755 /usr/bin/opencode
-    rm -rf "$dir"
-}
+    retry curl --proto '=https' -fL --retry 3 --retry-all-errors -o "$file" "$OPENCODE_URL" || return
+    printf '%s  %s\n' "$OPENCODE_SHA256" "$file" | sha256sum -c - || return
+    tar -xzf "$file" -C /usr/bin opencode || return
+    chown root:root /usr/bin/opencode && chmod 755 /usr/bin/opencode
+)

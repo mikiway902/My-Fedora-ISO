@@ -1,9 +1,13 @@
-# Переносимый профиль Fedora 45 — 2026-11-17
+# Переносимый профиль Fedora 45
 
 Исходная система: Fedora 45 Workstation, GNOME Shell 51, x86_64.
-Это **сетевой установщик**, а не побайтовый клон ноутбука.
-Fedora, Chrome, ChatGPT и Flathub устанавливают доступные в день установки
-версии; закреплённые vendor bundles/CLI используют версии и SHA256 из репозитория.
+Это сетевой профиль программ, а не побайтовый клон. Общий набор подключён
+к Classic GNOME (оба профиля), Classic driftwm, Atomic GNOME и Atomic driftwm.
+Classic получает RPM и dev-tools при установке, Atomic — при сборке образа.
+Оба получают Flatpak через сеть после первого запуска. Fedora, RPM Fusion,
+Flathub, npm, PyPI и VS Code разрешают свежие совместимые версии из своих
+источников. Отдельные vendor RPM, Flatpak bundle и OpenCode используют версии
+и SHA256 из репозитория; для обновления этих релизов правятся оба значения.
 Настройка мониторов, драйверов и энергопотребления зависит от нового оборудования.
 
 ## Два GNOME ISO
@@ -25,18 +29,22 @@ CPU/RAM не требуют особой редакции Fedora. EXPO/6400 MT/s
 
 ## Что перенесено
 
-- Программы Fedora из `build_files/packages.sh`, GNOME, VS Code и два расширения
-  VS Code; Node.js 22, Podman/Compose, GCC/GDB, Java, Python, RE-инструменты.
-- Chrome, ChatGPT, Tailscale, Sunshine, Happ; устанавливаются начисто.
-- OpenCode 2.3.0, универсальные lead/coder/hard/reviewer и `/dev`, `/review`,
-  публичные MCP REA/Context7, без авторизации и истории.
-- Python dev-tools из обнаруженного пользовательского Python 3.14, устанавливаемые
-  в отдельное venv; список версий — `python-requirements.txt`. Это не копия venv.
-- Flathub: AnyDesk, Discord, Telegram, Moonlight, Podman Desktop, Bazaar,
-  Flatseal, Extension Manager.
-- ArtCraft Launcher 0.19.2, CADCraft 0.20.1, DeckCraft 0.18.1,
-  GridCraft 0.19.1, PDFCraft 0.21.1, WordCraft 0.18.1, SolidCraft 0.42.0.
-  Их bundle-файлы загружаются при первой загрузке и проверяются по SHA256.
+- Пакеты Fedora из `build_files/packages.sh`: браузер и файловые утилиты,
+  инструменты печати/сканирования, Node.js 22, Podman/Compose, GCC/GDB, Java,
+  `ripgrep`, Rustup и инструменты разработки. GNOME-приложения и компоненты сеанса — в вариантах GNOME.
+- Chrome, ChatGPT, Tailscale, Deadbeef, Sunshine, Happ, PI-Desktop и VS Code;
+  приложения устанавливаются начисто. Расширения VS Code ставятся отдельно.
+- OpenCode CLI, `rea-agents` и последний патч `kubectl` ветки 1.37 с проверкой
+  официального SHA256 ([совместимость с кластерами](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/)).
+- Oh My Pi (`omp`) и CPU-сборка llama.cpp из официальных релизов с SHA256;
+  .NET SDK 8 из [канала Microsoft](https://builds.dotnet.microsoft.com/dotnet/release-metadata/8.0/releases.json) с SHA512.
+  Модели llama.cpp и настройки инструментов не копируются.
+- 87 дистрибутивов из пользовательского Python 3.14 устанавливаются из PyPI
+  в отдельное окружение; в `python-requirements.txt` записаны имена, не старые версии.
+  `pip` создаётся с venv, а не переносится из старого окружения.
+- Все 16 Flatpak из текущего снимка: семь из Flathub, восемь Craft-приложений
+  и [Serein](https://github.com/ViceVerse-cz/Serein/releases) — неофициальный клиент Discord из nightly-ветки.
+  Версии и SHA256 закреплённых bundle — в `vendor-flatpaks.tsv`.
 - Русская локаль, раскладки US/RU, выбранные UI-настройки GNOME и совместимые
   пользовательские расширения. Точный список и хеши:
   [desktop-snapshot.json](desktop-snapshot.json).
@@ -61,6 +69,25 @@ ResourceBuzzLite не заявляет GNOME 51: его принудительн
 глобальное отключение проверки совместимости не переносятся.
 OnlyOffice, старый PDFCraft RPM, DeepSeek Harness и OmniRoute больше не входят
 в набор: они не соответствуют текущему активному составу программ.
+Официальный Discord Flatpak удалён на исходной машине и больше не предустанавливается.
+RuDesktop и Mathcad 15 исключены по запросу владельца. Уже установленные программы не удаляются.
+
+## Что восстановить вручную
+
+| Что было на исходной Fedora | Что сделать после установки |
+|---|---|
+| КОМПАС-3D, учебная редакция, ПОЛИНОМ | Получить пакеты и лицензию у ASCON для новой системы. Не переносить конфигурацию личного репозитория и токены в ISO. |
+| `opencode-auto.sh` | Восстановить свой пользовательский скрипт из резервной копии. OpenCode CLI поставляется отдельно. |
+| Rust toolchain | Rustup установлен как RPM. Запустить `rustup default stable` под своим пользователем; компоненты и пользовательские кэши не копируются. |
+| Фирменный плагин HPLIP | Базовый HPLIP установлен. Если конкретная модель запрашивает проприетарный плагин, загрузить его отдельно из официального источника. |
+| Гостевые дополнения VM, специфичная прошивка и драйверы | Доверить базовому образу и поставить только подходящие новому оборудованию. NVIDIA-профиль Classic настраивается отдельно. |
+
+Снимок отражает 2 102 записи RPM, в том числе 372 записи, которые DNF считает
+установленными явно. Это не число пользовательских приложений: входят Workstation,
+основные драйверы, системные инструменты и несколько версий ядра. База и зависимости
+разрешаются для целевого образа, а не копируются со старой системы. В Classic
+проверяйте `/var/log/my-fedora-install/warnings.log`: запись там означает, что
+необязательная установка не завершилась и её надо повторить.
 
 ## Сборка
 

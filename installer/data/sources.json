@@ -1,0 +1,1114 @@
+{
+  "local:discord": {"flatpak":"com.discordapp.Discord"},
+  "cli:kubectl": {
+    "apt": "kubectl",
+    "pacman": "kubectl",
+    "rpm": "kubernetes1.37-client",
+    "scoop": "main/kubectl",
+    "zypper": "kubectl"
+  },
+  "cli:ripgrep": {
+    "apt": "ripgrep",
+    "pacman": "ripgrep",
+    "rpm": "ripgrep",
+    "scoop": "main/ripgrep",
+    "zypper": "ripgrep"
+  },
+  "cli:rustup": {
+    "apt": "rustup",
+    "pacman": "rustup",
+    "rpm": "rustup",
+    "scoop": "main/rustup",
+    "zypper": "rustup"
+  },
+  "extra:aegisub": {
+    "apt": "aegisub",
+    "pacman": "aegisub",
+    "rpm": "aegisub",
+    "zypper": "aegisub"
+  },
+  "extra:anki": {
+    "apt": "anki",
+    "pacman": "anki",
+    "rpm": "anki",
+    "zypper": "anki"
+  },
+  "extra:arduino": {
+    "apt": "arduino-ide",
+    "pacman": "arduino-ide",
+    "rpm": "arduino-ide",
+    "zypper": "arduino-ide"
+  },
+  "extra:audacity": {
+    "apt": "audacity",
+    "pacman": "audacity",
+    "rpm": "audacity",
+    "scoop": "extras/audacity",
+    "zypper": "audacity"
+  },
+  "extra:bitwarden": {
+    "apt": "bitwarden",
+    "pacman": "bitwarden",
+    "rpm": "bitwarden",
+    "scoop": "extras/bitwarden",
+    "zypper": "bitwarden"
+  },
+  "extra:blender": {
+    "apt": "blender",
+    "pacman": "blender",
+    "rpm": "blender",
+    "scoop": "extras/blender",
+    "zypper": "blender"
+  },
+  "extra:brave": {
+    "apt": "brave-browser",
+    "aur": "brave-bin",
+    "pacman": "brave-browser",
+    "rpm": "brave-browser",
+    "scoop": "extras/brave",
+    "zypper": "brave-browser"
+  },
+  "extra:bruno": {
+    "apt": "bruno",
+    "pacman": "bruno",
+    "rpm": "bruno",
+    "zypper": "bruno"
+  },
+  "extra:calibre": {
+    "apt": "calibre",
+    "pacman": "calibre",
+    "rpm": "calibre",
+    "scoop": "extras/calibre",
+    "zypper": "calibre"
+  },
+  "extra:cryptomator": {
+    "apt": "cryptomator",
+    "pacman": "cryptomator",
+    "rpm": "cryptomator",
+    "zypper": "cryptomator"
+  },
+  "extra:czkawka": {
+    "apt": "czkawka-gui",
+    "pacman": "czkawka-gui",
+    "rpm": "czkawka-gui",
+    "zypper": "czkawka-gui"
+  },
+  "extra:darktable": {
+    "apt": "darktable",
+    "pacman": "darktable",
+    "rpm": "darktable",
+    "scoop": "extras/darktable",
+    "zypper": "darktable"
+  },
+  "extra:dbeaver": {
+    "apt": "dbeaver",
+    "pacman": "dbeaver",
+    "rpm": "dbeaver",
+    "zypper": "dbeaver"
+  },
+  "extra:digikam": {
+    "apt": "digikam",
+    "pacman": "digikam",
+    "rpm": "digikam",
+    "zypper": "digikam"
+  },
+  "extra:drawio": {
+    "apt": "drawio",
+    "pacman": "drawio",
+    "rpm": "drawio",
+    "scoop": "extras/draw.io",
+    "zypper": "drawio"
+  },
+  "extra:element": {
+    "apt": "element-desktop",
+    "pacman": "element-desktop",
+    "rpm": "element-desktop",
+    "zypper": "element-desktop"
+  },
+  "extra:flameshot": {
+    "apt": "flameshot",
+    "pacman": "flameshot",
+    "rpm": "flameshot",
+    "scoop": "extras/flameshot",
+    "zypper": "flameshot"
+  },
+  "extra:fontforge": {
+    "apt": "fontforge",
+    "pacman": "fontforge",
+    "rpm": "fontforge",
+    "zypper": "fontforge"
+  },
+  "extra:freecad": {
+    "apt": "freecad",
+    "pacman": "freecad",
+    "rpm": "freecad",
+    "scoop": "extras/freecad",
+    "zypper": "freecad"
+  },
+  "extra:geany": {
+    "apt": "geany",
+    "pacman": "geany",
+    "rpm": "geany",
+    "scoop": "extras/geany",
+    "zypper": "geany"
+  },
+  "extra:gimp": {
+    "apt": "gimp",
+    "pacman": "gimp",
+    "rpm": "gimp",
+    "scoop": "extras/gimp",
+    "zypper": "gimp"
+  },
+  "extra:gitbutler": {
+    "apt": "gitbutler",
+    "pacman": "gitbutler",
+    "rpm": "gitbutler",
+    "zypper": "gitbutler"
+  },
+  "extra:godot": {
+    "apt": "godot",
+    "pacman": "godot",
+    "rpm": "godot",
+    "zypper": "godot"
+  },
+  "extra:handbrake": {
+    "apt": "handbrake",
+    "pacman": "handbrake",
+    "rpm": "handbrake",
+    "zypper": "handbrake"
+  },
+  "extra:heroic": {
+    "apt": "heroic-games-launcher",
+    "aur": "heroic-games-launcher-bin",
+    "pacman": "heroic-games-launcher",
+    "rpm": "heroic-games-launcher",
+    "zypper": "heroic-games-launcher"
+  },
+  "extra:hugin": {
+    "apt": "hugin",
+    "pacman": "hugin",
+    "rpm": "hugin",
+    "zypper": "hugin"
+  },
+  "extra:inkscape": {
+    "apt": "inkscape",
+    "pacman": "inkscape",
+    "rpm": "inkscape",
+    "scoop": "extras/inkscape",
+    "zypper": "inkscape"
+  },
+  "extra:jabref": {
+    "apt": "jabref",
+    "pacman": "jabref",
+    "rpm": "jabref",
+    "zypper": "jabref"
+  },
+  "extra:jan": {
+    "apt": "jan",
+    "pacman": "jan",
+    "rpm": "jan",
+    "zypper": "jan"
+  },
+  "extra:joplin": {
+    "apt": "joplin-desktop",
+    "aur": "joplin-desktop",
+    "pacman": "joplin-desktop",
+    "rpm": "joplin-desktop",
+    "zypper": "joplin-desktop"
+  },
+  "extra:kdenlive": {
+    "apt": "kdenlive",
+    "pacman": "kdenlive",
+    "rpm": "kdenlive",
+    "scoop": "extras/kdenlive",
+    "zypper": "kdenlive"
+  },
+  "extra:keepassxc": {
+    "apt": "keepassxc",
+    "pacman": "keepassxc",
+    "rpm": "keepassxc",
+    "scoop": "extras/keepassxc",
+    "zypper": "keepassxc"
+  },
+  "extra:kicad": {
+    "apt": "kicad",
+    "pacman": "kicad",
+    "rpm": "kicad",
+    "scoop": "extras/kicad",
+    "zypper": "kicad"
+  },
+  "extra:kopia": {
+    "apt": "kopia-ui",
+    "pacman": "kopia-ui",
+    "rpm": "kopia-ui",
+    "zypper": "kopia-ui"
+  },
+  "extra:krita": {
+    "apt": "krita",
+    "pacman": "krita",
+    "rpm": "krita",
+    "scoop": "extras/krita",
+    "zypper": "krita"
+  },
+  "extra:labplot": {
+    "apt": "labplot",
+    "pacman": "labplot",
+    "rpm": "labplot",
+    "zypper": "labplot"
+  },
+  "extra:librecad": {
+    "apt": "librecad",
+    "pacman": "librecad",
+    "rpm": "librecad",
+    "zypper": "librecad"
+  },
+  "extra:libreoffice": {
+    "apt": "libreoffice",
+    "pacman": "libreoffice-fresh",
+    "rpm": "libreoffice",
+    "scoop": "extras/libreoffice",
+    "zypper": "libreoffice"
+  },
+  "extra:lmms": {
+    "apt": "lmms",
+    "pacman": "lmms",
+    "rpm": "lmms",
+    "zypper": "lmms"
+  },
+  "extra:localsend": {
+    "apt": "localsend",
+    "aur": "localsend-bin",
+    "pacman": "localsend",
+    "rpm": "localsend",
+    "scoop": "extras/localsend",
+    "zypper": "localsend"
+  },
+  "extra:logseq": {
+    "apt": "logseq",
+    "pacman": "logseq",
+    "rpm": "logseq",
+    "zypper": "logseq"
+  },
+  "extra:losslesscut": {
+    "apt": "losslesscut",
+    "pacman": "losslesscut",
+    "rpm": "losslesscut",
+    "zypper": "losslesscut"
+  },
+  "extra:meld": {
+    "apt": "meld",
+    "pacman": "meld",
+    "rpm": "meld",
+    "scoop": "extras/meld",
+    "zypper": "meld"
+  },
+  "extra:meshlab": {
+    "apt": "meshlab",
+    "pacman": "meshlab",
+    "rpm": "meshlab",
+    "zypper": "meshlab"
+  },
+  "extra:mixxx": {
+    "apt": "mixxx",
+    "pacman": "mixxx",
+    "rpm": "mixxx",
+    "zypper": "mixxx"
+  },
+  "extra:mumble": {
+    "apt": "mumble",
+    "pacman": "mumble",
+    "rpm": "mumble",
+    "zypper": "mumble"
+  },
+  "extra:musescore": {
+    "apt": "musescore",
+    "pacman": "musescore",
+    "rpm": "musescore",
+    "zypper": "musescore"
+  },
+  "extra:nextcloud": {
+    "apt": "nextcloud-client",
+    "pacman": "nextcloud-client",
+    "rpm": "nextcloud-client",
+    "zypper": "nextcloud-client"
+  },
+  "extra:obs": {
+    "apt": "obs-studio",
+    "pacman": "obs-studio",
+    "rpm": "obs-studio",
+    "scoop": "extras/obs-studio",
+    "zypper": "obs-studio"
+  },
+  "extra:obsidian": {
+    "apt": "obsidian",
+    "aur": "obsidian-bin",
+    "pacman": "obsidian",
+    "rpm": "obsidian",
+    "scoop": "extras/obsidian",
+    "zypper": "obsidian"
+  },
+  "extra:octave": {
+    "apt": "octave",
+    "pacman": "octave",
+    "rpm": "octave",
+    "zypper": "octave"
+  },
+  "extra:okular": {
+    "apt": "okular",
+    "pacman": "okular",
+    "rpm": "okular",
+    "scoop": "extras/okular",
+    "zypper": "okular"
+  },
+  "extra:openscad": {
+    "apt": "openscad",
+    "pacman": "openscad",
+    "rpm": "openscad",
+    "zypper": "openscad"
+  },
+  "extra:openttd": {
+    "apt": "openttd",
+    "pacman": "openttd",
+    "rpm": "openttd",
+    "zypper": "openttd"
+  },
+  "extra:pdfarranger": {
+    "apt": "pdfarranger",
+    "pacman": "pdfarranger",
+    "rpm": "pdfarranger",
+    "zypper": "pdfarranger"
+  },
+  "extra:peazip": {
+    "apt": "peazip",
+    "pacman": "peazip",
+    "rpm": "peazip",
+    "zypper": "peazip"
+  },
+  "extra:picard": {
+    "apt": "picard",
+    "pacman": "picard",
+    "rpm": "picard",
+    "zypper": "picard"
+  },
+  "extra:pinta": {
+    "apt": "pinta",
+    "pacman": "pinta",
+    "rpm": "pinta",
+    "scoop": "extras/pinta",
+    "zypper": "pinta"
+  },
+  "extra:postman": {
+    "apt": "postman",
+    "aur": "postman-bin",
+    "pacman": "postman",
+    "rpm": "postman",
+    "scoop": "extras/postman",
+    "zypper": "postman"
+  },
+  "extra:prism": {
+    "apt": "prismlauncher",
+    "pacman": "prismlauncher",
+    "rpm": "prismlauncher",
+    "zypper": "prismlauncher"
+  },
+  "extra:prusa": {
+    "apt": "prusa-slicer",
+    "pacman": "prusa-slicer",
+    "rpm": "prusa-slicer",
+    "zypper": "prusa-slicer"
+  },
+  "extra:qalculate": {
+    "apt": "qalculate-gtk",
+    "pacman": "qalculate-gtk",
+    "rpm": "qalculate-gtk",
+    "zypper": "qalculate-gtk"
+  },
+  "extra:rawtherapee": {
+    "apt": "rawtherapee",
+    "pacman": "rawtherapee",
+    "rpm": "rawtherapee",
+    "zypper": "rawtherapee"
+  },
+  "extra:rnote": {
+    "apt": "rnote",
+    "pacman": "rnote",
+    "rpm": "rnote",
+    "zypper": "rnote"
+  },
+  "extra:scilab": {
+    "apt": "scilab",
+    "pacman": "scilab",
+    "rpm": "scilab",
+    "zypper": "scilab"
+  },
+  "extra:scribus": {
+    "apt": "scribus",
+    "pacman": "scribus",
+    "rpm": "scribus",
+    "zypper": "scribus"
+  },
+  "extra:shotcut": {
+    "apt": "shotcut",
+    "pacman": "shotcut",
+    "rpm": "shotcut",
+    "zypper": "shotcut"
+  },
+  "extra:sigil": {
+    "apt": "sigil",
+    "pacman": "sigil",
+    "rpm": "sigil",
+    "zypper": "sigil"
+  },
+  "extra:signal": {
+    "apt": "signal-desktop",
+    "pacman": "signal-desktop",
+    "rpm": "signal-desktop",
+    "scoop": "extras/signal",
+    "zypper": "signal-desktop"
+  },
+  "extra:slack": {
+    "apt": "slack-desktop",
+    "aur": "slack-desktop",
+    "pacman": "slack-desktop",
+    "rpm": "slack-desktop",
+    "scoop": "extras/slack",
+    "zypper": "slack-desktop"
+  },
+  "extra:solvespace": {
+    "apt": "solvespace",
+    "pacman": "solvespace",
+    "rpm": "solvespace",
+    "zypper": "solvespace"
+  },
+  "extra:sqlitebrowser": {
+    "apt": "sqlitebrowser",
+    "pacman": "sqlitebrowser",
+    "rpm": "sqlitebrowser",
+    "zypper": "sqlitebrowser"
+  },
+  "extra:steam": {
+    "apt": "steam-installer",
+    "pacman": "steam",
+    "rpm": "steam",
+    "scoop": "extras/steam",
+    "zypper": "steam"
+  },
+  "extra:stellarium": {
+    "apt": "stellarium",
+    "pacman": "stellarium",
+    "rpm": "stellarium",
+    "zypper": "stellarium"
+  },
+  "extra:supertuxkart": {
+    "apt": "supertuxkart",
+    "pacman": "supertuxkart",
+    "rpm": "supertuxkart",
+    "zypper": "supertuxkart"
+  },
+  "extra:texstudio": {
+    "apt": "texstudio",
+    "pacman": "texstudio",
+    "rpm": "texstudio",
+    "zypper": "texstudio"
+  },
+  "extra:thunderbird": {
+    "apt": "thunderbird",
+    "pacman": "thunderbird",
+    "rpm": "thunderbird",
+    "scoop": "extras/thunderbird",
+    "zypper": "thunderbird"
+  },
+  "extra:upscayl": {
+    "apt": "upscayl",
+    "pacman": "upscayl",
+    "rpm": "upscayl",
+    "zypper": "upscayl"
+  },
+  "extra:vivaldi": {
+    "apt": "vivaldi-stable",
+    "pacman": "vivaldi-stable",
+    "rpm": "vivaldi-stable",
+    "scoop": "extras/vivaldi",
+    "zypper": "vivaldi-stable"
+  },
+  "extra:vlc": {
+    "apt": "vlc",
+    "pacman": "vlc",
+    "rpm": "vlc",
+    "scoop": "extras/vlc",
+    "zypper": "vlc"
+  },
+  "extra:vscodium": {
+    "apt": "codium",
+    "aur": "vscodium-bin",
+    "pacman": "codium",
+    "rpm": "codium",
+    "zypper": "codium"
+  },
+  "extra:wezterm": {
+    "apt": "wezterm",
+    "pacman": "wezterm",
+    "rpm": "wezterm",
+    "scoop": "extras/wezterm",
+    "zypper": "wezterm"
+  },
+  "extra:xournalpp": {
+    "apt": "xournalpp",
+    "pacman": "xournalpp",
+    "rpm": "xournalpp",
+    "zypper": "xournalpp"
+  },
+  "extra:zed": {
+    "apt": "zed-editor",
+    "pacman": "zed-editor",
+    "rpm": "zed-editor",
+    "zypper": "zed-editor"
+  },
+  "extra:zeroad": {
+    "apt": "0ad",
+    "pacman": "0ad",
+    "rpm": "0ad",
+    "zypper": "0ad"
+  },
+  "extra:zoom": {
+    "apt": "zoom",
+    "aur": "zoom",
+    "pacman": "zoom",
+    "rpm": "zoom",
+    "scoop": "extras/zoom",
+    "zypper": "zoom"
+  },
+  "extra:zotero": {
+    "apt": "zotero",
+    "aur": "zotero-bin",
+    "pacman": "zotero",
+    "rpm": "zotero",
+    "zypper": "zotero"
+  },
+  "flatpak:com.anydesk.Anydesk": {
+    "flatpak": "com.anydesk.Anydesk"
+  },
+  "flatpak:com.github.tchx84.Flatseal": {
+    "apt": "flatseal",
+    "flatpak": "com.github.tchx84.Flatseal",
+    "pacman": "flatseal",
+    "rpm": "flatseal",
+    "zypper": "flatseal"
+  },
+  "flatpak:com.mattjakeman.ExtensionManager": {
+    "apt": "gnome-shell-extension-manager",
+    "flatpak": "com.mattjakeman.ExtensionManager",
+    "pacman": "gnome-shell-extension-manager",
+    "rpm": "gnome-shell-extension-manager",
+    "zypper": "gnome-shell-extension-manager"
+  },
+  "flatpak:com.moonlight_stream.Moonlight": {
+    "flatpak": "com.moonlight_stream.Moonlight"
+  },
+  "flatpak:io.github.kolunmi.Bazaar": {
+    "apt": "bazaar",
+    "flatpak": "io.github.kolunmi.Bazaar",
+    "pacman": "bazaar",
+    "rpm": "bazaar",
+    "zypper": "bazaar"
+  },
+  "flatpak:io.podman_desktop.PodmanDesktop": {
+    "apt": "podman-desktop",
+    "flatpak": "io.podman_desktop.PodmanDesktop",
+    "pacman": "podman-desktop",
+    "rpm": "podman-desktop",
+    "zypper": "podman-desktop"
+  },
+  "flatpak:org.chromium.Chromium": {
+    "flatpak": "org.chromium.Chromium",
+    "pacman": "chromium",
+    "rpm": "chromium",
+    "zypper": "chromium"
+  },
+  "flatpak:org.telegram.desktop": {
+    "apt": "telegram-desktop",
+    "flatpak": "org.telegram.desktop",
+    "pacman": "telegram-desktop",
+    "rpm": "telegram-desktop",
+    "zypper": "telegram-desktop"
+  },
+  "rpm:7zip": {
+    "apt": "7zip",
+    "pacman": "7zip",
+    "rpm": "7zip",
+    "scoop": "main/7zip",
+    "zypper": "7zip"
+  },
+  "rpm:NetworkManager-openconnect-gnome": {
+    "rpm": "NetworkManager-openconnect-gnome"
+  },
+  "rpm:NetworkManager-openvpn-gnome": {
+    "apt": "network-manager-openvpn-gnome",
+    "pacman": "networkmanager-openvpn",
+    "rpm": "NetworkManager-openvpn-gnome",
+    "zypper": "NetworkManager-openvpn-gnome"
+  },
+  "rpm:NetworkManager-ssh-gnome": {
+    "rpm": "NetworkManager-ssh-gnome"
+  },
+  "rpm:baobab": {
+    "apt": "baobab",
+    "flatpak": "org.gnome.baobab",
+    "pacman": "baobab",
+    "rpm": "baobab",
+    "zypper": "baobab"
+  },
+  "rpm:bind-utils": {
+    "apt": "bind9-dnsutils",
+    "pacman": "bind",
+    "rpm": "bind-utils",
+    "zypper": "bind-utils"
+  },
+  "rpm:binwalk": {
+    "apt": "binwalk",
+    "pacman": "binwalk",
+    "rpm": "binwalk",
+    "zypper": "binwalk"
+  },
+  "rpm:btrfs-assistant": {
+    "apt": "btrfs-assistant",
+    "pacman": "btrfs-assistant",
+    "rpm": "btrfs-assistant",
+    "zypper": "btrfs-assistant"
+  },
+  "rpm:chatgpt": {
+    "rpm": "chatgpt"
+  },
+  "rpm:cifs-utils": {
+    "apt": "cifs-utils",
+    "pacman": "cifs-utils",
+    "rpm": "cifs-utils",
+    "zypper": "cifs-utils"
+  },
+  "rpm:code": {
+    "apt": "code",
+    "aur": "visual-studio-code-bin",
+    "flatpak": "com.visualstudio.code",
+    "rpm": "code",
+    "scoop": "extras/vscode",
+    "zypper": "code"
+  },
+  "rpm:compsize": {
+    "apt": "compsize",
+    "pacman": "compsize",
+    "rpm": "compsize",
+    "zypper": "compsize"
+  },
+  "rpm:deadbeef": {
+    "rpm": "deadbeef"
+  },
+  "rpm:decibels": {
+    "apt": "decibels",
+    "flatpak": "org.gnome.Decibels",
+    "pacman": "decibels",
+    "rpm": "decibels",
+    "zypper": "decibels"
+  },
+  "rpm:dos2unix": {
+    "apt": "dos2unix",
+    "pacman": "dos2unix",
+    "rpm": "dos2unix",
+    "zypper": "dos2unix"
+  },
+  "rpm:dotnet-sdk-8.0": {
+    "apt": "dotnet-sdk-8.0",
+    "zypper": "dotnet-sdk-8.0"
+  },
+  "rpm:ffmpeg": {
+    "apt": "ffmpeg",
+    "pacman": "ffmpeg",
+    "rpm": "ffmpeg",
+    "scoop": "main/ffmpeg",
+    "zypper": "ffmpeg"
+  },
+  "rpm:file-roller": {
+    "apt": "file-roller",
+    "flatpak": "org.gnome.FileRoller",
+    "pacman": "file-roller",
+    "rpm": "file-roller",
+    "zypper": "file-roller"
+  },
+  "rpm:gcc-c++": {
+    "apt": "g++",
+    "pacman": "gcc",
+    "rpm": "gcc-c++",
+    "zypper": "gcc-c++"
+  },
+  "rpm:gdb": {
+    "apt": "gdb",
+    "pacman": "gdb",
+    "rpm": "gdb",
+    "scoop": "main/gdb",
+    "zypper": "gdb"
+  },
+  "rpm:git": {
+    "apt": "git",
+    "pacman": "git",
+    "rpm": "git",
+    "scoop": "main/git",
+    "zypper": "git"
+  },
+  "rpm:gnome-boxes": {
+    "apt": "gnome-boxes",
+    "flatpak": "org.gnome.Boxes",
+    "pacman": "gnome-boxes",
+    "rpm": "gnome-boxes",
+    "zypper": "gnome-boxes"
+  },
+  "rpm:gnome-browser-connector": {
+    "rpm": "gnome-browser-connector"
+  },
+  "rpm:gnome-calculator": {
+    "apt": "gnome-calculator",
+    "flatpak": "org.gnome.Calculator",
+    "pacman": "gnome-calculator",
+    "rpm": "gnome-calculator",
+    "zypper": "gnome-calculator"
+  },
+  "rpm:gnome-calendar": {
+    "apt": "gnome-calendar",
+    "flatpak": "org.gnome.Calendar",
+    "pacman": "gnome-calendar",
+    "rpm": "gnome-calendar",
+    "zypper": "gnome-calendar"
+  },
+  "rpm:gnome-characters": {
+    "apt": "gnome-characters",
+    "flatpak": "org.gnome.Characters",
+    "pacman": "gnome-characters",
+    "rpm": "gnome-characters",
+    "zypper": "gnome-characters"
+  },
+  "rpm:gnome-clocks": {
+    "apt": "gnome-clocks",
+    "flatpak": "org.gnome.clocks",
+    "pacman": "gnome-clocks",
+    "rpm": "gnome-clocks",
+    "zypper": "gnome-clocks"
+  },
+  "rpm:gnome-connections": {
+    "apt": "gnome-connections",
+    "flatpak": "org.gnome.Connections",
+    "pacman": "gnome-connections",
+    "rpm": "gnome-connections",
+    "zypper": "gnome-connections"
+  },
+  "rpm:gnome-contacts": {
+    "apt": "gnome-contacts",
+    "flatpak": "org.gnome.Contacts",
+    "pacman": "gnome-contacts",
+    "rpm": "gnome-contacts",
+    "zypper": "gnome-contacts"
+  },
+  "rpm:gnome-control-center": {
+    "apt": "gnome-control-center",
+    "pacman": "gnome-control-center",
+    "rpm": "gnome-control-center",
+    "zypper": "gnome-control-center"
+  },
+  "rpm:gnome-disk-utility": {
+    "apt": "gnome-disk-utility",
+    "pacman": "gnome-disk-utility",
+    "rpm": "gnome-disk-utility",
+    "zypper": "gnome-disk-utility"
+  },
+  "rpm:gnome-font-viewer": {
+    "apt": "gnome-font-viewer",
+    "pacman": "gnome-font-viewer",
+    "rpm": "gnome-font-viewer",
+    "zypper": "gnome-font-viewer"
+  },
+  "rpm:gnome-logs": {
+    "apt": "gnome-logs",
+    "flatpak": "org.gnome.Logs",
+    "pacman": "gnome-logs",
+    "rpm": "gnome-logs",
+    "zypper": "gnome-logs"
+  },
+  "rpm:gnome-maps": {
+    "apt": "gnome-maps",
+    "flatpak": "org.gnome.Maps",
+    "pacman": "gnome-maps",
+    "rpm": "gnome-maps",
+    "zypper": "gnome-maps"
+  },
+  "rpm:gnome-shell-extension-appindicator": {
+    "rpm": "gnome-shell-extension-appindicator"
+  },
+  "rpm:gnome-shell-extension-caffeine": {
+    "rpm": "gnome-shell-extension-caffeine"
+  },
+  "rpm:gnome-shell-extension-dash-to-dock": {
+    "rpm": "gnome-shell-extension-dash-to-dock"
+  },
+  "rpm:gnome-software": {
+    "apt": "gnome-software",
+    "pacman": "gnome-software",
+    "rpm": "gnome-software",
+    "zypper": "gnome-software"
+  },
+  "rpm:gnome-system-monitor": {
+    "apt": "gnome-system-monitor",
+    "pacman": "gnome-system-monitor",
+    "rpm": "gnome-system-monitor",
+    "zypper": "gnome-system-monitor"
+  },
+  "rpm:gnome-text-editor": {
+    "apt": "gnome-text-editor",
+    "flatpak": "org.gnome.TextEditor",
+    "pacman": "gnome-text-editor",
+    "rpm": "gnome-text-editor",
+    "zypper": "gnome-text-editor"
+  },
+  "rpm:gnome-tour": {
+    "apt": "gnome-tour",
+    "pacman": "gnome-tour",
+    "rpm": "gnome-tour",
+    "zypper": "gnome-tour"
+  },
+  "rpm:gnome-tweaks": {
+    "apt": "gnome-tweaks",
+    "pacman": "gnome-tweaks",
+    "rpm": "gnome-tweaks",
+    "zypper": "gnome-tweaks"
+  },
+  "rpm:gnome-weather": {
+    "apt": "gnome-weather",
+    "flatpak": "org.gnome.Weather",
+    "pacman": "gnome-weather",
+    "rpm": "gnome-weather",
+    "zypper": "gnome-weather"
+  },
+  "rpm:grim": {
+    "apt": "grim",
+    "pacman": "grim",
+    "rpm": "grim",
+    "zypper": "grim"
+  },
+  "rpm:hplip-gui": {
+    "rpm": "hplip-gui"
+  },
+  "rpm:imv": {
+    "rpm": "imv"
+  },
+  "rpm:java-25-openjdk-devel": {
+    "rpm": "java-25-openjdk-devel"
+  },
+  "rpm:jq": {
+    "apt": "jq",
+    "pacman": "jq",
+    "rpm": "jq",
+    "scoop": "main/jq",
+    "zypper": "jq"
+  },
+  "rpm:loupe": {
+    "apt": "loupe",
+    "flatpak": "org.gnome.Loupe",
+    "pacman": "loupe",
+    "rpm": "loupe",
+    "zypper": "loupe"
+  },
+  "rpm:malcontent-control": {
+    "rpm": "malcontent-control"
+  },
+  "rpm:mediawriter": {
+    "rpm": "mediawriter"
+  },
+  "rpm:mpv": {
+    "apt": "mpv",
+    "flatpak": "io.mpv.Mpv",
+    "pacman": "mpv",
+    "rpm": "mpv",
+    "scoop": "main/mpv",
+    "zypper": "mpv"
+  },
+  "rpm:nautilus": {
+    "apt": "nautilus",
+    "pacman": "nautilus",
+    "rpm": "nautilus",
+    "zypper": "nautilus"
+  },
+  "rpm:nmap-ncat": {
+    "rpm": "nmap-ncat"
+  },
+  "rpm:nodejs22": {
+    "rpm": "nodejs22"
+  },
+  "rpm:nodejs22-npm": {
+    "rpm": "nodejs22-npm"
+  },
+  "rpm:papers": {
+    "apt": "papers",
+    "flatpak": "org.gnome.Papers",
+    "pacman": "papers",
+    "rpm": "papers",
+    "zypper": "papers"
+  },
+  "rpm:plocate": {
+    "apt": "plocate",
+    "pacman": "plocate",
+    "rpm": "plocate",
+    "zypper": "plocate"
+  },
+  "rpm:podman": {
+    "apt": "podman",
+    "pacman": "podman",
+    "rpm": "podman",
+    "zypper": "podman"
+  },
+  "rpm:podman-compose": {
+    "apt": "podman-compose",
+    "pacman": "podman-compose",
+    "rpm": "podman-compose",
+    "zypper": "podman-compose"
+  },
+  "rpm:podman-docker": {
+    "rpm": "podman-docker"
+  },
+  "rpm:ptyxis": {
+    "apt": "ptyxis",
+    "flatpak": "app.devsuite.Ptyxis",
+    "pacman": "ptyxis",
+    "rpm": "ptyxis",
+    "zypper": "ptyxis"
+  },
+  "rpm:python3": {
+    "apt": "python3",
+    "pacman": "python",
+    "rpm": "python3",
+    "zypper": "python3"
+  },
+  "rpm:qbittorrent": {
+    "apt": "qbittorrent",
+    "flatpak": "org.qbittorrent.qBittorrent",
+    "pacman": "qbittorrent",
+    "rpm": "qbittorrent",
+    "scoop": "extras/qbittorrent",
+    "zypper": "qbittorrent"
+  },
+  "rpm:radare2": {
+    "apt": "radare2",
+    "pacman": "radare2",
+    "rpm": "radare2",
+    "zypper": "radare2"
+  },
+  "rpm:rizin": {
+    "apt": "rizin",
+    "pacman": "rizin",
+    "rpm": "rizin",
+    "zypper": "rizin"
+  },
+  "rpm:rsync": {
+    "apt": "rsync",
+    "pacman": "rsync",
+    "rpm": "rsync",
+    "zypper": "rsync"
+  },
+  "rpm:samba-client": {
+    "apt": "samba-client",
+    "pacman": "samba-client",
+    "rpm": "samba-client",
+    "zypper": "samba-client"
+  },
+  "rpm:showtime": {
+    "apt": "showtime",
+    "flatpak": "org.gnome.Showtime",
+    "pacman": "showtime",
+    "rpm": "showtime",
+    "zypper": "showtime"
+  },
+  "rpm:simple-scan": {
+    "apt": "simple-scan",
+    "flatpak": "org.gnome.SimpleScan",
+    "pacman": "simple-scan",
+    "rpm": "simple-scan",
+    "zypper": "simple-scan"
+  },
+  "rpm:slurp": {
+    "apt": "slurp",
+    "pacman": "slurp",
+    "rpm": "slurp",
+    "zypper": "slurp"
+  },
+  "rpm:snapper": {
+    "apt": "snapper",
+    "pacman": "snapper",
+    "rpm": "snapper",
+    "zypper": "snapper"
+  },
+  "rpm:snapshot": {
+    "apt": "snapshot",
+    "flatpak": "org.gnome.Snapshot",
+    "pacman": "snapshot",
+    "rpm": "snapshot",
+    "zypper": "snapshot"
+  },
+  "rpm:sushi": {
+    "apt": "sushi",
+    "pacman": "sushi",
+    "rpm": "sushi",
+    "zypper": "sushi"
+  },
+  "rpm:swappy": {
+    "apt": "swappy",
+    "pacman": "swappy",
+    "rpm": "swappy",
+    "zypper": "swappy"
+  },
+  "rpm:system-config-printer": {
+    "apt": "system-config-printer",
+    "pacman": "system-config-printer",
+    "rpm": "system-config-printer",
+    "zypper": "system-config-printer"
+  },
+  "rpm:tailscale": {
+    "apt": "tailscale",
+    "pacman": "tailscale",
+    "rpm": "tailscale",
+    "zypper": "tailscale"
+  },
+  "rpm:toolbox": {
+    "rpm": "toolbox"
+  },
+  "rpm:tree": {
+    "apt": "tree",
+    "pacman": "tree",
+    "rpm": "tree",
+    "zypper": "tree"
+  },
+  "rpm:unrar": {
+    "apt": "unrar",
+    "pacman": "unrar",
+    "rpm": "unrar",
+    "zypper": "unrar"
+  },
+  "rpm:unzip": {
+    "apt": "unzip",
+    "pacman": "unzip",
+    "rpm": "unzip",
+    "zypper": "unzip"
+  },
+  "rpm:whois": {
+    "apt": "whois",
+    "pacman": "whois",
+    "rpm": "whois",
+    "zypper": "whois"
+  },
+  "rpm:yelp": {
+    "apt": "yelp",
+    "pacman": "yelp",
+    "rpm": "yelp",
+    "zypper": "yelp"
+  },
+  "rpm:zip": {
+    "apt": "zip",
+    "pacman": "zip",
+    "rpm": "zip",
+    "zypper": "zip"
+  }
+}

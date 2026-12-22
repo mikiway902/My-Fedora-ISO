@@ -1,8 +1,10 @@
 # App ID	version	URL	SHA256
-ai.storyteller.artcraft-launcher	0.19.2	https://github.com/storytold/craft-launcher/releases/download/v0.19.2/artcraft-launcher-0.19.2-linux-x86_64.flatpak	238825b7ad3f1b16374428357d2acc7c97c7dbc5d36b1d53123d604a969969bd
-ai.storyteller.cadcraft	0.20.1	https://github.com/storytold/cadcraft/releases/download/v0.20.1/cadcraft-0.20.1-linux-x86_64.flatpak	9d1c071b2c61700fecc1770224c1213679247844fb9ef420f42fd3b34882aab7
-ai.storyteller.deckcraft	0.18.1	https://github.com/storytold/deckcraft/releases/download/v0.18.1/deckcraft-0.18.1-linux-x86_64.flatpak	080cd8a4d2f74ca9ef554125476e6d2aa80eb8dc72eab5d41247a7b17f2d6c2d
-ai.storyteller.gridcraft	0.19.1	https://github.com/storytold/gridcraft/releases/download/v0.19.1/gridcraft-0.19.1-linux-x86_64.flatpak	535289047c3891e5a238feaa186096ca3c0c283cdfde1e0fff72240f5f475d02
-ai.storyteller.pdfcraft	0.21.1	https://github.com/storytold/pdfcraft/releases/download/v0.21.1/pdfcraft-0.21.1-linux-x86_64.flatpak	4f126ff718e851ba54ee0207c4b6ce9eebddfdd72d1124531d215cc0f8937daf
-ai.storyteller.wordcraft	0.18.1	https://github.com/storytold/wordcraft/releases/download/v0.18.1/wordcraft-0.18.1-linux-x86_64.flatpak	7f3923f3537c020521318307428211d80848cd9ccb055265b23d6139216616a9
-io.tangencylabs.solidcraft	0.42.0	https://github.com/tangency-labs/solidcraft/releases/download/v0.42.0/solidcraft-0.42.0-linux-x86_64.flatpak	7752a50774cf4b916cfecbc7416f054c9d045eefccf5ba0da91b1ab106f713f9
+ai.storyteller.artcraft-launcher	0.20.9	https://github.com/storytold/craft-launcher/releases/download/v0.20.9/artcraft-launcher-0.20.9-linux-x86_64.flatpak	ecdce45959386f7a4ce06db5e99078b6eead97514778827c1a2a69b3098abd5f
+ai.storyteller.cadcraft	0.21.0	https://github.com/storytold/cadcraft/releases/download/v0.21.0/cadcraft-0.21.0-linux-x86_64.flatpak	2444dcf35c8cc440d8723758d87932648e2d5e59948f55908710eed9bf668f3a
+ai.storyteller.deckcraft	0.20.0	https://github.com/storytold/deckcraft/releases/download/v0.20.0/deckcraft-0.20.0-linux-x86_64.flatpak	93906bcdf242472a8744e8a1e88e8e963a4545cf7b2c532a1d1acd22912e8297
+ai.storyteller.figcraft	0.20.0	https://github.com/storytold/figcraft/releases/download/v0.20.0/figcraft-0.20.0-linux-x86_64.flatpak	bbf33973f481b4f7c1b30150c16c204e895f0f2af39747bd5991666f0c2a92c2
+ai.storyteller.gridcraft	0.20.0	https://github.com/storytold/gridcraft/releases/download/v0.20.0/gridcraft-0.20.0-linux-x86_64.flatpak	6228f93d8452f2d52fa341d05c85747ae16d5997c8328a1dd1d05dbdf028ff8c
+ai.storyteller.pdfcraft	0.23.2	https://github.com/storytold/pdfcraft/releases/download/v0.23.2/pdfcraft-0.23.2-linux-x86_64.flatpak	ca9def9327b0ea24760aec2af06dab297b278bc245cad43026eb4b2a476a6475
+ai.storyteller.wordcraft	0.21.0	https://github.com/storytold/wordcraft/releases/download/v0.21.0/wordcraft-0.21.0-linux-x86_64.flatpak	333a50c7ddff0d8db76d0c0ef2b9001da1fa2296f3a8e1ed1d27f02c40d613c0
+cz.viceverse.serein	1.0.0-nightly.20261208.122	https://github.com/ViceVerse-cz/Serein/releases/download/v1.0.0-nightly.20261208.122/serein-v1.0.0-nightly.20261208.122-Linux-x86_64.flatpak	45ea7a031bc71fb47d27526a616b496a4c64ffe33341820980560f1545857457
+io.tangencylabs.solidcraft	0.60.1	https://github.com/tangency-labs/solidcraft/releases/download/v0.60.1/solidcraft-0.60.1-linux-x86_64.flatpak	9b7f7ec9a08dd6e191a90c3a1247a6343784b157642307793e39d303ca506d33
