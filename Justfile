@@ -314,13 +314,16 @@ _build-bib $target_image $tag $type $config: (_rootful_load_image target_image t
     #!/usr/bin/env bash
     set -euo pipefail
 
+    args=(--type "$type" --use-librepo=True --rootfs=btrfs)
     if [[ $type == iso ]]; then
         bib_image="${BIB_ISO_IMAGE:?missing BIB_ISO_IMAGE in image-template.env}"
+        # Resolve installer RPMs against stock Fedora, independently of the desktop payload.
+        repo_image="localhost/my-fedora-iso-repos:${fedora_version}"
+        sudo podman build --pull=newer --tag "$repo_image" \
+            --build-arg "FEDORA_VERSION=$fedora_version" \
+            --file disk_config/Containerfile.iso-repos disk_config
+        args+=(--build-container "$repo_image")
     fi
-
-    args="--type ${type} "
-    args+="--use-librepo=True "
-    args+="--rootfs=btrfs"
 
     BUILDTMP=$(mktemp -p "${PWD}" -d -t _build-bib.XXXXXXXXXX)
 
@@ -341,7 +344,7 @@ _build-bib $target_image $tag $type $config: (_rootful_load_image target_image t
       -v "$BUILDTMP:/output" \
       -v /var/lib/containers/storage:/var/lib/containers/storage \
       "${bib_image}" \
-      ${args} \
+      "${args[@]}" \
       "${target_image}:${tag}"
 
     mkdir -p output

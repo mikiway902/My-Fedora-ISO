@@ -1,0 +1,5 @@
+# Only for the Anaconda package solver. Fedora 45 ships the Fedora repo
+# definitions under /usr/share/dnf5, while BIB 87 reads /etc/yum.repos.d.
+ARG FEDORA_VERSION=45
+FROM quay.io/fedora/fedora:${FEDORA_VERSION}
+RUN cp /usr/share/dnf5/repos.d/fedora.repo /usr/share/dnf5/repos.d/fedora-updates.repo /etc/yum.repos.d/

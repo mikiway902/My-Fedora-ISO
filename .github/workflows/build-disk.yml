@@ -22,6 +22,7 @@ on:
     branches:
       - main
     paths:
+      - 'disk_config/Containerfile.iso-repos'
       - 'disk_config/disk.toml'
       - 'disk_config/iso-*.toml'
       - '.github/workflows/build-disk.yml'
