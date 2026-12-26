@@ -1,10 +1,128 @@
-# Fedora 45 для ноутбука и настольного ПК
+# My Fedora 45 для рабочего стола и ИИ-сервера
 
-Сценарии сборки Fedora с готовым набором программ и настройками рабочего стола. Для ноутбука предусмотрены GNOME и driftwm. Для компьютера с Ryzen 9600X и RTX 4060 выделен отдельный профиль GNOME.
+**[Скачать Desktop 45 · 5 сборок](https://github.com/mikiway902/My-Fedora-ISO/releases/tag/desktop-f45-1)** · **[Скачать AI Server 45](https://github.com/mikiway902/My-Fedora-ISO/releases/tag/server-ai-f45-1)**
 
-**[Профили установки](docs/installation-profile.md)** · [AI Server](docs/ai-server.md) · [Сборка](#сборка) · [Готовые образы](#download-prebuilt-iso) · [Проверка на ноутбуке](#проверка-на-ноутбуке) · [Задачи](TODO.md)
+Все шесть образов предназначены для компьютеров x86_64. Для ПК с Ryzen 5 9600X и RTX 4060 выбирайте **Classic GNOME NVIDIA**, если нужен рабочий стол, или **AI Server**, если будете обращаться к моделям с ноутбука по Wi-Fi.
+
+[Установка](#установка) · [Рядом с Windows](#установка-рядом-с-windows) · [Настройка NVIDIA](#nvidia-и-secure-boot) · [Подключение к серверу](#первый-запуск-ai-server) · [Приложение My Fedora](#my-fedora) · [Сборка из исходников](#сборка)
+
+## Какой образ выбрать
+
+| Сборка | Что установится | Размер ISO | Скачать | Проверить |
+|---|---|---:|---|---|
+| **Classic GNOME** | Рабочий стол GNOME с GDM и настройками для ноутбука, включая ThinkPad P14s Gen 2 AMD. | 1,26 ГБ | [ISO](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-classic-gnome.iso) | [SHA-256](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-classic-gnome.iso.sha256) |
+| **Classic GNOME NVIDIA** | GNOME для настольного ПК с RTX 4060. Установщик собирает драйвер NVIDIA через akmods и ставит библиотеки CUDA. | 1,26 ГБ | [ISO](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-classic-gnome-desktop-nvidia.iso) | [SHA-256](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-classic-gnome-desktop-nvidia.iso.sha256) |
+| **Classic DriftWM** | Тайлинговый оконный менеджер driftwm под Wayland, вход через greetd и tuigreet. | 1,29 ГБ | [ISO](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-classic-driftwm.iso) | [SHA-256](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-classic-driftwm.iso.sha256) |
+| **Atomic GNOME** | GNOME и GDM на базе Universal Blue Silverblue. Система обновляется целиком, доступен откат. | 8,65 ГБ | [001](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-gnome.iso.001) · [002](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-gnome.iso.002) · [003](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-gnome.iso.003) · [004](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-gnome.iso.004) · [005](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-gnome.iso.005) | [SHA-256](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-gnome.iso.sha256) |
+| **Atomic DriftWM** | driftwm и greetd на базе Universal Blue Base с обновлениями через bootc и откатом. | 8,39 ГБ | [001](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-driftwm.iso.001) · [002](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-driftwm.iso.002) · [003](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-driftwm.iso.003) · [004](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-driftwm.iso.004) · [005](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-driftwm.iso.005) | [SHA-256](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-driftwm.iso.sha256) |
+| **AI Server** | Сервер без рабочего стола. New API выдаёт ключи для доступа к моделям по HTTPS. Поддерживает NVIDIA и переход на CPU. | 1,26 ГБ | [ISO](https://github.com/mikiway902/My-Fedora-ISO/releases/download/server-ai-f45-1/my-fedora-classic-server-ai-nvidia.iso) | [SHA-256](https://github.com/mikiway902/My-Fedora-ISO/releases/download/server-ai-f45-1/my-fedora-classic-server-ai-nvidia.iso.sha256) |
+
+**Для установки всех сборок нужен интернет.** Classic и AI Server скачивают пакеты при установке и обновляются через DNF. Atomic обращается к `ghcr.io` и переключается на `latest` выбранного варианта. Система после установки может быть новее ISO. Если доступен только Wi-Fi, проще выбрать Classic или AI Server.
+
+## Установка
+
+### Загрузка ISO
+
+Для **Classic и AI Server** скачайте ISO и его файл `.sha256` из одной строки таблицы. Перейдите к [проверке SHA-256](#проверка-sha-256).
+
+Для **Atomic** скачайте все пять частей `.001`–`.005` выбранного варианта и его `.iso.sha256`. Сохраните файлы в одном каталоге, не меняя имён. Для частей и готового ISO понадобится около 18 ГБ свободного места на файловой системе, которая поддерживает файлы больше 4 ГБ.
+
+Откройте терминал в этом каталоге. В примерах выбран GNOME. Для DriftWM замените `gnome` на `driftwm`.
+
+**Linux и macOS** (Bash или Zsh)
+
+```bash
+cat my-fedora-iso-gnome.iso.00{1..5} > my-fedora-iso-gnome.iso
+```
+
+**Windows** (командная строка `cmd.exe`)
+
+```cmd
+copy /b my-fedora-iso-gnome.iso.001+my-fedora-iso-gnome.iso.002+my-fedora-iso-gnome.iso.003+my-fedora-iso-gnome.iso.004+my-fedora-iso-gnome.iso.005 my-fedora-iso-gnome.iso
+```
+
+### Проверка SHA-256
+
+Откройте терминал в папке с ISO и файлом `.sha256`. Замените `my-fedora-classic-gnome.iso` на полное имя выбранного образа. Для Atomic проверяйте уже объединённый ISO.
+
+**Linux** и **macOS** должны вывести `OK`.
+
+```bash
+# Linux
+sha256sum -c my-fedora-classic-gnome.iso.sha256
+
+# macOS
+shasum -a 256 -c my-fedora-classic-gnome.iso.sha256
+```
+
+**Windows PowerShell** должен вывести `True`.
+
+```powershell
+$iso = 'my-fedora-classic-gnome.iso'
+(Get-FileHash $iso -Algorithm SHA256).Hash -eq ((Get-Content "$iso.sha256" -Raw) -split '\s+')[0]
+```
+
+Если сумма отличается, остановитесь и скачайте повреждённый файл заново. Для Desktop доступны [суммы пяти ISO](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/SHA256SUMS.txt) и [суммы отдельных частей Atomic](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/SHA256PARTS.txt). В Linux можно проверить только скачанные части командой `sha256sum -c --ignore-missing SHA256PARTS.txt`. Убедитесь, что все пять частей выбранного варианта получили `OK`.
+
+### Запись на флешку
+
+1. Возьмите флешку от **4 ГБ для Classic или AI Server** либо от **16 ГБ для Atomic**. Скопируйте с неё нужные данные. **Запись сотрёт содержимое флешки.**
+2. В [Fedora Media Writer](https://fedoraproject.org/workstation/download/) выберите локальный образ `.iso`, затем флешку. Сверьте её модель и ёмкость, запустите запись и дождитесь проверки. В Windows также можно использовать Rufus. Если он предложит выбор режима записи, выберите DD.
+3. Если на компьютере уже есть Windows, сначала [подготовьте свободное место](#установка-рядом-с-windows). Затем выберите флешку в меню загрузки UEFI. На ThinkPad это обычно F12.
+
+### Установка рядом с Windows
+
+1. Сделайте резервную копию важных данных. Если включено шифрование, сохраните [ключ восстановления BitLocker](https://support.microsoft.com/ru-ru/windows/security/encryption/find-your-bitlocker-recovery-key) вне компьютера.
+2. Если обе системы будут на одном диске, в «Управлении дисками» Windows сожмите нужный том. Оставьте место **нераспределённым**. Для AI Server с несколькими моделями удобно выделить от 150 ГБ с запасом под веса.
+3. Если Fedora ставится на второй SSD, проверьте его модель и ёмкость. Можно создать на нём собственный системный раздел EFI с точкой монтирования `/boot/efi`. При совместном использовании существующего EFI-раздела **не форматируйте его**.
+4. Перед подтверждением разметки проверьте список изменений в установщике. Если там предлагается удалить или отформатировать разделы Windows, вернитесь к выбору диска.
+
+### Установка с флешки
+
+1. Загрузитесь в режиме UEFI и выберите проверку носителя и установку Fedora, если такой пункт есть в меню.
+2. **Подключите сеть до начала установки.** Для Classic и AI Server с Wi-Fi откройте «Настройка сети» или «Сеть и имя узла», включите адаптер Wi-Fi, выберите сеть и дождитесь получения IP-адреса. Для сервера оставьте автоподключение включённым. В конфигурациях Atomic для [GNOME](disk_config/iso-gnome.toml) и [DriftWM](disk_config/iso-driftwm.toml) отключён модуль настройки сети Anaconda. Подготовьте проводное подключение с DHCP и доступом к `ghcr.io`.
+3. В «Месте установки» выберите целевой диск. Для пустого диска можно использовать автоматическую разметку. Рядом с Windows используйте только подготовленное свободное место. Для отдельного раздела с моделями укажите `/srv/ai/models`.
+4. В Classic и AI Server сохраните заданный профилем набор пакетов. **Не меняйте «Выбор программ»** — это может сбросить настройки Kickstart.
+5. Создайте пользователя с правами администратора и паролем. В Atomic сделайте это в установщике, особенно для DriftWM. Если установщик Classic или AI Server пропустил создание пользователя, завершите первичную настройку на самом компьютере при первом запуске. Учётная запись `root` в Classic заблокирована.
+6. Проверьте разметку, запустите установку и дождитесь завершения. Извлеките флешку при перезагрузке. Если сохраняли Windows, проверьте запуск обеих систем через меню UEFI.
+
+### NVIDIA и Secure Boot
+
+В **Classic GNOME NVIDIA** и **AI Server** с NVIDIA установщик создаёт на компьютере локальный ключ подписи модулей. Проверьте состояние Secure Boot командой `mokutil --sb-state`. Если он включён, зарегистрируйте открытый ключ один раз.
+
+```bash
+sudo mokutil --import /etc/pki/akmods/certs/public_key.der
+sudo systemctl reboot
+```
+
+При импорте задайте временный пароль. В меню MOK Manager выберите **Enroll MOK → Continue → Yes**, введите этот пароль и перезагрузитесь. Проверьте результат командами `mokutil --test-key /etc/pki/akmods/certs/public_key.der` и `nvidia-smi`. Без видеокарты NVIDIA сервер работает на CPU, этот шаг можно пропустить.
+
+Для **Atomic** используется ключ Universal Blue. Если при включённом Secure Boot требуется его регистрация, выполните `ujust enroll-secure-boot-key` и следуйте подсказкам команды.
+
+### Первый запуск рабочего стола
+
+В GNOME войдите через GDM, в DriftWM — через текстовое меню tuigreet. Проверьте подключение к сети и выполните `systemctl --failed`. Для Classic проверьте репозитории командой `dnf5 repolist`, для Atomic — текущий образ командой `sudo bootc status`. Далее доступны [настройки рабочего стола](#после-первой-загрузки) и [инструкции по обновлению](#обновления-после-установки).
+
+### Первый запуск AI Server
+
+Сервер загружается в консоль. Веса моделей скачиваются отдельно. Для первого запроса можно использовать небольшой профиль `asm-test` с Qwen3 0.6B. На сервере выполните
+
+```bash
+sudo aictl status
+sudo aictl prepare asm-test
+sudo aictl key create laptop --models asm-test
+aictl url
+aictl ca > my-fedora-ai.crt
+sha256sum my-fedora-ai.crt
+```
+
+Сохраните выданный ключ `sk-…` в менеджере паролей. Перенесите на ноутбук публичный сертификат `my-fedora-ai.crt`, сравните его SHA-256 с выводом на сервере и укажите файл CA в приложении. Подключите ноутбук к той же локальной сети. В клиенте с поддержкой OpenAI Chat Completions задайте адрес из `aictl url` (например, `https://192.168.1.100:3443/v1`), ключ и модель `asm-test`.
+
+SSH-туннель не нужен. При загрузке Windows сервер недоступен. [Руководство AI Server](docs/ai-server.md) описывает подключение по Wi-Fi, выбор движков, обновления, выгрузку моделей после 10 минут простоя и управление ключами.
 
 ## My Fedora
+
+My Fedora — отдельное приложение для управления программами в Linux и Windows. Для установки системы с [готового ISO](#какой-образ-выбрать) оно не требуется.
 
 [План и результаты разработки приложения My Fedora](PROGRESS.md)
 
@@ -383,37 +501,13 @@ Desktop доступны 13 плагинов, для PI Desktop 8 сторонн
 
 ## Установочные образы
 
-## Какой образ выбрать
+[Профили установки](docs/installation-profile.md) · [Руководство AI Server](docs/ai-server.md) · [Сборка](#сборка) · [Проверка на ноутбуке](#проверка-на-ноутбуке) · [Задачи](TODO.md)
 
-```mermaid
-flowchart LR
-  A["Fedora 45"] --> B["Classic · обновления через dnf"]
-  A --> C["Atomic · обновления через bootc"]
-  B --> D["Ноутбук · GNOME или driftwm"]
-  B --> E["Настольный ПК · GNOME и NVIDIA"]
-  C --> F["GNOME или driftwm"]
-```
+### Проверки выпущенных образов
 
-| Сценарий | Вариант | Где посмотреть |
-|---|---|---|
-| Установка на ThinkPad P14s Gen 2 AMD | Classic GNOME, профиль `generic` | [Состав системы](docs/installation-profile.md) |
-| Установка на ПК с RTX 4060 | Classic GNOME, профиль `desktop-nvidia` | [Сборка двух профилей](.github/workflows/build-classic.yml) |
-| Обновление системы целым образом с возможностью отката | Atomic, GNOME или driftwm | [Рецепт образа](Containerfile) · [Команды Just](Justfile) |
+У Desktop 45 прошли все девять заданий на коммите `4de7db0`. В GitHub Actions доступны результаты [ShellCheck и проверки пакетов](https://github.com/mikiway902/My-Fedora-ISO/actions/runs/51953527278), [Classic GNOME и GNOME NVIDIA](https://github.com/mikiway902/My-Fedora-ISO/actions/runs/51953527307), [Classic DriftWM](https://github.com/mikiway902/My-Fedora-ISO/actions/runs/51953587743), [Atomic ISO](https://github.com/mikiway902/My-Fedora-ISO/actions/runs/51953590160) и [публикации контейнеров](https://github.com/mikiway902/My-Fedora-ISO/actions/runs/51953527427). CI проверяет структуру ISO и контрольные суммы. Полная установка пяти десктопных образов на реальном ПК в эти проверки не входит.
 
-## Что сделано
-
-- Для Classic подготовлены сетевые установщики. После установки программы обновляются из репозиториев Fedora и подключённых источников.
-- Для Atomic описаны сборки на базе Universal Blue. Варианты с GNOME и driftwm используют разные основы.
-- Рабочее окружение настраивается через шаблон домашней папки и системные настройки. Личные файлы и сеансы авторизации остаются на исходной машине.
-
-## Что предстоит проверить
-
-В запуске от 12 декабря 2026 года обнаружились две задачи для следующей сборки.
-
-- [Classic GNOME для NVIDIA](https://github.com/mikiway902/My-Fedora-ISO/actions/runs/48992415969/job/150689782558) остановился при подготовке Kickstart. Проверка получила сочетание `desktop-nvidia/both`. Этот профиль поддерживает только GNOME. Нужно согласовать выбор варианта в проверке и в сборке.
-- [Проверка исходников](https://github.com/mikiway902/My-Fedora-ISO/actions/runs/48992415824/job/150689782387) выявила ошибку ShellCheck `SC2148`. Для [my-fedora-tools.sh](system_files/etc/profile.d/my-fedora-tools.sh) предстоит указать целевую оболочку и повторить проверку.
-
-В [плане испытаний](TODO.md) отдельно отмечены установка в виртуальной машине, обновление и откат Atomic, а также сон, беспроводная связь и зарядка на ThinkPad. Для совместной установки с Windows предусмотрена ручная проверка разметки. [Подробные ограничения](#ограничения-и-что-не-проверено).
+AI Server 45 прошёл [чистую установку в QEMU/KVM](docs/ai-server.md#чистая-установка-итогового-iso) с Secure Boot. Проверены генерация на CPU, ключи API, HTTPS, обновления, выгрузка модели и виртуальный Wi-Fi. Загрузка рядом с Windows, физический Wi-Fi и CUDA на RTX 4060 требуют отдельной проверки на целевом ПК.
 
 ## Стек сборки
 
@@ -447,19 +541,19 @@ flowchart LR
 | `classic-gnome-iso` | GNOME, GDM | Fedora Workstation 45 + снимок безопасных desktop-настроек |
 | `classic-gnome-desktop-nvidia-iso` | GNOME, GDM | Fedora 45 + NVIDIA для RTX 4060, без TuneD-настроек ноутбука |
 
-В классических ISO кодеки и полная Mesa ставятся из RPM Fusion в `%post`: полный `ffmpeg` вместо `ffmpeg-free`, `mesa-va-drivers-freeworld` и `mesa-vulkan-drivers-freeworld`.
+В десктопных Classic ISO кодеки и полная Mesa ставятся из RPM Fusion в `%post`: полный `ffmpeg` вместо `ffmpeg-free`, `mesa-va-drivers-freeworld` и `mesa-vulkan-drivers-freeworld`.
 
-### Сравнение четырёх вариантов
+### Серверный профиль
 
-| | Atomic GNOME | Atomic DriftWM | Classic GNOME | Classic DriftWM |
-|---|---|---|---|---|
-| Основа | Silverblue bootc | base-main bootc | Fedora Workstation | Fedora Everything |
-| Установка | Anaconda + `bootc switch` | Anaconda + `bootc switch` | Anaconda, пакеты из репозиториев | Anaconda, пакеты из репозиториев |
-| Обновление | `bootc upgrade` | `bootc upgrade` | `dnf5 upgrade --refresh` | `dnf5 upgrade --refresh` |
-| Откат | `bootc rollback` / прошлый deployment в GRUB | так же | нет (обычная Fedora) | нет |
-| Зависимость от GHCR | нужна при установке и обновлении | так же | нет | нет |
-| Разметка | Anaconda, интерактивная | так же | Anaconda, интерактивная | так же |
-| Домашняя папка | сохраняется при обновлении/откате | так же | сохраняется | сохраняется |
+`server / ai-nvidia` использует сетевой установщик Classic и отдельные [пакеты и сценарии](build_files/server/). Установленная система работает в консоли. В комплект входят New API, диспетчер моделей, SSH и таймеры обновлений. Доступны [профили для Strata, RustingStrata, PolyStrata, llama.cpp и llm.asm](docs/ai-server.md#выбор-модели). [Серверные файлы](server_files/) отделены от настроек рабочего стола.
+
+### Обновление и откат
+
+| Семейство | Источник системы | Обновление | Восстановление |
+|---|---|---|---|
+| Classic GNOME, GNOME NVIDIA и DriftWM | RPM из репозиториев | `sudo dnf5 upgrade --refresh` | Снимки файловой системы, если настроены |
+| Atomic GNOME и DriftWM | Контейнер из GHCR | `sudo bootc upgrade` и перезагрузка | `sudo bootc rollback` и перезагрузка |
+| AI Server | Fedora и серверные компоненты | [Автоматические обновления](docs/ai-server.md#обновления-и-диагностика) | [Резервные копии базы API и настроек](docs/ai-server.md#резервные-копии) |
 
 ## Как устроено
 
@@ -468,7 +562,7 @@ flowchart LR
 | [Containerfile](Containerfile) | Атомарные образы: этапы `driftwm` и `gnome`, нужный выбирается через `--target`. Версия driftwm закреплена тегом и commit (`DRIFTWM_VERSION=v0.21.0`, `DRIFTWM_COMMIT=df3de27…`), при обновлении меняйте оба значения осознанно |
 | [build_files/packages.sh](build_files/packages.sh) | Единые списки пакетов для атомарной и классической сборки: сессии, железо, программы, COPR и vendor RPM |
 | [build_files/build.sh](build_files/build.sh) | Атомарная сборка: копирует `system_files`, ставит пакеты и opencode CLI |
-| [build_files/generate-kickstarts.sh](build_files/generate-kickstarts.sh) | Генерирует `driftwm.ks` и `gnome.ks` для классического установщика из тех же списков пакетов |
+| [build_files/generate-kickstarts.sh](build_files/generate-kickstarts.sh) | Генерирует `driftwm.ks`, `gnome.ks` и `server.ks` для соответствующего профиля Classic |
 | [build_files/classic-post.sh](build_files/classic-post.sh) | `%post` классической установки: RPM Fusion, COPR, vendor RPM, opencode CLI, `system_files` и сервисы |
 | [build_files/build-classic-iso.sh](build_files/build-classic-iso.sh) | Скачивает Fedora Everything netinst, добавляет kickstart и payload через `mkksiso`, проверяет итоговый ISO |
 | [build_files/repo-urls.sh](build_files/repo-urls.sh) | Официальные URL Fedora для установщика (`dl.fedoraproject.org`), единый источник для kickstart, сборки и проверок |
@@ -486,6 +580,8 @@ flowchart LR
 | [.github/workflows/](.github/workflows) | `build.yml` (Atomic-образы), `build-disk.yml` (Atomic ISO), `build-classic.yml` (Classic ISO), `validate.yml` (проверки исходников) |
 
 ## Программы
+
+Список относится к сборкам рабочего стола. Для AI Server используется [отдельный перечень пакетов](build_files/server/packages.sh).
 
 | Программа | Откуда | Обновления |
 |---|---|---|
@@ -507,7 +603,7 @@ opencode ставится как терминальная программа. Н
 
 Общий программный набор действует во всех Classic и Atomic вариантах. См. [профиль установки](docs/installation-profile.md) для правил обновления и списка программ, которым нужно ручное восстановление.
 
-Атомарные образы пересобираются каждый день в 06:05 по Москве, при каждом push и вручную (Actions → Run workflow). GitHub отключает расписание, если в репо 60 дней не было коммитов. Тогда его нужно включить заново на вкладке Actions. Классические ISO собираются вручную через workflow **Build classic ISO**.
+Плановая сборка контейнеров Atomic запускается ежедневно в 06:05 по Москве. Готовые ISO выпускаются отдельно. Ссылки на них приведены [в таблице сборок](#какой-образ-выбрать).
 
 ## Сборка
 
@@ -523,19 +619,19 @@ opencode ставится как терминальная программа. Н
    ```
    Закоммитьте `cosign.pub`. `cosign.key` не коммитьте никогда, он уже в `.gitignore`.
 3. Push в `main` запускает `build.yml`, и он собирает оба атомарных образа параллельно. Сделайте оба пакета публичными в настройках GHCR.
-4. ISO: Actions → **Build disk images** (атомарные) или **Build classic ISO** (классические) → Run workflow → выберите `gnome`, `driftwm` или `both`. Подробности — [Download prebuilt ISO](#download-prebuilt-iso). Для сборки ISO секреты не нужны; для классических не нужен и ключ cosign из шага 2.
+4. Для новой сборки ISO откройте Actions → **Build disk images** (Atomic) или **Build classic ISO** (Classic) → **Run workflow**. Выберите `gnome`, `driftwm` или `both`. Для Classic GNOME NVIDIA задайте `variant=gnome` и `hardware_profile=desktop-nvidia`. Сервер собирается отдельно командой `just build-ai-server`.
+5. В разделе **Artifacts** успешного запуска скачайте архив с ISO, `SHA256SUMS.txt` и `build-info.txt`. Для проверки распакуйте архив и выполните `sha256sum -c SHA256SUMS.txt` в каталоге с ISO. Артефакты сборок доступны 14 дней. Для установки выпущенной версии используйте [ссылки на релизы](#какой-образ-выбрать).
 
 ### Что запускает CI
 
 | Событие | Workflow | Результат |
 |---|---|---|
 | push в `main` / pull request | **Validate** | Justfile, shellcheck, bash -n, actionlint, kickstart (`ksvalidator`), systemd units, hadolint, TOML, unit-тесты, версия Fedora, URL и метаданные репозиториев; отдельная job проверяет имена пакетов в Fedora |
-| push в `main`, ежедневно 06:05 MSK, вручную, тег `v*` | **Build container image** | Atomic-образы `gnome`/`driftwm` в GHCR, SBOM и build metadata |
-| вручную, тег `v*` | **Build disk images** | Atomic ISO + `SHA256SUMS.txt` + `build-info.txt` |
-| вручную, еженедельно, тег `v*` | **Build classic ISO** | Проверка репозиториев, Classic ISO, проверка remastered ISO, `SHA256SUMS.txt`, `build-info.txt`, kickstart и список пакетов |
+| push в `main` с учётом исключений по путям, ежедневно 06:05 MSK, вручную, тег `v*` | **Build container image** | Atomic-образы `gnome`/`driftwm` в GHCR, SBOM и build metadata |
+| вручную или при изменении [указанных файлов](.github/workflows/build-disk.yml) в pull request | **Build disk images** | Atomic ISO + `SHA256SUMS.txt` + `build-info.txt` |
+| push в `main` (оба профиля GNOME), вручную, еженедельно, тег `v*` | **Build classic ISO** | Проверка репозиториев, Classic ISO, проверка remastered ISO, `SHA256SUMS.txt`, `build-info.txt`, kickstart и список пакетов |
 
-Тег `v*` дополнительно публикует Atomic-образы под этим тегом. `latest` обновляется только после успешной сборки; упавшая сборка не перезаписывает его. Артефакты ISO/SBOM хранятся 14 дней.
-
+При выпуске тега `v*` контейнеры Atomic получают дополнительную метку с именем тега.
 
 ### Локально (Linux с podman и just)
 
@@ -552,10 +648,14 @@ just build-atomic-driftwm
 just build-classic-gnome
 just build-classic-driftwm
 just build-all          # Atomic-образы + Classic ISO для обоих рабочих столов
-just build-all-isos     # все четыре загрузочных ISO
+just build-all-isos     # две сборки Atomic и две Classic generic
+
+# специальные профили
+HARDWARE_PROFILE=desktop-nvidia just build-classic-gnome
+just build-ai-server
 ```
 
-Без `VARIANT` собирается driftwm. Атомарный ISO будет в `output/bootiso/install.iso`, классический — в `output/bootiso/my-fedora-classic-<variant>.iso`. Проверить в VM: `just run-vm-iso` или `just run-vm-classic-iso`.
+Без `VARIANT` собирается driftwm. Атомарный ISO будет в `output/bootiso/install.iso`, классический — в `output/bootiso/my-fedora-classic-<variant>.iso`. Специальные профили создают `my-fedora-classic-gnome-desktop-nvidia.iso` и `my-fedora-classic-server-ai-nvidia.iso` в том же каталоге. Проверить в VM: `just run-vm-iso` или `just run-vm-classic-iso`.
 
 Проверки исходников (без сборки образов):
 
@@ -623,69 +723,9 @@ CI проверяет цепочку до публикации:
 
 ### Обновления после установки
 
-- **Атомарные образы:** система тянет новые сборки из GHCR сама (`bootc upgrade`). Поменяли `build.sh`, сделали push, перезагрузились, и изменения на месте. Откат: `sudo bootc rollback`.
-
-  ```bash
-  sudo bootc status            # текущий и предыдущий deployment, образ, digest
-  sudo bootc upgrade           # скачать и подготовить новую сборку
-  sudo bootc rollback          # вернуться на предыдущий deployment
-  ```
-
-  bootc/ostree сам создаёт загрузочные записи для текущего и предыдущего deployment; предыдущая рабочая версия не удаляется при обычном обновлении. Выбрать её можно и в меню GRUB при загрузке. Вручную GRUB и `custom.cfg` для этого не редактируются: сервис `grub-windows-entry` добавляет только пункт Windows, не трогая записи bootc. Наличие нескольких пунктов GRUB само по себе не гарантирует откат — проверяйте `bootc status` после обновления.
-- **Классические:** обычное `sudo dnf5 upgrade --refresh` (в Fedora 45 это штатный менеджер; `dnf` — совместимая команда). Образ с GHCR не связан, отката к прошлому образу нет; для отката пакетов используйте историю dnf и снапшоты btrfs, если настроили их сами.
-- **Atomic ISO и `latest`:** ISO при установке выполняет `bootc switch` на `ghcr.io/mikiway902/my-fedora-iso-<variant>:latest`, поэтому ставится последняя опубликованная сборка, а не обязательно та, что была в момент сборки ISO. Без сети/GHCR установка Atomic ISO завершится понятной ошибкой; Classic ISO от GHCR не зависит.
-
-## Download prebuilt ISO
-
-Готовый загрузочный ISO можно скачать с GitHub, ничего не собирая на своём компьютере. Нужен только браузер.
-
-1. Откройте репозиторий на GitHub и вкладку **Actions**.
-2. В списке слева выберите workflow:
-   - **Build disk images** — атомарные образы;
-   - **Build classic ISO** — классические netinstall ISO.
-3. Справа нажмите **Run workflow**.
-4. В поле **variant** выберите `gnome`, `driftwm` или `both` и нажмите зелёную **Run workflow**.
-5. Дождитесь зелёной галочки у запуска (обычно 30–60 минут). Варианты собираются независимо: если один упал, ISO второго всё равно загрузится.
-6. Внизу страницы запуска, в разделе **Artifacts**, скачайте нужный архив:
-
-   | Workflow | Артефакт | Файл внутри |
-   |---|---|---|
-   | Build disk images | `gnome-anaconda-iso` | `my-fedora-iso-gnome.iso` |
-   | Build disk images | `driftwm-anaconda-iso` | `my-fedora-iso-driftwm.iso` |
-   | Build classic ISO | `classic-gnome-iso` | `my-fedora-classic-gnome.iso` |
-   | Build classic ISO | `classic-driftwm-iso` | `my-fedora-classic-driftwm.iso` |
-
-   В Classic-архиве рядом с ISO лежат `SHA256SUMS.txt`, `build-info.txt`, `<variant>.ks` и `packages.sh` (точный kickstart и списки пакетов). Для Atomic-образов отдельными артефактами публикуются `atomic-<variant>-sbom` (SPDX) и `atomic-<variant>-metadata`.
-7. Артефакты хранятся **14 дней**, потом GitHub их удаляет. Скачайте ISO сразу; иначе запустите workflow заново.
-
-Оба варианта — установщик Anaconda: загрузитесь с флешки и установите систему. Атомарный ISO после установки обновляется из GHCR через `bootc upgrade`; классический — обычными `dnf upgrade` из репозиториев Fedora.
-
-### Запись на флешку
-
-Нужна флешка на 8 ГБ или больше. Всё её содержимое будет стёрто.
-
-- **Rufus (Windows).** Выберите флешку в поле «Устройство», нажмите «Выбрать» и укажите `.iso`. Схема раздела GPT, целевая система UEFI. Нажмите «Старт». Если Rufus предложит режим ISO или DD, выбирайте **DD**.
-- **balenaEtcher (Windows, Linux, macOS).** «Flash from file» → выберите ISO → «Select target» → флешка → «Flash!».
-
-После записи загрузитесь с флешки: F12 на логотипе Lenovo → USB.
-
-### Проверка SHA256
-
-Сравните хеш скачанного ISO со строкой в `SHA256SUMS.txt`.
-
-Windows (PowerShell):
-
-```powershell
-Get-FileHash .\my-fedora-iso-gnome.iso -Algorithm SHA256
-```
-
-Linux/macOS:
-
-```bash
-sha256sum -c SHA256SUMS.txt
-```
-
-На macOS вместо `sha256sum` используйте `shasum -a 256 -c SHA256SUMS.txt`. Если хеши не совпали, файл скачался с ошибкой — скачайте артефакт заново.
+- **Atomic.** Проверьте активный образ командой `sudo bootc status`. Для обновления из GHCR выполните `sudo bootc upgrade` и перезагрузитесь. Если понадобится вернуться к предыдущему образу, выполните `sudo bootc rollback` и перезагрузитесь. Предыдущую версию также можно выбрать в GRUB, если она доступна.
+- **Classic с рабочим столом.** Выполните `sudo dnf5 upgrade --refresh`. Если обновились ядро или драйвер NVIDIA, дождитесь окончания сборки модулей перед перезагрузкой.
+- **AI Server.** Пакеты обновляются ежедневно, проверка движков запускается по воскресеньям. Автоматическая перезагрузка отключена. [Расписание и диагностика](docs/ai-server.md#обновления-и-диагностика).
 
 ## Переключение driftwm ⇄ GNOME
 
@@ -703,51 +743,19 @@ sudo bootc switch ghcr.io/mikiway902/my-fedora-iso-driftwm:latest
 
 После команды перезагрузитесь. Домашняя папка, Flatpak-приложения и настройки в `/etc` сохраняются, меняется только сама система. Если что-то не так, `sudo bootc rollback` вернёт предыдущий образ, или выберите его в меню GRUB.
 
-## Windows + Fedora на одном ноутбуке
+## Двойная загрузка Windows и Fedora
 
-Подходит любой порядок. Проще ставить сначала Windows. Если Fedora уже стоит, смотрите [вариант Б](#вариант-б-сначала-fedora-потом-windows).
+Если Windows уже установлена, следуйте [инструкции по подготовке диска](#установка-рядом-с-windows). Если планируете обращаться к разделам Windows из Fedora, отключите быстрый запуск Windows в параметрах электропитания и полностью завершите работу Windows.
 
-### Вариант А: сначала Windows, потом Fedora
+### Если Fedora установлена первой
 
-**В Windows**
-1. Сохраните ключ восстановления BitLocker ([aka.ms/myrecoverykey](https://aka.ms/myrecoverykey) или «Управление BitLocker»). При первом запуске Windows через GRUB он может понадобиться.
-2. Отключите быстрый запуск: Панель управления → Электропитание → Действия кнопок питания. Иначе Windows держит диск «полуспящим», и Linux может повредить её файлы.
-3. Освободите место: «Управление дисками» → C: → Сжать том, минимум 100–150 ГБ. Новый раздел не создавайте, оставьте место неразмеченным.
-4. Время. Windows хранит часы в местном времени, Linux в UTC, из-за этого после переключения часы сбиваются. Переведите Windows на UTC (командная строка от администратора):
-   ```
-   reg add "HKLM\System\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /d 1 /t REG_DWORD /f
-   ```
-
-**Установка Fedora**
-1. Secure Boot оставьте **включённым**, он нужен Windows 11. Загрузитесь с флешки: F12 на логотипе Lenovo → USB.
-2. В Anaconda: Место установки → диск → «Освободить место» или ручная разметка. Ставьте только в свободное место. Существующий EFI-раздел (~100–260 МБ, FAT32) **не форматируйте**, Fedora добавит туда свой загрузчик рядом с Windows. Включите шифрование (LUKS).
-3. **Только для атомарных образов:** зарегистрируйте ключ Universal Blue, иначе модули ядра из образа не загрузятся при Secure Boot:
-   ```bash
-   ujust enroll-secure-boot-key
-   ```
-   При перезагрузке появится синий экран MokManager: Enroll MOK → Continue → пароль `universalblue`. В классической Fedora этот шаг не нужен: ядро и модули подписаны ключом Fedora.
-
-### Вариант Б: сначала Fedora, потом Windows
-
-Установщик Windows не стирает загрузчик Fedora: он находит существующий EFI-раздел и кладёт свой загрузчик рядом. Но он ставит себя первым в порядке загрузки, и это нужно один раз исправить.
-
-1. **Fedora.** Secure Boot включён, флешка через F12. В Anaconda выберите ручную разметку, а не «весь диск». Оставьте 100–150 ГБ **неразмеченными** под Windows. Разделы Fedora:
-   - `/boot/efi`: 600 МБ, EFI;
-   - `/boot`: 2 ГБ, ext4;
-   - остальное под btrfs с шифрованием (LUKS).
-
-   После установки зарегистрируйте ключ, как в варианте А: `ujust enroll-secure-boot-key` (только для атомарного образа; в классической Fedora не нужно).
-2. **Windows.** Флешка через F12 → «Выборочная установка» → выберите **неразмеченное пространство** → «Далее». Сами разделы не создавайте и ничего не удаляйте: служебные разделы Windows создаст сама.
-3. **В Windows** сделайте то же, что в варианте А: сохраните ключ BitLocker (Windows 11 на ноутбуках часто включает шифрование сама), отключите быстрый запуск, переведите часы на UTC.
-4. **Верните Fedora первой в загрузке.** Два способа:
-   - BIOS: F1 на логотипе → Startup → Boot, поднимите Fedora выше Windows Boot Manager;
-   - или загрузитесь в Fedora через F12 и выполните `sudo efibootmgr`. Команда покажет номера пунктов. Затем `sudo efibootmgr -o <номер Fedora>,<номер Windows>`.
-5. Пункт «Windows» появится в GRUB сам, с ближайшей загрузки Fedora.
+Перед установкой Windows сохраните резервную копию данных. В установщике Windows выберите только заранее оставленное нераспределённое пространство. После установки проверьте порядок загрузки UEFI. При необходимости верните Fedora на первое место.
 
 ### Выбор системы при включении
-- В GRUB есть пункты Fedora и «Windows». В Atomic пункт Windows добавляет сервис `grub-windows-entry` при первой загрузке (появится со второй перезагрузки); в Classic тот же пункт добавляется в `/etc/grub.d/40_custom` и применяется через `grub2-mkconfig` при установке. Если вы сами создали `/boot/grub2/custom.cfg` в Atomic, сервис его не трогает. В Classic ручной `/etc/grub.d/40_custom` тоже не перезаписывается после установки.
-- Запасной путь, который работает всегда: F12 на логотипе Lenovo → Windows Boot Manager или Fedora.
-- Если после обновления Windows ноутбук грузится сразу в Windows, верните Fedora первой в BIOS (F1 → Startup → Boot) или выберите её через F12.
+
+- В меню загрузки UEFI выбирайте Fedora или Windows Boot Manager. На ThinkPad меню обычно открывается клавишей F12.
+- В Atomic служба `grub-windows-entry` может добавить пункт Windows в GRUB при первой загрузке. Существующий пользовательский `/boot/grub2/custom.cfg` она сохраняет. В Classic с профилем `generic` пункт Windows добавляет [сценарий после установки](build_files/classic-post.sh). В профилях `desktop-nvidia` и `ai-nvidia` используйте меню UEFI, если Windows отсутствует в GRUB.
+- Если после обновления Windows компьютер загружается сразу в неё, проверьте порядок загрузки в UEFI.
 
 ## Питание, сон и ThinkPad P14s Gen 2 AMD
 
@@ -834,7 +842,7 @@ sudo thinkpad-diagnostics --report /var/tmp/thinkpad-report.txt   # + SMART
 
 ## После первой загрузки
 
-- **Пользователь (классические ISO).** В kickstart root заблокирован, поэтому при первой загрузке запускается `initial-setup` (в GNOME — `gnome-initial-setup`) и просит создать пользователя. Это сделано специально: установщик не навязывает логин и пароль. Отметьте «Make this user administrator» (добавление в `wheel`), иначе не будет `sudo`.
+- **Пользователь Classic.** Если вы ещё не создали учётную запись в установщике, сделайте это в `initial-setup` или `gnome-initial-setup`. Для доступа к `sudo` нужны права администратора (группа `wheel`).
 - **Отпечаток.** Вход, sudo и запросы прав по отпечатку уже включены в обоих образах. Осталось записать палец: `fprintd-enroll`, а в GNOME через Настройки → Пользователи. Пока отпечаток не записан, работает обычный пароль.
 - **Лимит заряда 80 %.** В driftwm он включён сразу: зарядка до 80 %, дозарядка ниже 75 %, сервис применяет значения при загрузке и после сна. Меняется без пересборки: `sudo my-fedora-battery profile travel` (95/100), `longevity` (40/80), `main` (75/80) или `sudo my-fedora-battery set --start 60 --end 85`. В GNOME: Настройки → Питание → «Preserve Battery Health». Не используйте оба механизма одновременно.
 - **Сон на зарядке.** В обоих образах ноутбук на зарядке не засыпает от простоя, а от батареи засыпает. В GNOME это значение по умолчанию: его можно поменять в Настройки → Питание, и ваш выбор сохранится. Закрытие крышки: в driftwm на зарядке ноутбук не засыпает, от батареи засыпает. С внешним монитором крышка не усыпляет никогда. В GNOME крышка, как и раньше, усыпляет всегда, кроме случая с внешним монитором.
@@ -913,7 +921,7 @@ just run-vm-classic-iso
 На ноутбуке:
 
 1. Запишите ISO на флешку и загрузитесь с неё (F12 → USB).
-2. Повторите проверки сети в консоли установщика, затем установите Fedora рядом с Windows по разделу [Windows + Fedora на одном ноутбуке](#windows--fedora-на-одном-ноутбуке). EFI-раздел Windows не форматируйте.
+2. Повторите проверки сети в консоли установщика, затем установите Fedora рядом с Windows по разделу [Установка рядом с Windows](#установка-рядом-с-windows). EFI-раздел Windows не форматируйте.
 3. После первой загрузки выполните команды из шага 3 выше и убедитесь, что `sudo dnf5 upgrade --refresh` работает.
 4. Если установка не удалась, приложите к issue `/var/log/my-fedora-install/` (или логи из `/tmp` установщика) и вывод `ip addr`, `ip route`, `cat /etc/resolv.conf`, `resolvectl status`, `getent hosts dl.fedoraproject.org`.
 
@@ -936,13 +944,12 @@ my-fedora-battery show                            # пороги и состоя
 ## Ограничения и что не проверено
 
 - **Физическое железо.** В рамках этой доработки проверены сборка Atomic-образов, `bootc container lint` (проходит; остаются предупреждения от пакетов greetd/blueman/fprintd о содержимом `/var`), диагностика и unit-тесты. Сон/пробуждение, Wi-Fi и Bluetooth после сна, сканер отпечатков, пороги заряда на конкретной прошивке и автономность нужно проверить на самом P14s Gen 2 AMD.
-- **Classic ISO.** `build-classic-iso.sh` целиком локально не запускался: `mkksiso` → `mkefiboot` требует rootful podman. Однако gnome ISO был собран тем же конвейером `mkksiso` (в privileged-контейнере) и прошёл `check-classic-iso.sh`: метка тома, EFI/BIOS GRUB, встроенный kickstart, URL и payload. `check-repos.sh` и `check-classic-iso.sh` также встроены в CI. Реальная установка Anaconda в CI не запускается: её нужно прогнать в VM или на ноутбуке по процедуре выше. Это единственный способ проверить интерактивную разметку, загрузчик и post-install на конкретном железе.
-- **Atomic ISO.** Для сборки нужен `bootc-image-builder` с rootful podman; локально не запускался. Установка Atomic ISO требует сети и доступа к GHCR.
+- **Установка рабочего стола.** После [проверок CI](#проверки-выпущенных-образов) разметку, загрузчик и настройку системы на конкретном оборудовании проверяют вручную. Для установки Atomic нужен доступ к GHCR.
 - **Откат Atomic.** Механизм bootc/ostree не менялся; команды и поведение GRUB описаны выше, но реальный цикл «обновление → откат» на железе не прогонялся.
 - **SBOM.** Публикуется инвентарь пакетов SPDX из RPM-базы образа. Сканирование уязвимостей (grype/trivy) в CI не включено: нужен проверенный источник БД; при необходимости запускайте его отдельно по SBOM.
 - **Питание.** Wi-Fi powersave и USB autosuspend намеренно не включаются автоматически. TuneD-профили не меняют лимиты вентилятора и thermal protection. Пороги заряда в GNOME и DriftWM — два разных механизма, одновременно их использовать не нужно.
-- **Secure Boot.** Не отключается и не переподписывается. Для Atomic по-прежнему нужен `ujust enroll-secure-boot-key`; Classic использует подписанное ядро Fedora.
-- **Dual Boot.** Разметка остаётся интерактивной; EFI-раздел и Windows не трогаются автоматически. Проверка на реальном Dual Boot — в списке ручных тестов.
+- **Secure Boot.** Для драйверов NVIDIA в Classic GNOME NVIDIA и AI Server при включённом Secure Boot понадобится [регистрация локального ключа](#nvidia-и-secure-boot).
+- **Двойная загрузка.** Разметка интерактивная. Перед записью на диск [проверьте разделы Windows и EFI](#установка-рядом-с-windows).
 
 ## Источники
 
