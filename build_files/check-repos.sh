@@ -225,9 +225,13 @@ check_treeinfo() {
 
 check_kickstart_urls() {
     local ks_dir="$TMP/kickstarts"
-    local ks release updates
+    local ks release updates variant=${VARIANT:-both}
+    # The desktop NVIDIA profile supports GNOME only, including standalone checks.
+    if [[ ${HARDWARE_PROFILE:-generic} == desktop-nvidia && -z ${VARIANT:-} ]]; then
+        variant=gnome
+    fi
 
-    if ! bash "$REPO_ROOT/build_files/generate-kickstarts.sh" "$ks_dir" both >/dev/null; then
+    if ! bash "$REPO_ROOT/build_files/generate-kickstarts.sh" "$ks_dir" "$variant" >/dev/null; then
         config_error "could not generate the Classic kickstarts"
         return 1
     fi

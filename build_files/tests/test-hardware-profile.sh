@@ -62,6 +62,19 @@ grep -Fxq "$TMP/repo/output/classic/gnome-desktop-nvidia/gnome.ks" "$TMP/paths" 
 grep -Fxq "$TMP/repo/output/classic/gnome-desktop-nvidia" "$TMP/paths" \
     || fail "checker uses the generic payload for desktop"
 
+# Run the actual Kickstart URL check without contacting Fedora mirrors.
+sed '/^printf .*checking Fedora/,$d' "$REPO/build_files/check-repos.sh" > "$TMP/repo/build_files/check-urls.sh"
+cp "$REPO/build_files/"{generate-kickstarts,packages}.sh "$TMP/repo/build_files/"
+cat >> "$TMP/repo/build_files/check-urls.sh" <<'EOF'
+set -e
+check_kickstart_urls || exit 1
+(( CONFIG_ERROR == 0 )) || exit 1
+test -s "$TMP/kickstarts/gnome.ks"
+test ! -e "$TMP/kickstarts/driftwm.ks"
+grep -Fxq '# Hardware profile: desktop-nvidia' "$TMP/kickstarts/gnome.ks"
+EOF
+HARDWARE_PROFILE=desktop-nvidia VARIANT=gnome bash "$TMP/repo/build_files/check-urls.sh"
+
 # Exercise the post-install profile gate with every modifying command mocked.
 awk '/^# Fingerprint / { copy = 1 } /^# Anaconda in kickstart/ { exit } copy { print }' \
     "$REPO/build_files/classic-post.sh" > "$TMP/profile-gate.sh"

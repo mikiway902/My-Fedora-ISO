@@ -52,6 +52,7 @@ contains tuned-ppd "${POWER_PACKAGES[@]}" || fail "tuned-ppd is missing from POW
 contains greetd "${DRIFTWM_PACKAGES[@]}" || fail "greetd is missing from DRIFTWM_PACKAGES"
 contains gnome-tweaks "${GNOME_PACKAGES[@]}" || fail "gnome-tweaks is missing from GNOME_PACKAGES"
 contains quickshell "${DRIFTWM_COPR_PACKAGES[@]}" || fail "quickshell is missing from DRIFTWM_COPR_PACKAGES"
+contains deadbeef "${THIRD_PARTY_PACKAGES[@]}" || fail "deadbeef is missing from THIRD_PARTY_PACKAGES"
 contains code "${THIRD_PARTY_PACKAGES[@]}" || fail "code is missing from THIRD_PARTY_PACKAGES"
 
 # The two desktops must stay separate.
@@ -70,7 +71,10 @@ done
 
 # run_optional invokes the helper in a conditional, where errexit is disabled.
 (
+    # install_vendor_rpm calls both functions indirectly through sourced code.
+    # shellcheck disable=SC2317
     curl() { printf 'wrong file\n' > "${@: -2:1}"; }
+    # shellcheck disable=SC2317
     dnf5() { touch "$marker"; }
     workspace=$(mktemp -d "${PI_SCRATCH_DIR:-${TMPDIR:-/tmp}}/vendor-rpm-test.XXXXXXXX")
     trap 'rm -rf "$workspace"' EXIT

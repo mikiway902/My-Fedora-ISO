@@ -23,7 +23,23 @@ if [[ $VARIANT == driftwm ]]; then
     for copr in "${DRIFTWM_COPRS[@]}"; do dnf5 -y copr enable "$copr"; done
 fi
 
-dnf5 -y --refresh install "${SESSION[@]}" "${THIRD_PARTY_PACKAGES[@]}"
+# Universal Blue provides its own multimedia stack. Limit RPM Fusion Free
+# to DeaDBeeF and its plugins for this transaction only.
+dnf5 -y install distribution-gpg-keys
+fedora=$(rpm -E %fedora)
+fusion=https://download1.rpmfusion.org/free/fedora
+fusion_args=(
+    --repofrompath="player-base,$fusion/releases/$fedora/Everything/\$basearch/os/"
+    --repofrompath="player-updates,$fusion/updates/$fedora/\$basearch/"
+)
+for repo in player-base player-updates; do
+    fusion_args+=(
+        "--setopt=$repo.includepkgs=deadbeef,deadbeef-*"
+        "--setopt=$repo.gpgcheck=1"
+        "--setopt=$repo.gpgkey=file:///usr/share/distribution-gpg-keys/rpmfusion/RPM-GPG-KEY-rpmfusion-free-fedora-$fedora"
+    )
+done
+dnf5 -y --refresh "${fusion_args[@]}" install "${SESSION[@]}" "${THIRD_PARTY_PACKAGES[@]}"
 install_vendor_rpms
 
 if [[ $VARIANT == driftwm ]]; then
