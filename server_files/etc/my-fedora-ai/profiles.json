@@ -1,0 +1,72 @@
+{
+  "qwen4": {
+    "engine": "strata",
+    "context": 8192,
+    "weights": [],
+    "cpu_weights_from": "qwen4-cuda",
+    "weights_mib": 19566
+  },
+  "qwen4-rust": {
+    "engine": "rust",
+    "context": 8192,
+    "weights": [
+      "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+      "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf"
+    ],
+    "weights_mib": 30553
+  },
+  "qwen4-poly": {
+    "engine": "poly",
+    "context": 8192,
+    "weights": [
+      "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+      "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf"
+    ],
+    "family": "qwen4",
+    "quant": "UD-IQ4_XS",
+    "weights_mib": 30553
+  },
+  "qwen4-cuda": {
+    "engine": "llama",
+    "context": 8192,
+    "weights": [
+      "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+      "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf"
+    ],
+    "weights_mib": 30553
+  },
+  "inkling-mini": {
+    "engine": "rust",
+    "context": 8192,
+    "weights": [
+      "Inkling-2-Mini-IQ4_NL.gguf"
+    ],
+    "weights_mib": 16812
+  },
+  "mistral-nano": {
+    "engine": "poly",
+    "context": 8192,
+    "weights": [
+      "NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf"
+    ],
+    "family": "nemochonk",
+    "quant": "UD-IQ2_XXS",
+    "weights_mib": 25521
+  },
+  "muse-glimmer": {
+    "engine": "llama",
+    "context": 8192,
+    "weights": [
+      "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf"
+    ],
+    "weights_mib": 14960
+  },
+  "asm-test": {
+    "engine": "asm",
+    "context": 4096,
+    "weights": [
+      "Qwen3-0.6B-Q8_0.gguf"
+    ],
+    "weights_mib": 610
+  }
+}

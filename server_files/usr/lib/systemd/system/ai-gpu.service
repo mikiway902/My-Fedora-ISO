@@ -1,0 +1,9 @@
+[Unit]
+Description=Select NVIDIA CUDA or CPU inference
+After=akmods.service systemd-modules-load.service
+
+[Service]
+Type=oneshot
+RuntimeDirectory=my-fedora-ai
+ExecStart=/usr/bin/python3 /usr/libexec/my-fedora-ai/backend.py
+RemainAfterExit=yes

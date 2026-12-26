@@ -15,6 +15,7 @@ export HARDWARE_PROFILE=${HARDWARE_PROFILE:-generic}
 PROFILE_SUFFIX=
 case "$HARDWARE_PROFILE:$VARIANT" in
     generic:driftwm|generic:gnome) ;;
+    ai-nvidia:server) PROFILE_SUFFIX=-ai-nvidia ;;
     desktop-nvidia:gnome) PROFILE_SUFFIX=-desktop-nvidia ;;
     *) echo "unsupported hardware profile/variant: $HARDWARE_PROFILE/$VARIANT" >&2; exit 1 ;;
 esac
@@ -24,7 +25,7 @@ esac
 source "$REPO_ROOT/build_files/repo-urls.sh"
 
 case $VARIANT in
-    driftwm|gnome) ;;
+    driftwm|gnome|server) ;;
     *) echo "unknown variant: $VARIANT" >&2; exit 1 ;;
 esac
 
@@ -43,8 +44,12 @@ FEDORA_VERSION="$FEDORA_VERSION" ARCH="$ARCH" \
     bash "$REPO_ROOT/build_files/generate-kickstarts.sh" "$WORK" "$VARIANT"
 
 echo "==> Preparing install payload"
-tar -C "$REPO_ROOT/system_files" -czf "$WORK/system_files.tar.gz" .
-cp "$REPO_ROOT/build_files/classic-post.sh" "$REPO_ROOT/build_files/packages.sh" "$WORK/"
+if [[ $VARIANT == server ]]; then
+    bash "$REPO_ROOT/build_files/server/payload.sh" "$WORK"
+else
+    tar -C "$REPO_ROOT/system_files" -czf "$WORK/system_files.tar.gz" .
+    cp "$REPO_ROOT/build_files/classic-post.sh" "$REPO_ROOT/build_files/packages.sh" "$WORK/"
+fi
 
 if [[ $VARIANT == driftwm ]]; then
     echo "==> Building driftwm from the Containerfile stage"
@@ -96,37 +101,41 @@ if ! ( cd "$CACHE" && grep -F "(${ISO_NAME})" "$CHECKSUM" | sha256sum -c - ); th
     exit 1
 fi
 
-echo "==> Remastering ISO with kickstart and payload (mkksiso in Fedora container)"
+echo "==> Remastering ISO with kickstart and payload"
 rm -f "$WORK/out.iso"
 
-# mkksiso calls mkefiboot -> losetup -> needs a rootful, privileged container
-PODMAN_ROOT=(podman)
-if [[ $EUID -ne 0 ]]; then
-    command -v sudo >/dev/null || { echo "mkksiso needs sudo (rootful podman)" >&2; exit 1; }
-    PODMAN_ROOT=(sudo podman)
-fi
+if [[ $VARIANT == server ]]; then
+    FEDORA_VERSION="$FEDORA_VERSION" bash "$REPO_ROOT/build_files/server/remaster.sh" "$ISO" "$WORK"
+else
+    # mkksiso calls mkefiboot -> losetup -> needs a rootful, privileged container
+    PODMAN_ROOT=(podman)
+    if [[ $EUID -ne 0 ]]; then
+        command -v sudo >/dev/null || { echo "mkksiso needs sudo (rootful podman)" >&2; exit 1; }
+        PODMAN_ROOT=(sudo podman)
+    fi
 
-SEC_OPTS=()
-[[ -e /sys/fs/selinux/enforce ]] && SEC_OPTS+=(--security-opt label=disable)
+    SEC_OPTS=()
+    [[ -e /sys/fs/selinux/enforce ]] && SEC_OPTS+=(--security-opt label=disable)
 
-"${PODMAN_ROOT[@]}" run --rm --privileged "${SEC_OPTS[@]}" \
-    -v "$WORK:/work" \
-    -v "$CACHE:/cache:ro" \
-    "quay.io/fedora/fedora:${FEDORA_VERSION}" \
-    bash -euxo pipefail -c "
-        dnf5 -y install lorax
-        mkksiso \
-            --ks /work/${VARIANT}.ks \
-            --add /work/classic-post.sh \
-            --add /work/packages.sh \
-            --add /work/system_files.tar.gz \
-            --add /work/driftwm-runtime.tar.gz \
-            /cache/${ISO_NAME} /work/out.iso
-    "
+    "${PODMAN_ROOT[@]}" run --rm --privileged "${SEC_OPTS[@]}" \
+        -v "$WORK:/work" \
+        -v "$CACHE:/cache:ro" \
+        "quay.io/fedora/fedora:${FEDORA_VERSION}" \
+        bash -euxo pipefail -c "
+            dnf5 -y install lorax
+            mkksiso \
+                --ks /work/${VARIANT}.ks \
+                --add /work/classic-post.sh \
+                --add /work/packages.sh \
+                --add /work/system_files.tar.gz \
+                --add /work/driftwm-runtime.tar.gz \
+                /cache/${ISO_NAME} /work/out.iso
+        "
 
-# rootful container writes the ISO as root when the script itself is not root
-if [[ $EUID -ne 0 ]]; then
-    sudo chown "$(id -u):$(id -g)" "$WORK/out.iso"
+    # rootful container writes the ISO as root when the script itself is not root
+    if [[ $EUID -ne 0 ]]; then
+        sudo chown "$(id -u):$(id -g)" "$WORK/out.iso"
+    fi
 fi
 
 echo "==> Verifying remastered ISO"
@@ -138,3 +147,7 @@ FEDORA_VERSION="$FEDORA_VERSION" ARCH="$ARCH" \
 
 mv -f "$WORK/out.iso" "$OUT/my-fedora-classic-${VARIANT}${PROFILE_SUFFIX}.iso"
 echo "==> ISO: $OUT/my-fedora-classic-${VARIANT}${PROFILE_SUFFIX}.iso"
+
+if [[ $VARIANT == server ]]; then
+    (cd "$OUT" && sha256sum my-fedora-classic-server-ai-nvidia.iso > my-fedora-classic-server-ai-nvidia.iso.sha256)
+fi

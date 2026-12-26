@@ -1,0 +1,7 @@
+[Unit]
+Description=Daily local AI server backup
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=yes
+[Install]
+WantedBy=timers.target

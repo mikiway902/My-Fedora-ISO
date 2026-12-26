@@ -1,0 +1,24 @@
+[Unit]
+Description=New API local model gateway
+After=network.target
+
+[Service]
+User=ai-gateway
+WorkingDirectory=/var/lib/ai-gateway
+EnvironmentFile=/etc/my-fedora-ai/gateway.env
+Environment=HOST=127.0.0.1 SQLITE_PATH=/var/lib/ai-gateway/new-api.db
+Environment=RELAY_TIMEOUT=950 STREAMING_TIMEOUT=940 ERROR_LOG_ENABLED=false
+ExecStart=/opt/my-fedora-ai/new-api --port 13000 --log-dir /var/lib/ai-gateway/logs
+Restart=on-failure
+RestartSec=10
+UMask=0077
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/ai-gateway
+IPAddressDeny=any
+IPAddressAllow=localhost
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

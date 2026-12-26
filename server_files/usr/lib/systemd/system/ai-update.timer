@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily Fedora and driver upgrades
+
+[Timer]
+OnCalendar=*-*-* 04:00:00
+RandomizedDelaySec=45m
+Persistent=yes
+
+[Install]
+WantedBy=timers.target

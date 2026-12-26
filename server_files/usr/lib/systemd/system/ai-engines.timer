@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly AI engine release check
+
+[Timer]
+OnCalendar=Sun *-*-* 05:45:00
+RandomizedDelaySec=15min
+Persistent=yes
+
+[Install]
+WantedBy=timers.target

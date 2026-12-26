@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the AI certificate after LAN address changes
+
+[Timer]
+OnBootSec=45s
+OnUnitInactiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

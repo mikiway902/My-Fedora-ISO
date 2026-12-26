@@ -1,0 +1,11 @@
+[Unit]
+Description=Stage and verify AI engine releases and New API
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/var/lib/ai-gateway/new-api.db
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/libexec/my-fedora-ai/engines.py
+TimeoutStartSec=3h
+PrivateTmp=yes

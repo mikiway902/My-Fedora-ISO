@@ -1,0 +1,25 @@
+[Unit]
+Description=LAN OpenAI endpoint and local inference queue
+Requires=ai-bootstrap.service
+Requires=ai-gpu.service
+Wants=ai-power@powersave.service
+Requires=ai-tls.service
+After=ai-tls.service ai-bootstrap.service ai-gpu.service ai-power@powersave.service
+
+[Service]
+User=ai-router
+RuntimeDirectory=ai-router
+ReadWritePaths=/var/lib/ai-router
+LoadCredential=internal:/etc/my-fedora-ai/internal
+ExecStart=/usr/bin/python3 /usr/libexec/my-fedora-ai/router.py
+Restart=on-failure
+RestartSec=5
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+IPAddressDeny=any
+IPAddressAllow=localhost 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+
+[Install]
+WantedBy=multi-user.target

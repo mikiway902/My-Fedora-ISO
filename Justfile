@@ -379,6 +379,11 @@ rebuild-raw $target_image=("localhost/" + image_name) $tag=default_tag: && (_reb
 [group('Build Virtal Machine Image')]
 rebuild-iso $target_image=("localhost/" + image_name) $tag=default_tag: && (_rebuild-bib target_image tag "iso" ("disk_config/iso-" + variant + ".toml"))
 
+# Separate rootless Fedora Everything remaster for the AI server.
+[group('Build Virtal Machine Image')]
+build-ai-server:
+    VARIANT=server HARDWARE_PROFILE=ai-nvidia bash build_files/build-classic-iso.sh
+
 # Build a classic (Anaconda/dnf) netinstall ISO with the same package set
 # Package sources: Fedora Everything + RPM Fusion + COPR; no bootc/ostree.
 [group('Build Virtal Machine Image')]

@@ -1,0 +1,27 @@
+[Unit]
+Description=Local inference model %i
+PartOf=ai-router.service
+After=ai-router.service
+RequiresMountsFor=/srv/ai/models
+
+[Service]
+Type=exec
+# Strata Terminal launches its HTTP worker in the background.
+ExitType=cgroup
+User=ai-engine
+WorkingDirectory=/var/lib/ai-engine
+ExecStart=/usr/bin/python3 /usr/libexec/my-fedora-ai/install.py launch %i
+ExecStopPost=/usr/bin/python3 /usr/libexec/my-fedora-ai/release_cache.py %i
+KillMode=control-group
+MemoryAccounting=yes
+MemoryMax=90%
+MemorySwapMax=512M
+OOMPolicy=kill
+OOMScoreAdjust=500
+TimeoutStopSec=45
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/ai/models /var/lib/ai-engine
+NoNewPrivileges=yes
+UMask=0077

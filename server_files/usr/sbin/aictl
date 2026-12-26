@@ -1,0 +1,32 @@
+#!/bin/bash
+set -euo pipefail
+lib=/usr/libexec/my-fedora-ai
+case ${1:-} in
+    url) exec python3 "$lib/lan.py" ;;
+    http) [[ ${2:-} == on || ${2:-} == off ]] || { echo "Usage: aictl http on|off" >&2; exit 2; }; exec python3 "$lib/lan.py" http "$2" ;;
+    ca) cat /etc/my-fedora-ai/ca.crt ;;
+    backup|restore)
+        action=$1
+        shift
+        if [[ $action == restore ]]; then set -- restore "$@"; fi
+        exec python3 "$lib/backup.py" "$@" ;;
+    benchmark) shift; exec python3 "$lib/benchmark.py" "$@" ;;
+    engines)
+        case ${2:---check} in
+            --check) exec python3 "$lib/engines.py" --check ;;
+            --update) exec systemctl start ai-engines.service ;;
+            *) echo "Usage: aictl engines [--check|--update]" >&2; exit 2 ;;
+        esac ;;
+    key) shift; exec python3 "$lib/gateway.py" "$@" ;;
+    status)
+        read -r backend < /run/my-fedora-ai/backend
+        if [[ -f /run/ai-router/cpu ]]; then backend=cpu; fi
+        printf "Inference backend: %s\n" "$backend"
+        python3 "$lib/lan.py"
+        tuned-adm active
+        if [[ $backend == cuda ]]; then nvidia-smi; fi
+        exec systemctl --no-pager status ai-gpu ai-bootstrap ai-router ai-gateway ai-update.timer ai-tls.timer ai-backup.timer ai-engines.timer
+        ;;
+    update) exec systemctl start ai-update.service ;;
+    *) exec python3 "$lib/cli.py" "$@" ;;
+esac

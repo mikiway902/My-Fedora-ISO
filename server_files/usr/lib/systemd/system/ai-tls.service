@@ -1,0 +1,14 @@
+[Unit]
+Description=Issue or refresh My Fedora AI server certificate
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/libexec/my-fedora-ai/certificates.py
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/etc/my-fedora-ai
+PrivateTmp=yes

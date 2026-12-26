@@ -10,11 +10,11 @@
 
 set -euo pipefail
 
-OUT_DIR=${1:?usage: generate-kickstarts.sh OUT_DIR [driftwm|gnome|both]}
+OUT_DIR=${1:?usage: generate-kickstarts.sh OUT_DIR [driftwm|gnome|both|server]}
 VARIANT=${2:-both}
 HARDWARE_PROFILE=${HARDWARE_PROFILE:-generic}
 case "$HARDWARE_PROFILE:$VARIANT" in
-    generic:driftwm|generic:gnome|generic:both|desktop-nvidia:gnome) ;;
+    generic:driftwm|generic:gnome|generic:both|desktop-nvidia:gnome|ai-nvidia:server) ;;
     *) echo "unsupported hardware profile/variant: $HARDWARE_PROFILE/$VARIANT" >&2; exit 1 ;;
 esac
 
@@ -301,7 +301,26 @@ EOF
     write_post gnome
 }
 
+write_server() {
+    # shellcheck disable=SC1091
+    source "$(dirname "$0")/server/packages.sh"
+    write_common "AI Server"
+    cat <<'EOF'
+skipx
+firstboot --enable
+services --enabled="NetworkManager,sshd,firewalld"
+%packages --exclude-weakdeps --retries=5 --timeout=60
+@core
+EOF
+    write_packages SERVER_PACKAGES
+    printf '%%end\n\n'
+    write_pre
+    write_post_nochroot
+    write_post server
+}
+
 case $VARIANT in
+    server) write_server > "$OUT_DIR/server.ks" ;;
     driftwm) write_driftwm > "$OUT_DIR/driftwm.ks" ;;
     gnome) write_gnome > "$OUT_DIR/gnome.ks" ;;
     both)

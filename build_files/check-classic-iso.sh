@@ -23,12 +23,13 @@ HARDWARE_PROFILE=${HARDWARE_PROFILE:-generic}
 PROFILE_SUFFIX=
 case "$HARDWARE_PROFILE:$VARIANT" in
     generic:driftwm|generic:gnome) ;;
+    ai-nvidia:server) PROFILE_SUFFIX=-ai-nvidia ;;
     desktop-nvidia:gnome) PROFILE_SUFFIX=-desktop-nvidia ;;
     *) echo "unsupported hardware profile/variant: $HARDWARE_PROFILE/$VARIANT" >&2; exit 2 ;;
 esac
 
 case $VARIANT in
-    driftwm|gnome) ;;
+    driftwm|gnome|server) ;;
     *) echo "check-classic-iso.sh: unknown variant: $VARIANT" >&2; exit 2 ;;
 esac
 

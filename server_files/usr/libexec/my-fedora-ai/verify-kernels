@@ -1,0 +1,20 @@
+#!/bin/bash
+set -euo pipefail
+kernels=$(rpm -q kernel-core --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n')
+[[ -n $kernels ]]
+for kernel in $kernels; do
+    rebuilt=false
+    if [[ ${1:-} == install ]] || ! modinfo -k "$kernel" nvidia >/dev/null 2>&1; then
+        dnf5 -y install "kernel-devel-$kernel"
+        akmods --force --kernels "$kernel" --akmod nvidia
+        depmod -a "$kernel"
+        rebuilt=true
+    fi
+    for module in nvidia nvidia_modeset nvidia_drm nvidia_uvm; do
+        [[ -n $(modinfo -k "$kernel" -F signer "$module") ]] || {
+            echo "Missing or unsigned $module for $kernel" >&2
+            exit 1
+        }
+    done
+    if $rebuilt; then dracut --force --kver "$kernel"; fi
+done

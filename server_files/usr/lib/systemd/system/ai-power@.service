@@ -1,0 +1,9 @@
+[Unit]
+Description=Apply TuneD profile %i for the inference server
+Requires=tuned.service
+After=tuned.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/tuned-adm --timeout 20 profile %i
+TimeoutStartSec=30

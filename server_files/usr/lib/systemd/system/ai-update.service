@@ -1,0 +1,9 @@
+[Unit]
+Description=Update signed RPM packages and verify NVIDIA modules without rebooting
+Wants=network-online.target
+After=network-online.target ai-router.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=2h
+ExecStart=/usr/libexec/my-fedora-ai/update

@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+# Use a persistent inode, also when the router is restarting.
+exec 9</var/lib/ai-router/gpu.lock
+flock -w 1800 9
+dnf5 -y --refresh upgrade
+/usr/libexec/my-fedora-ai/verify-kernels

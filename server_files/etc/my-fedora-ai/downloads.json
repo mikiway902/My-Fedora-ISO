@@ -1,0 +1,54 @@
+{
+  "strata": {
+    "url": "https://github.com/Niko1221/Strata/releases/download/v0.2.43/strata-control-0.1.95-linux-x86_64.tar.gz",
+    "sha256": "774f4b303cff9775d3a246c495142b16d70420265bb0407c4839a6d87d011cba"
+  },
+  "rust": {
+    "url": "https://github.com/RustingStudio/RustingStrata/releases/download/v1.8.9/rustingstrata-linux-x86_64",
+    "sha256": "033b37547e8ac6b5a36c3fd83303797cc5ad8d1b56a0d2df97fb97084e0bde9e"
+  },
+  "llama": {
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13712/llama-b13712-bin-ubuntu-cuda-12.8-x64.tar.gz",
+    "sha256": "4def28d6cc87846414c502ff105a03d93e961e9f8079830963d03a3331cafeb2"
+  },
+  "cudart": {
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13712/cudart-llama-b13712-bin-ubuntu-cuda-12.8-x64.tar.gz",
+    "sha256": "0053e9a6df6bca6922854aede7ac79cf4783828a6c3188dd7afef788ca34fcda"
+  },
+  "gateway": {
+    "url": "https://github.com/QuantumNous/new-api/releases/download/v1.0.0-rc.53/new-api-v1.0.0-rc.53",
+    "sha256": "d44f4b89220c9f42363aa763dc085fa381b0fd59938ab0488be6c7a76d534d15"
+  },
+  "nvrtc": {
+    "url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_nvrtc/linux-x86_64/cuda_nvrtc-linux-x86_64-13.2.51-archive.tar.xz",
+    "sha256": "5a1897196b0276a82969db61ff4b3cd8d91fcf354f616945ed927f7224485083"
+  },
+  "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf": {
+    "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+    "sha256": "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832"
+  },
+  "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf": {
+    "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+    "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+  },
+  "Inkling-2-Mini-IQ4_NL.gguf": {
+    "url": "https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF/resolve/0bdc580634ceac4c4d921f452777bf44228de9af/Inkling-2-Mini-IQ4_NL.gguf",
+    "sha256": "cbdf3fa9dc50a4124977980f37da4f1fa764b0cfe800d275cd43d26ce2a81af4"
+  },
+  "Qwen3-0.6B-Q8_0.gguf": {
+    "url": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf",
+    "sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031"
+  },
+  "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf": {
+    "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/resolve/916bf4e6737f6e99751310a7d4c569f21da516aa/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+    "sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91"
+  },
+  "NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf": {
+    "url": "https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF/resolve/230bd63684ec5070de38c6feecec8ce2767de429/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+    "sha256": "72a642e0b534291b6af359d08813d31d674d33cd0c5312ee035c0dc081b55839"
+  },
+  "llama-cpu": {
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13712/llama-b13712-bin-ubuntu-x64.tar.gz",
+    "sha256": "d3c9ba3865eb52b2eea80f84a3185cf6a2cb4b5a80c8909d43f5eda2368bfeec"
+  }
+}

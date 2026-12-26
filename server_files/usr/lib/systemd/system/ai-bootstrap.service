@@ -1,0 +1,13 @@
+[Unit]
+Description=Initialize the local New API channel and account
+Requires=ai-gateway.service
+After=ai-gateway.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/libexec/my-fedora-ai/gateway.py bootstrap
+RemainAfterExit=yes
+TimeoutStartSec=150
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
