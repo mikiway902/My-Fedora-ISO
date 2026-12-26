@@ -314,6 +314,10 @@ _build-bib $target_image $tag $type $config: (_rootful_load_image target_image t
     #!/usr/bin/env bash
     set -euo pipefail
 
+    if [[ $type == iso ]]; then
+        bib_image="${BIB_ISO_IMAGE:?missing BIB_ISO_IMAGE in image-template.env}"
+    fi
+
     args="--type ${type} "
     args+="--use-librepo=True "
     args+="--rootfs=btrfs"
