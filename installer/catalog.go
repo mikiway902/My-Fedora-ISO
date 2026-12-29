@@ -18,22 +18,12 @@ type listing struct {
 }
 
 func flatpakListings(run runner) ([]listing, error) {
-	scope := "--user"
-	ok, err := flathubRemote(run, scope)
-	if err != nil {
-		return nil, err
-	}
-	if !ok {
-		scope = "--system"
-		ok, err = flathubRemote(run, scope)
-		if err != nil {
-			return nil, err
-		}
-		if !ok {
-			return nil, fmt.Errorf("Подключите Flathub в настройках Flatpak и обновите каталог.")
-		}
-	}
-	out, err := run("flatpak", "remote-ls", scope, "--app", "--columns=application,branch,name,description", "flathub")
+	var out string
+	err := withFlathub(run, func(query runner, scope string) error {
+		var queryErr error
+		out, queryErr = query("flatpak", "remote-ls", scope, "--app", "--columns=application,branch,name,description", "flathub")
+		return queryErr
+	})
 	if err != nil {
 		return nil, err
 	}

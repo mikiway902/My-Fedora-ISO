@@ -153,7 +153,7 @@ func (t target) availableNative(src string, ids []string) (map[string]bool, erro
 	var err error
 	switch src {
 	case "rpm":
-		out, err = t.run("dnf5", append([]string{"-q", "repoquery", "--available", "--setopt=*.skip_if_unavailable=False", "--arch=" + t.linuxArch() + ",noarch", "--queryformat", "%{name}\\n"}, ids...)...)
+		out, err = t.run("dnf5", append([]string{"-q", "repoquery", "--available", "--setopt=*.skip_if_unavailable=False", "--arch=" + t.linuxArch() + ",noarch", "--queryformat", "%{name}\n"}, ids...)...)
 		for _, id := range strings.Fields(out) {
 			m[id] = true
 		}
@@ -221,16 +221,22 @@ func (t target) flatAvailable() (map[string]bool, error) {
 		}
 		return nil
 	}
+	err := withFlathub(t.run, list)
+	return m, err
+}
+
+// Use a private remote for both catalog browsing and plan previews. The
+// permanent user remote is added only when an installation is confirmed.
+func withFlathub(run runner, list func(runner, string) error) error {
 	for _, scope := range []string{"--user", "--system"} {
-		exists, err := flathubRemote(t.run, scope)
+		exists, err := flathubRemote(run, scope)
 		if err != nil {
-			return nil, err
+			return err
 		}
 		if exists {
-			return m, list(t.run, scope)
+			return list(run, scope)
 		}
 	}
-	// A new installation must not change user remotes until confirmation.
 	_, err := temporary(func(dir string) (string, error) {
 		run := func(name string, args ...string) (string, error) {
 			return commandEnv([]string{"FLATPAK_USER_DIR=" + dir}, name, args...)
@@ -240,7 +246,7 @@ func (t target) flatAvailable() (map[string]bool, error) {
 		}
 		return "", list(run, "--user")
 	})
-	return m, err
+	return err
 }
 
 func (t target) aurTools() (string, string) {

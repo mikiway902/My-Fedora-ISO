@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -12,6 +13,8 @@ import (
 	"strings"
 	"time"
 )
+
+var errAuthCanceled = errors.New("Запрос прав администратора отменён")
 
 // Only these fields from approved catalogs can reach the package manager.
 // Neither profiles nor HTTP requests supply package IDs, flags or commands.
@@ -51,6 +54,9 @@ func commandEnv(env []string, name string, args ...string) (string, error) {
 	if err != nil {
 		if ctx.Err() != nil {
 			return "", ctx.Err()
+		}
+		if name == "/usr/bin/pkexec" && exitCode(err) == 126 {
+			return "", errAuthCanceled
 		}
 		msg := strings.TrimSpace(string(out) + " " + stderr.String())
 		if len(msg) > 900 {

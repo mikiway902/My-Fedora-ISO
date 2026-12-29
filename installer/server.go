@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -28,6 +29,7 @@ type session struct {
 	copyPlan   *copyPlan
 	busy       sync.Mutex
 	installing atomic.Bool
+	saving     atomic.Bool
 	scanning   atomic.Bool
 }
 
@@ -235,6 +237,10 @@ func (s *session) favorites(w http.ResponseWriter, r *http.Request, endpoint str
 		s.installing.Store(true)
 		defer s.installing.Store(false)
 		status, err := run()
+		if errors.Is(err, errAuthCanceled) {
+			out.Encode(map[string]any{"error": err.Error(), "canceled": true})
+			return
+		}
 		if err != nil {
 			fail(err.Error())
 			return

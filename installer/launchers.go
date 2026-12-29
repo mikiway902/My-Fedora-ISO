@@ -24,6 +24,10 @@ func executable(path string) bool {
 func systemExecutable(key, id string) string {
 	path := filepath.Join("/usr/bin", id)
 	switch key {
+	case "rpm:7zip":
+		path = "/usr/bin/7z"
+	case "cli:ripgrep":
+		path = "/usr/bin/rg"
 	case piKey:
 		path = "/opt/PI-Desktop/pi-desktop"
 	case dshKey:

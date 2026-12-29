@@ -13,27 +13,46 @@ import (
 )
 
 func TestSwitchFromRPM(t *testing.T) {
-	for _, scenario := range []string{"success", "unverified new copy", "failed install", "stale original", "failed removal", "changed build"} {
+	for _, scenario := range []string{"success", "first user remote", "unverified new copy", "failed install", "stale original", "failed removal", "changed build"} {
 		t.Run(scenario, func(t *testing.T) {
 			h := inventoryHome(t)
 			h.fedora = true
 			h.has = func(name string) bool { return slices.Contains([]string{"pkexec", "rpm", "flatpak"}, name) }
 			rpm := "qbittorrent\t1:5.0-1\tx86_64\t234\n"
 			flat := ""
+			userRemote := scenario != "first user remote"
 			digest := strings.Repeat("a", 64)
 			changes := []string{}
 			h.run = func(cmd string, args ...string) (string, error) {
 				switch cmd + " " + args[0] {
 				case "rpm -qa":
 					return rpm, nil
+				case "rpm -e":
+					if !slices.Equal(args, []string{"-e", "--test", "qbittorrent.x86_64"}) {
+						t.Fatal(args)
+					}
+					return "", nil
 				case "flatpak list":
 					if args[1] == "--user" {
 						return flat, nil
 					}
 					return "", nil
 				case "flatpak remotes":
+					if !userRemote && args[1] == "--user" {
+						return "", nil
+					}
 					return "flathub https://dl.flathub.org/repo/", nil
+				case "flatpak remote-add":
+					if userRemote || args[1] != "--user" {
+						t.Fatal(args)
+					}
+					changes = append(changes, "add remote")
+					userRemote = true
+					return "", nil
 				case "flatpak remote-info":
+					if !userRemote && args[1] != "--system" {
+						t.Fatal(args)
+					}
 					return digest, nil
 				case "flatpak install":
 					if !slices.Equal(args, []string{"install", "--user", "--app", "--noninteractive", "flathub", "app/org.qbittorrent.qBittorrent/x86_64/stable"}) {
@@ -73,7 +92,11 @@ func TestSwitchFromRPM(t *testing.T) {
 				digest = strings.Repeat("b", 64)
 			}
 			_, err = plan.execute()
-			if scenario == "success" {
+			if scenario == "first user remote" {
+				if err != nil || !strings.Contains(strings.Join(plan.Steps, " "), "Подключить Flathub") || !slices.Equal(changes, []string{"add remote", "install", "remove"}) || rpm != "" {
+					t.Fatal(err, changes, plan.Steps)
+				}
+			} else if scenario == "success" {
 				if err != nil || !slices.Equal(changes, []string{"install", "remove"}) || rpm != "" {
 					t.Fatal(err, changes)
 				}
@@ -162,6 +185,12 @@ func TestRPMChangeExactVersion(t *testing.T) {
 		}
 		h.run = func(cmd string, args ...string) (string, error) {
 			if cmd == "dnf5" {
+				if !slices.Contains(args, "%{name}\t%{arch}\t%{evr}\n") || slices.Contains(args, "--latest-limit=1") == (action == "reinstall") {
+					t.Fatal("wrong format or version filter", args)
+				}
+				if action == "reinstall" {
+					return "qbittorrent\tx86_64\t1:5.2-1\nqbittorrent\tx86_64\t" + v, nil
+				}
 				return "qbittorrent\tx86_64\t" + v, nil
 			}
 			if cmd != "/usr/bin/pkexec" || !slices.Equal(args, []string{"/usr/bin/dnf5", "-y", op, "qbittorrent-" + v + ".x86_64"}) {
@@ -218,5 +247,63 @@ func TestOneUseCopyPlan(t *testing.T) {
 	s.copyPlan.expires = time.Now().Add(-time.Second)
 	if post("reviewed") || count != 1 {
 		t.Fatal(count)
+	}
+}
+
+func TestRPMCompanionRemoval(t *testing.T) {
+	const base = "geany\tx86_64\t2.1-6.fc45\tgeany-2.1-6.fc45.src.rpm\n"
+	const sibling = "geany-libgeany\tx86_64\t2.1-6.fc45\tgeany-2.1-6.fc45.src.rpm\n"
+	a := installedCopy{ID: "geany.x86_64", Source: "RPM", Version: "2.1-6.fc45", native: true}
+	for _, scenario := range []string{"paired", "unrelated", "external", "changed", "dependency", "not pinned"} {
+		t.Run(scenario, func(t *testing.T) {
+			removed, second := false, false
+			h := target{run: func(cmd string, args ...string) (string, error) {
+				if cmd == "/usr/bin/pkexec" {
+					if !second || !slices.Equal(args, []string{"/usr/bin/rpm", "-e", "geany.x86_64", "geany-libgeany.x86_64"}) {
+						t.Fatal(args)
+					}
+					removed = true
+					return "", nil
+				}
+				if cmd != "rpm" {
+					t.Fatal(cmd, args)
+				}
+				switch args[1] {
+				case "--test":
+					if len(args) == 3 && scenario == "changed" && second {
+						return "", nil
+					}
+					if len(args) == 3 || scenario == "dependency" {
+						return "", errors.New("needed by another package")
+					}
+					return "", nil
+				case "--requires":
+					if scenario == "not pinned" {
+						return "geany-libgeany\n", nil
+					}
+					return "geany-libgeany = 2.1-6.fc45\n", nil
+				case "--qf":
+					return base, nil
+				case "--whatrequires":
+					if scenario == "external" {
+						return strings.Replace(sibling, "geany-2.1", "other-2.1", 1), nil
+					}
+					if scenario == "unrelated" {
+						return sibling + "another-app\tx86_64\t2.1-6.fc45\tgeany-2.1-6.fc45.src.rpm\n", nil
+					}
+					return sibling, nil
+				}
+				t.Fatal(args)
+				return "", nil
+			}}
+			ids, err := h.rpmRemoval(a)
+			if err == nil {
+				second = true
+				err = h.removeCopy(a, ids)
+			}
+			if (scenario == "paired") != removed || (scenario == "paired") != (err == nil) {
+				t.Fatal(ids, err, removed)
+			}
+		})
 	}
 }

@@ -87,7 +87,17 @@ func trayHost() bool {
 	return bus.BusObject().CallWithContext(ctx, "org.freedesktop.DBus.NameHasOwner", 0, "org.kde.StatusNotifierWatcher").Store(&found) == nil && found
 }
 
-func prepareCommand(cmd *exec.Cmd) {}
+func prepareCommand(cmd *exec.Cmd) {
+	if cmd.Path != "/usr/bin/pkexec" || len(cmd.Args) < 2 || cmd.Args[1] != "/usr/bin/dnf5" {
+		return
+	}
+	// Fedora 45's pkexec preserves the caller's umask. With 077, DNF5
+	// creates root-only system state and subsequent unprivileged queries
+	// fail. Set the standard mask in the child only, before authorization.
+	// The fixed script never interprets package names or paths as shell code.
+	cmd.Path = "/usr/bin/sh"
+	cmd.Args = append([]string{cmd.Path, "-c", `umask 022; exec "$@"`, "my-fedora"}, cmd.Args...)
+}
 
 func appImageLauncher(exe, id, title string) error {
 	entry, err := desktopEntry(exe, false)

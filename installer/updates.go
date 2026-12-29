@@ -128,13 +128,18 @@ func rpmUpdates(run runner) ([]component, error) {
 	if len(versions) == 0 {
 		return nil, nil
 	}
-	out, err := run("dnf5", "-q", "repoquery", "--upgrades", "--latest-limit=1", "--queryformat", "%{name}\\t%{evr}\\n")
+	// DNF5 5.4.6 on the Fedora 45 release image prints a literal backslash-t.
+	// Pass actual delimiters, which also work with newer DNF5 releases.
+	out, err := run("dnf5", "-q", "repoquery", "--upgrades", "--latest-limit=1", "--queryformat", "%{name}\t%{evr}\n")
 	if err != nil {
 		return nil, err
 	}
 	var result []component
 	for _, line := range strings.Split(out, "\n") {
 		id, v, ok := strings.Cut(line, "\t")
+		if strings.TrimSpace(line) != "" && (!ok || id == "" || v == "" || strings.Contains(v, "\t")) {
+			return nil, fmt.Errorf("не удалось разобрать список обновлений DNF5")
+		}
 		if ok && versions[id] != "" {
 			result = append(result, component{Key: "rpm:" + id, Title: names[id], Current: versions[id], Next: v, Source: "Fedora · RPM", manager: "rpm", id: id})
 			delete(versions, id)
@@ -385,6 +390,15 @@ func (s *session) schedule() {
 	defer ticker.Stop()
 	for {
 		d.mu.Lock()
+		select {
+		case <-d.done:
+			d.mu.Unlock()
+			return
+		default:
+		}
+		if d.selfDue(time.Now()) {
+			_ = d.checkSelf(false)
+		}
 		if d.due(time.Now()) {
 			_ = s.beginUpdates(d.prefs.Auto, updateRequest{}, true)
 		}

@@ -4,10 +4,62 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
-func (t target) removeCopy(a installedCopy) error {
+// Check reverse dependencies without privileges before offering removal or
+// installing an alternate format. Some Fedora applications (e.g. Geany)
+// require a same-build library subpackage that itself requires the app.
+// Only include direct, version-locked siblings, never arbitrary dependents.
+func (t target) rpmRemoval(a installedCopy) ([]string, error) {
+	if !a.native || a.Source != "RPM" || !safePackage.MatchString(a.ID) {
+		return nil, fmt.Errorf("неизвестный пакет RPM")
+	}
+	_, err := t.run("rpm", "-e", "--test", a.ID)
+	if err == nil {
+		return []string{a.ID}, nil
+	}
+	blocked := fmt.Errorf("RPM не подтвердил безопасное удаление %s. Проверьте зависимости. %w", a.ID, err)
+	dot := strings.LastIndex(a.ID, ".")
+	if dot < 1 || a.Version == "" {
+		return nil, blocked
+	}
+	name, arch := a.ID[:dot], a.ID[dot+1:]
+	requires, err := t.run("rpm", "-q", "--requires", a.ID)
+	if err != nil {
+		return nil, blocked
+	}
+	const format = "%{NAME}\t%{ARCH}\t%{EVR}\t%{SOURCERPM}\n"
+	main, err := t.run("rpm", "-q", "--qf", format, a.ID)
+	row := strings.Split(strings.TrimSuffix(main, "\n"), "\t")
+	if err != nil || len(row) != 4 || row[0] != name || row[1] != arch || row[2] != a.Version || !strings.HasSuffix(row[3], ".src.rpm") {
+		return nil, blocked
+	}
+	parents, err := t.run("rpm", "-q", "--whatrequires", name, "--qf", format)
+	if err != nil {
+		return nil, blocked
+	}
+	ids := []string{a.ID}
+	for _, line := range strings.Split(strings.TrimSuffix(parents, "\n"), "\n") {
+		f := strings.Split(line, "\t")
+		if len(f) != 4 || !safePackage.MatchString(f[0]) || !strings.HasPrefix(f[0], name+"-") ||
+			!slices.Equal(row[1:], f[1:]) || !slices.Contains(strings.Split(requires, "\n"), f[0]+" = "+a.Version) {
+			return nil, blocked
+		}
+		ids = append(ids, f[0]+"."+arch)
+	}
+	if len(ids) < 2 {
+		return nil, blocked
+	}
+	slices.Sort(ids[1:])
+	if _, err := t.run("rpm", append([]string{"-e", "--test"}, ids...)...); err != nil {
+		return nil, blocked
+	}
+	return ids, nil
+}
+
+func (t target) removeCopy(a installedCopy, rpmIDs []string) error {
 	var err error
 	switch {
 	case a.flatID != "":
@@ -16,7 +68,14 @@ func (t target) removeCopy(a installedCopy) error {
 		// Never authorize cascading removals. Fail on reverse dependencies.
 		switch a.Source {
 		case "RPM":
-			_, err = t.run("/usr/bin/pkexec", "/usr/bin/rpm", "-e", a.ID)
+			live, e := t.rpmRemoval(a)
+			if e != nil {
+				return e
+			}
+			if !slices.Equal(live, rpmIDs) {
+				return fmt.Errorf("зависимости RPM изменились, повторите предпросмотр")
+			}
+			_, err = t.run("/usr/bin/pkexec", append([]string{"/usr/bin/rpm", "-e"}, rpmIDs...)...)
 		case "APT":
 			_, err = t.run("/usr/bin/pkexec", "/usr/bin/dpkg", "--remove", a.ID)
 		case "Pacman":
@@ -142,11 +201,12 @@ func (t target) flatChange(c sourceCatalog, a installedCopy, op string, move boo
 	if err != nil {
 		return copyChange{}, err
 	}
-	if !ok {
+	addRemote := !ok && move
+	if !ok && !addRemote {
 		return copyChange{}, fmt.Errorf("сначала подключите Flathub в нужной области установки · %s", scope)
 	}
-	commit := func() (string, error) {
-		raw, e := t.run("flatpak", "remote-info", scope, "--show-commit", "flathub", "app/"+ref)
+	commit := func(query runner, source string) (string, error) {
+		raw, e := query("flatpak", "remote-info", source, "--show-commit", "flathub", "app/"+ref)
 		if e != nil {
 			return "", e
 		}
@@ -156,7 +216,16 @@ func (t target) flatChange(c sourceCatalog, a installedCopy, op string, move boo
 		}
 		return sum, nil
 	}
-	want, err := commit()
+	var want string
+	if addRemote {
+		err = withFlathub(t.run, func(query runner, source string) error {
+			var queryErr error
+			want, queryErr = commit(query, source)
+			return queryErr
+		})
+	} else {
+		want, err = commit(t.run, scope)
+	}
 	if err != nil {
 		return copyChange{}, err
 	}
@@ -172,12 +241,21 @@ func (t target) flatChange(c sourceCatalog, a installedCopy, op string, move boo
 		}
 		args = append(args, "flathub", "app/"+ref)
 	}
-	return copyChange{"Flathub · " + ref + " · " + scope + " · сборка " + want[:12], func() error {
+	description := "Flathub · " + ref + " · " + scope + " · сборка " + want[:12]
+	if addRemote {
+		description = "Подключить Flathub для текущего пользователя. " + description
+	}
+	return copyChange{description, func() error {
+		if addRemote {
+			if e := ensureFlathub(t.run); e != nil {
+				return e
+			}
+		}
 		ok, e := flathubRemote(t.run, scope)
 		if e != nil || !ok {
 			return fmt.Errorf("источник Flathub изменился")
 		}
-		next, e := commit()
+		next, e := commit(t.run, scope)
 		if e != nil || next != want {
 			return fmt.Errorf("сборка Flathub изменилась, повторите проверку")
 		}
@@ -215,7 +293,12 @@ func (t target) rpmChange(c sourceCatalog, a installedCopy, op string, move bool
 	if move {
 		arches += ",noarch"
 	}
-	out, err := t.run("dnf5", "-q", "repoquery", query, "--arch="+arches, "--latest-limit=1", "--queryformat", "%{name}\\t%{arch}\\t%{evr}\\n", name)
+	args := []string{"-q", "repoquery", query, "--arch=" + arches}
+	// The installed build can still be in fedora even if updates has a newer one.
+	if op != "reinstall" {
+		args = append(args, "--latest-limit=1")
+	}
+	out, err := t.run("dnf5", append(args, "--queryformat", "%{name}\t%{arch}\t%{evr}\n", name)...)
 	if err != nil {
 		return copyChange{}, err
 	}

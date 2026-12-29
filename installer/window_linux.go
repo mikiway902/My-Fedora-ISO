@@ -102,7 +102,7 @@ func openWindow(address string, s *session) error {
 		bind[func(uintptr, uintptr)](w, "gtk_container_add")(window, view)
 		w.connect(window, "delete-event", purego.NewCallback(func(_, _, _ uintptr) int32 { return closeWindow() }), 0)
 	}
-	w.profileDownloads(window, view)
+	w.profileDownloads(window, view, s)
 	// The catalog has no navigation or page actions outside the app.
 	w.connect(view, "context-menu", purego.NewCallback(func(_, _, _, _, _ uintptr) int32 { return 1 }), 0)
 	// D-Bus and HTTP callbacks run outside GTK. Queue work on its main loop.
@@ -137,7 +137,7 @@ func reportError(err error) {
 
 // Give the profile download a real Save As dialog. GTK 4/WebKit 6 use
 // a network session and local paths, GTK 3/WebKit 4.1 a context and file URIs.
-func (w webkit) profileDownloads(window, view uintptr) {
+func (w webkit) profileDownloads(window, view uintptr, s *session) {
 	const (
 		saveAction = 1
 		accept     = -3
@@ -185,7 +185,10 @@ func (w webkit) profileDownloads(window, view uintptr) {
 		bind[func(uintptr)](w, "gtk_native_dialog_show")(dialog)
 		return 1
 	})
+	finished := purego.NewCallback(func(_, _ uintptr) { s.saving.Store(false) })
 	w.connect(owner, "download-started", purego.NewCallback(func(_, download, _ uintptr) {
+		s.saving.Store(true)
+		w.connect(download, "finished", finished, 0)
 		w.connect(download, "decide-destination", decide, 0)
 	}), 0)
 }

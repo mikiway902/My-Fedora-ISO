@@ -128,6 +128,8 @@ label.update-row{cursor:pointer}
 #update-results{padding:10px 18px;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap;max-height:180px;overflow:auto}
 #updates select{font:inherit;font-size:13px;background:white;color:inherit;border:1px solid #d8deea;border-radius:8px;padding:8px}
 #install-my{white-space:normal}
+#self-action{color:var(--blue);background:#eef1ff;white-space:normal}
+#updates #self-message.failed{color:#a02e20}
 @media(max-width:900px){nav #updates-tab{order:-1}}
 @media(max-width:550px){.update-row{flex-wrap:wrap;gap:8px;padding:12px}.update-row>div:first-child,.update-row>label{min-width:160px}.update-row input.switch{margin-left:auto}}
 
@@ -262,6 +264,14 @@ label.update-row{cursor:pointer}
     <div><strong id="install-label">Установка для текущего пользователя</strong><p id="install-path"></p></div>
     <div class="actions"><button id="install-my">Установить My Fedora</button></div>
    </div>
+   <div class="update-row" id="self-row" hidden>
+    <div role="status"><strong id="self-version">My Fedora</strong><p id="self-message"></p></div>
+    <button id="self-action">Проверить версию</button>
+   </div>
+   <label class="update-row" id="self-setting" hidden>
+    <div><strong>Обновлять My Fedora автоматически</strong><p>Проверять подписанные выпуски на GitHub каждые 6 часов. После загрузки приложение перезапустится при простое или обновится при следующем запуске.</p></div>
+    <input id="pref-self" class="switch" type="checkbox">
+   </label>
    <label class="update-row">
     <div><strong>Сворачивать в трей при закрытии</strong><p id="tray-description">Выйти из приложения можно через меню значка.</p></div>
     <input id="pref-toTray" class="switch" type="checkbox">
@@ -828,8 +838,14 @@ for (const action of ['all','none']) $('#'+action).onclick = () => {
   for (const row of rows.values()) if (!row.node.hidden) row.box.checked = action === 'all';
   refresh();
 };
-$('#open').onclick = () => $('#file').click();
+let choosingFile = false;
+$('#open').onclick = () => {
+  choosingFile = true;
+  $('#file').click();
+};
+$('#file').oncancel = () => { choosingFile = false; };
 $('#file').onchange = async event => {
+  choosingFile = false;
   const file = event.target.files[0];
   if (!file) return;
   try {
@@ -843,6 +859,7 @@ $('#file').onchange = async event => {
 $('#save').onclick = async () => {
   const content = new Blob([JSON.stringify(exportProfile(),null,2)+'\n'],{type:'application/json'});
   if (windows && window.showSaveFilePicker) {
+    choosingFile = true;
     try {
       const file = await window.showSaveFilePicker({suggestedName:'my-fedora.json',
         types:[{description:'Профиль My Fedora',accept:{'application/json':['.json']}}]});
@@ -857,7 +874,7 @@ $('#save').onclick = async () => {
         notify('Не удалось сохранить профиль. Проверьте права на запись.');
         return;
       }
-    }
+    } finally { choosingFile = false; }
   }
   const link = el('a');
   link.href = URL.createObjectURL(content);
@@ -1097,7 +1114,7 @@ function confirmPlan(actions, label, manualCount = 0) {
     installing = true;
     $('#cancel').disabled = true;
     $('#confirm').hidden = true;
-    let errors = 0, index = 0;
+    let errors = 0, canceled = 0, index = 0;
     for (const {path,body,status} of actions) {
       $('#plan-title').textContent = 'Установка · ' + (++index) + ' из ' + actions.length;
       status.textContent = 'Установка…';
@@ -1106,18 +1123,19 @@ function confirmPlan(actions, label, manualCount = 0) {
         const response = await post(path, body);
         if (!response.ok) throw Error(response.status === 409 ? 'Установка уже выполняется' : 'Перезапустите My Fedora.');
         const result = await response.json();
-        if (result.error) throw Error(result.error);
+        if (result.error) throw Object.assign(Error(result.error), {canceled: result.canceled === true});
 
         status.textContent = result.status;
         status.className = 'done';
       } catch (e) {
-        errors++;
-        status.textContent = 'Ошибка. ' + e.message;
-        status.className = 'failed';
+        if (e.canceled) canceled++; else errors++;
+        status.textContent = e.canceled ? e.message : 'Ошибка. ' + e.message;
+        status.className = e.canceled ? 'manual' : 'failed';
         status.scrollIntoView({block:'center'});
         if(index<actions.length) {
           $('#plan-title').textContent='Установка приостановлена';
-          $('#method').textContent='Проверьте ошибку. Можно остановиться или пропустить этот шаг и продолжить с выбранными источниками.';
+          $('#method').textContent= (e.canceled ? 'Запрос прав отменён. ' : 'Проверьте ошибку. ') +
+            'Можно остановиться или пропустить этот шаг и продолжить с выбранными источниками.';
           const stop=el('button','','Остановить'), next=el('button','primary','Продолжить');
           const proceed=await new Promise(resolve=>{
             stop.onclick=()=>resolve(false);
@@ -1130,8 +1148,11 @@ function confirmPlan(actions, label, manualCount = 0) {
         }
       }
     }
-    $('#plan-title').textContent = errors ? 'Завершено с ошибками · ' + errors : 'Установка завершена';
-    $('#method').textContent = 'Успешно выполнено ' + (index-errors) + ' из ' + actions.length +
+    const success = index - errors - canceled;
+    $('#plan-title').textContent = errors ? 'Завершено с ошибками · ' + errors :
+      canceled && !success ? 'Установка отменена' : canceled ? 'Установка выполнена частично' : 'Установка завершена';
+    $('#method').textContent = 'Успешно выполнено ' + success + ' из ' + actions.length +
+      (canceled ? ' · Отменено ' + canceled : '') +
       (manualCount ? ' · Вручную ' + manualCount : '');
     $('#plan').scrollTop = 0;
     $('#cancel').textContent = 'Закрыть';
@@ -1171,7 +1192,36 @@ if (bridge) {
   restoreSelection(bridge.selected || []);
 }
 let updateState, updatingUI = false;
-const settingsKeys = ['toTray','startup','check','auto','hours'];
+const settingsKeys = ['self','toTray','startup','check','auto','hours'];
+const initialProfile = JSON.stringify(exportProfile());
+let idleSince = Date.now();
+function safeToRestart() {
+  return !installing && !loading && !scanning && !updatingUI && !updateState?.running &&
+    !choosingFile && !updateState?.saving &&
+    !document.querySelector('dialog[open]') && !pickedUpdates().length &&
+    JSON.stringify(exportProfile()) === initialProfile;
+}
+function renderSelf(state) {
+  const {self = {}, prefs, installed, current, selfChecking, running, restarting} = state;
+  const active = installed && current;
+  $('#self-row').hidden = $('#self-setting').hidden = !active;
+  if (!active) return;
+  const pending = self.pending;
+  if (pending && pending !== updateState?.self?.pending) {
+    idleSince = Date.now();
+    notify('Загружена My Fedora ' + pending + '. Настройки перезапуска — в «Обновлениях».');
+  }
+  $('#self-version').textContent = 'My Fedora ' + state.version + (pending ? ' → ' + pending : '');
+  const checked = self.checked ? new Date(self.checked*1000).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}) : '';
+  const status = $('#self-message');
+  status.classList.toggle('failed', !!self.error && !selfChecking);
+  status.textContent = restarting ? 'Перезапуск…' : selfChecking ? 'Проверяем выпуск и загружаем обновление…' :
+    self.error || (pending ? 'Подпись и контрольная сумма проверены. ' +
+    (prefs.self ? 'Перезапуск через минуту бездействия, если выбор программ не изменён.' : 'Перезапустите приложение кнопкой справа.') :
+    checked ? 'Новых стабильных выпусков нет. Проверено ' + checked : 'Версию можно проверить отдельно от остальных программ.');
+  $('#self-action').textContent = pending ? 'Перезапустить и обновить' : 'Проверить версию';
+  $('#self-action').disabled = !!(running || selfChecking || restarting);
+}
 function offeredVersion(app) {
   if (app.build && (!app.next || app.next === app.current)) return 'сборка ' + app.build;
   return app.next || 'Новая сборка';
@@ -1219,11 +1269,12 @@ function renderUpdates(state) {
     if (done.length) log.append(el('div','done','Обновлено · '+done.join(', ')));
     for (const message of issues) log.append(el('div','failed',message));
   }
+  renderSelf(state);
   updateState = state;
   $('#update-tools').hidden = !count;
   refreshUpdateTools();
-  $('#install-label').textContent = installed ? 'Установлено для текущего пользователя' : 'Переносная версия';
-  $('#install-path').textContent = installed ? state.path : 'Добавьте приложение в меню системы, чтобы настроить трей и расписание.';
+  $('#install-label').textContent = installed && current ? 'Установлено для текущего пользователя' : 'Переносная версия ' + state.version;
+  $('#install-path').textContent = installed ? state.path : 'Установите My Fedora, чтобы включить её автообновление, настроить трей и расписание.';
   $('#install-my').hidden = installed && current;
   $('#install-my').disabled = !!running;
   $('#install-my').textContent = installed ? 'Заменить этой сборкой' : 'Установить My Fedora';
@@ -1235,7 +1286,7 @@ function renderUpdates(state) {
     field.disabled = !installed || !!running;
   }
   $('#update-note').textContent = (installed ? '' : 'Для фоновой работы установите My Fedora. ') +
-    'Системные пакеты обновляются только после подтверждения. Новую версию My Fedora можно установить из свежей сборки.';
+    'Системные пакеты обновляются только после подтверждения. Для My Fedora действует отдельная настройка.';
 }
 async function desktopRequest(endpoint, payload = {}) {
   if (updatingUI || !bridge?.desktop) return;
@@ -1247,6 +1298,11 @@ async function desktopRequest(endpoint, payload = {}) {
     if (data.error) throw Error(data.error);
     renderUpdates(data);
     if (data.openUpdates && tab!==-1 && !review.open && !copyDialog.open) navigate(-1);
+    // A working WebView must be able to render the first response.
+    if (data.awaitingReady) {
+      const ack = await post('desktop-ready',{});
+      if (!ack.ok || (await ack.json()).error) throw Error('Не удалось подтвердить запуск новой версии');
+    }
     if (endpoint === 'desktop-install') notify('My Fedora добавлена в меню приложений');
   } catch (error) {
     if (updateState) renderUpdates(updateState);
@@ -1259,6 +1315,21 @@ if (bridge?.desktop) {
     (windows ? '.' : ' на канале stable.')+' Для локального Discord, AppImage DSH и PI, а также Compass Canary отдельно разрешите фоновые обновления в карточке.';
   $('#check-now').onclick = () => desktopRequest('updates-check');
   $('#install-my').onclick = () => desktopRequest('desktop-install');
+  $('#self-action').onclick = () => {
+    if (!updateState?.self?.pending) return desktopRequest('desktop-self-check');
+    if (safeToRestart()) return desktopRequest('desktop-self-restart');
+    $('#plan-title').textContent = 'Перезапустить My Fedora?';
+    $('#method').textContent = 'Несохранённый выбор программ будет сброшен. Сохраните профиль перед перезапуском, если хотите вернуться к нему.';
+    $('#plan').replaceChildren();
+    $('#cancel').textContent = 'Отмена';
+    $('#confirm').hidden = false;
+    $('#confirm').textContent = 'Перезапустить';
+    $('#confirm').onclick = () => { review.close(); desktopRequest('desktop-self-restart'); };
+    review.showModal();
+  };
+  for (const event of ['keydown','pointerdown','pointermove','wheel','input']) {
+    window.addEventListener(event, () => { idleSince = Date.now(); }, {passive:true});
+  }
   for (const key of settingsKeys) {
     const field = $('#pref-'+key);
     field.onchange = () => {
@@ -1296,11 +1367,17 @@ if (bridge?.desktop) {
     };
     review.showModal();
   };
-  desktopRequest('updates-status');
   window.addEventListener('focus', () => { if (!review.open) desktopRequest('updates-status'); });
   setInterval(() => {
-    if (!document.hidden && !review.open && (tab===-1 || updateState?.running)) desktopRequest('updates-status');
+    if (updateState?.restarting) return;
+    if (updateState?.self?.pending && updateState.current && updateState.prefs.self &&
+        Date.now()-idleSince >= 60000 && safeToRestart()) {
+      desktopRequest('desktop-self-restart');
+    } else if (!review.open && (tab===-1 || updateState?.running || updateState?.selfChecking)) desktopRequest('updates-status');
   }, 1800);
+  setInterval(() => {
+    if (!review.open && tab!==-1 && updateState?.current && updateState.prefs.self && !updateState.restarting) desktopRequest('updates-status');
+  }, 30000);
 }
 navigate(bridge?.browse || selection.size ? 2 : 0);
 if (bridge?.profile) {
@@ -1316,5 +1393,6 @@ if (bridge?.profile) {
     loadStore().then(showPlan);
   } else showPlan();
 }
+if (bridge?.desktop) desktopRequest('updates-status');
 </script>
 </html>

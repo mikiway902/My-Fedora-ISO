@@ -299,6 +299,13 @@ func (t target) prepareCopy(req copyRequest) (*copyPlan, error) {
 	}
 	var change copyChange
 	dest, move := strings.CutPrefix(req.Action, "switch-")
+	var rpmIDs []string
+	if (move || req.Action == "remove") && a.Source == "RPM" {
+		rpmIDs, err = t.rpmRemoval(a)
+		if err != nil {
+			return nil, err
+		}
+	}
 	if move || req.Action == "update" || req.Action == "reinstall" {
 		c, e := sourcesFor(t)
 		if e != nil {
@@ -311,11 +318,14 @@ func (t target) prepareCopy(req copyRequest) (*copyPlan, error) {
 		plan.Steps = append(plan.Steps, change.description)
 	}
 	if move || req.Action == "remove" {
-		msg := "Удалить только выбранную копию · " + a.ID
+		msg := "Удалить выбранную копию · " + a.ID
 		if move {
 			msg = "Проверить новую копию и только затем удалить прежнюю · " + a.ID
 		}
 		plan.Steps = append(plan.Steps, msg)
+		if len(rpmIDs) > 1 {
+			plan.Steps = append(plan.Steps, "Вместе с приложением будут удалены связанные пакеты той же сборки · "+strings.Join(rpmIDs[1:], ", "))
+		}
 		if req.Trash {
 			plan.Steps = append(plan.Steps, "Переместить в корзину весь каталог настроек · "+a.Trash)
 		} else {
@@ -384,7 +394,7 @@ func (t target) prepareCopy(req copyRequest) (*copyPlan, error) {
 				return "Результат проверен · " + matched[0].ID + " " + matched[0].Version, nil
 			}
 		}
-		if err := t.removeCopy(a); err != nil {
+		if err := t.removeCopy(a, rpmIDs); err != nil {
 			if move {
 				return "", fmt.Errorf("новая копия проверена, не удалось удалить прежнюю · %w", err)
 			}

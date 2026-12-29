@@ -201,6 +201,7 @@ func TestFavoriteReviewOrder(t *testing.T) {
 	p.add("manual", "", nil)
 	p.add("first", "", func() (string, error) { calls++; return "", fmt.Errorf("failed") })
 	p.add("next", "", func() (string, error) { calls++; return "done", nil })
+	p.add("canceled", "", func() (string, error) { calls++; return "", fmt.Errorf("tree: %w", errAuthCanceled) })
 	s := &session{host: "127.0.0.1:8080", path: "/session/", plan: p}
 	post := func(path, body string) string {
 		origin := "http://" + s.host
@@ -219,6 +220,9 @@ func TestFavoriteReviewOrder(t *testing.T) {
 		if calls != tc.want {
 			t.Fatal(tc, out)
 		}
+	}
+	if out := post("favorites-step", `{"token":"one","index":3}`); calls != 3 || !strings.Contains(out, `"canceled":true`) {
+		t.Fatal(out)
 	}
 	if out := post("favorites-plan", `{"selected":["rpm:unknown"]}`); s.plan != nil || !strings.Contains(out, "error") {
 		t.Fatal(out)

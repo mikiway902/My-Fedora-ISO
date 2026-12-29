@@ -31,6 +31,9 @@ func TestUpdateScopes(t *testing.T) {
 			}
 			return "git\t1\nrudesktop\t1\nunknown\t1\n", nil
 		case "dnf5 -q":
+			if !slices.Contains(args, "%{name}\t%{evr}\n") {
+				t.Fatal("DNF5 must receive real separators", args)
+			}
 			return "git\t2\nrudesktop\t2\nunknown\t2\n", nil
 		case "flatpak update", "/usr/bin/pkexec /usr/bin/dnf5":
 			changed = append(changed, name+" "+strings.Join(args, " "))
@@ -74,6 +77,18 @@ func TestUpdateScopes(t *testing.T) {
 	r.apply(run, picked, false)
 	if len(changed) != 2 || len(r.Errors) != 1 {
 		t.Fatal(r, changed)
+	}
+}
+
+func TestUnexpectedDNFOutputIsNotNoUpdates(t *testing.T) {
+	_, err := rpmUpdates(func(cmd string, args ...string) (string, error) {
+		if cmd == "rpm" {
+			return "7zip\t26.03-1.fc45\n", nil
+		}
+		return "7zip\\t26.06-1.fc45\n", nil
+	})
+	if err == nil {
+		t.Fatal("silently dropped an upgrade")
 	}
 }
 

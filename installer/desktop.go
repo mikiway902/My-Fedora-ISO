@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
@@ -18,6 +19,7 @@ import (
 )
 
 type preferences struct {
+	Self    bool `json:"self"`
 	Startup bool `json:"startup"`
 	ToTray  bool `json:"toTray"`
 	Check   bool `json:"check"`
@@ -26,6 +28,10 @@ type preferences struct {
 }
 
 type desktop struct {
+	self                           selfStatus
+	selfCancel                     context.CancelFunc
+	restarting                     bool
+	startupID                      string
 	openUpdates                    bool
 	dir, source, exe               string
 	lock                           *flock.Flock
@@ -133,7 +139,7 @@ func newDesktop(background bool) (*desktop, error) {
 		}
 		return nil, activate(dir)
 	}
-	d := &desktop{dir: dir, lock: lock, background: background, done: make(chan struct{}), wake: make(chan struct{}, 1), prefs: preferences{Hours: 12}}
+	d := &desktop{dir: dir, lock: lock, background: background, done: make(chan struct{}), wake: make(chan struct{}, 1), prefs: preferences{Hours: 12, Self: true}}
 	defer func() {
 		if err != nil {
 			lock.Unlock()
@@ -160,6 +166,9 @@ func newDesktop(background bool) (*desktop, error) {
 		d.result = last
 	}
 	d.inspect()
+	if readJSON(d.selfPath(), &d.self) != nil || (d.self.Pending != "" && !newerRelease(d.self.Pending, appVersion)) {
+		d.self = selfStatus{}
+	}
 	if background && (!d.installed || !d.prefs.Startup) {
 		lock.Unlock()
 		return nil, nil
@@ -168,7 +177,12 @@ func newDesktop(background bool) (*desktop, error) {
 }
 
 func (d *desktop) close() {
+	d.mu.Lock()
+	defer d.mu.Unlock()
 	close(d.done)
+	if d.selfCancel != nil {
+		d.selfCancel()
+	}
 	_ = os.Remove(filepath.Join(d.dir, "instance"))
 	_ = d.lock.Unlock()
 }
@@ -252,6 +266,9 @@ func (d *desktop) configure(p preferences) error {
 		return err
 	}
 	d.prefs = p
+	if !p.Self && d.selfCancel != nil {
+		d.selfCancel()
+	}
 	select {
 	case d.wake <- struct{}{}:
 	default:
@@ -286,11 +303,29 @@ func (s *session) desktopAPI(w http.ResponseWriter, r *http.Request, endpoint st
 	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	if d.running != "" && endpoint != "updates-status" {
+	if endpoint == "desktop-ready" {
+		if d.startupID != "" {
+			err = writeAtomic(filepath.Join(d.dir, "ready-"+d.startupID), []byte(appVersion), 0600)
+			if err == nil {
+				d.startupID = ""
+			}
+		}
+	} else if (d.running != "" || d.restarting) && endpoint != "updates-status" {
 		err = fmt.Errorf("дождитесь завершения операции")
 	} else {
 		switch endpoint {
 		case "updates-status":
+		case "desktop-self-check":
+			err = d.checkSelf(true)
+		case "desktop-self-restart":
+			if !d.current || d.self.Pending == "" || d.dispatch == nil || s.saving.Load() || !s.busy.TryLock() {
+				err = fmt.Errorf("перезапуск сейчас недоступен")
+			} else {
+				// Keep the action lock through shutdown so no installer can
+				// start between the restart request and the window closing.
+				d.restarting = true
+				d.dispatch(quitApp)
+			}
 		case "desktop-install":
 			err = d.install()
 			if err == nil {
@@ -316,6 +351,8 @@ func (s *session) desktopAPI(w http.ResponseWriter, r *http.Request, endpoint st
 		return
 	}
 	out.Encode(map[string]any{
+		"version": appVersion, "self": d.self, "selfChecking": d.selfCancel != nil, "restarting": d.restarting,
+		"awaitingReady": d.startupID != "", "saving": s.saving.Load(),
 		"installed": d.installed, "current": d.current, "path": d.exe,
 		"prefs": d.prefs, "tray": d.tray.Load(), "running": d.running,
 		"result": d.result, "openUpdates": d.openUpdates,
