@@ -4,8 +4,20 @@
     "sha256": "774f4b303cff9775d3a246c495142b16d70420265bb0407c4839a6d87d011cba"
   },
   "rust": {
-    "url": "https://github.com/RustingStudio/RustingStrata/releases/download/v1.8.9/rustingstrata-linux-x86_64",
-    "sha256": "033b37547e8ac6b5a36c3fd83303797cc5ad8d1b56a0d2df97fb97084e0bde9e"
+    "url": "https://github.com/RustingStudio/RustingStrata/releases/download/v1.9.7/rustingstrata-linux-x86_64",
+    "sha256": "69a2836fc999d0ca5ff5f24c3e9af610427c76f7b5ea0aa2c850918d903bd185"
+  },
+  "basalt": {
+    "url": "https://github.com/KurrynDev13/Basalt-Ada/releases/download/v0.12.0-ada.4/basalt-v0.12.0-ada.4-linux-x64.tar.gz",
+    "sha256": "65204673fe02e8c23eab093ad3831eb1ef0e8d322b6825b23578970ec8e901a4"
+  },
+  "cublas": {
+    "url": "https://developer.download.nvidia.com/compute/cuda/redist/libcublas/linux-x86_64/libcublas-linux-x86_64-13.3.0.5-archive.tar.xz",
+    "sha256": "9f3c23d55b098d9159c435db59f228df79493152a778d4d367e7d60470d8c64b"
+  },
+  "Qwen4-35B-A3B-NVFP4.basalt": {
+    "url": "https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt/resolve/e986e975935d96b01f491dd9f9bf4ca9dce112d5/Qwen4-35B-A3B-NVFP4.basalt",
+    "sha256": "09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0"
   },
   "llama": {
     "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13712/llama-b13712-bin-ubuntu-cuda-12.8-x64.tar.gz",

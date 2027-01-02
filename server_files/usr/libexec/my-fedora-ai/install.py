@@ -4,10 +4,12 @@ import json
 import os
 from pathlib import Path
 import secrets
+import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
+import tomllib
 
 import backend
 import capacity
@@ -115,8 +117,70 @@ def strata_dir():
     return path
 
 
+def basalt_dir():
+    specs = json.loads((CONFIG / "downloads.json").read_text())
+    return HOME / ("basalt-" + "-".join(specs[k]["sha256"][:16] for k in ("basalt", "cublas")))
+
+
+def basalt_requirements(lock):
+    # The release ships uv.lock. Install its direct runtime dependencies with
+    # Fedora's pip, accepting only wheels whose hashes are in that release.
+    packages = {p["name"]: p for p in tomllib.loads(lock)["package"]}
+    for dependency in packages["basalt"]["dependencies"]:
+        package = packages[dependency["name"]]
+        hashes = " ".join("--hash=" + wheel["hash"] for wheel in package["wheels"])
+        yield f"{package['name']}=={package['version']} {hashes}\n"
+
+
+def prepare_basalt():
+    capability = subprocess.check_output(
+        ["nvidia-smi", "-i", "0", "--query-gpu=compute_cap", "--format=csv,noheader,nounits"],
+        text=True, timeout=10).strip()
+    if capability != "8.9":
+        raise RuntimeError(f"Basalt-Ada needs sm_89 (RTX 40), GPU 0 reports {capability}")
+    path = basalt_dir()
+    if path.exists():
+        return
+    # Install on demand as ai-engine. A failed Python install must never leave
+    # a usable-looking directory or break installation on a CPU-only machine.
+    with tempfile.TemporaryDirectory(dir=HOME) as tmp:
+        root = Path(tmp)
+        unpack("basalt", root)
+        tree, = root.glob("basalt-*-linux-x64")
+        with (tree / "requirements.txt").open("w") as requirements:
+            requirements.writelines(basalt_requirements((tree / "uv.lock").read_text()))
+        subprocess.run(["python3", "-m", "venv", ".venv"], cwd=tree, check=True)
+        subprocess.run([tree / ".venv/bin/python", "-m", "pip", "--isolated", "install",
+                        "--disable-pip-version-check", "--no-cache-dir", "--require-hashes",
+                        "--only-binary=:all:", "-r", "requirements.txt"], cwd=tree, check=True)
+        # Skip static libraries and linker stubs, keep the actual cuBLAS 13
+        # SONAMEs, their targets and the license.
+        archive = root / "cublas.tar.xz"
+        fetch("cublas", archive)
+        with tarfile.open(archive, "r|xz") as tar:
+            for entry in tar:
+                file = Path(entry.name)
+                if (file.name == "LICENSE" or (file.parent.name == "lib" and
+                        file.name.startswith(("libcublas.so", "libcublasLt.so")))):
+                    tar.extract(entry, tree / "cublas", filter="data")
+        lib, = (tree / "cublas").glob("*/lib")
+        for soname in ("libcublas.so.13", "libcublasLt.so.13"):
+            if not (lib / soname).is_file():
+                raise RuntimeError("Missing " + soname)
+        tree.rename(path)
+
+
 def prepare(profile):
     engine = profile["engine"]
+    if engine == "basalt":
+        prepare_basalt()
+    if profile.get("cuda_only"):
+        # Both sets of weights are large. Count already downloaded shards and
+        # resumable partial downloads before reserving room for the rest.
+        existing = sum(p.stat().st_size for name in profile["weights"]
+                       for p in [MODELS / name, MODELS / (name + ".part")] if p.is_file())
+        if shutil.disk_usage(MODELS).free + existing < (profile["weights_mib"] + 1024) * 2**20:
+            raise RuntimeError(f"Insufficient disk space in {MODELS} for {profile['weights_mib']} MiB of weights")
     for weight in profile["weights"]:
         fetch(weight, MODELS / weight)
     if engine == "strata":
@@ -158,8 +222,25 @@ def launch(profile):
         nvrtc = next((BIN / "nvrtc").glob("*/lib/libnvrtc.so"))
         os.environ["STRATA_NVRTC"] = str(nvrtc)
         os.environ["LD_LIBRARY_PATH"] = str(nvrtc.parent)
-        cmd = [BIN / "rustingstrata", "serve", "--backend", "cuda", "--model", model,
-               "--ctx", ctx, "--addr", addr + ":" + PORT, "--parallel", "1"]
+        cmd = [BIN / "rustingstrata", "serve", "--gpu", "--backend", "cuda", "--model", model,
+               "--ctx", ctx, "--addr", addr + ":" + PORT, "--parallel", "1", "--no-webui"]
+        if "disk_ple_mib" in profile:
+            cmd.extend(["--kv", profile["kv"], "--mtp", "1", "--threads", str(profile["threads"]),
+                        "--chunk", "4096", "--vram-margin", str(profile["vram_margin_mib"]),
+                        "--ple-rows", "disk", "--ram-margin", "3072", "--cache-ram", "1024",
+                        "--temp", "1.0", "--top-p", "0.95", "--top-k", "20",
+                        "--min-p", "0"])
+    elif engine == "basalt":
+        tree = basalt_dir()
+        lib, = (tree / "cublas").glob("*/lib")
+        os.environ["LD_LIBRARY_PATH"] = str(lib)
+        cmd = [tree / "bin/basalt", "serve", "--model", model, "--host", addr, "--port", PORT,
+               "--no-ui", "--vision", "off", "--max-running", "1", "--max-context", ctx,
+               "--kv", profile["kv"], "--kv-resident", str(profile["kv_resident"]),
+               "--ple-io", "direct", "--drafter", "dflash2", "--spec", "8",
+               "--pool-workers", str(profile["threads"]), "--prefill", "4096",
+               "--vram-reserve-mib", str(profile["vram_margin_mib"]), "--ram-reserve-mib", "3072",
+               "--prompt-cache", "2", "--checkpoint-pool-mib", "512", "--health-loading", "503"]
     elif engine in ("llama", "llama-cpu"):
         binary = next((BIN / engine).rglob("llama-server"))
         paths = {str(f.parent) for f in (BIN / engine).rglob("*.so*")}

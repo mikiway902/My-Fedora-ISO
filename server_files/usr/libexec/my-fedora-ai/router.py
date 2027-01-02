@@ -2,6 +2,7 @@
 import asyncio
 import fcntl
 import hmac
+import json
 import logging
 import os
 import ssl
@@ -25,6 +26,7 @@ LOG = logging.getLogger("ai-router")
 UNLOAD_AFTER = 600
 SAVE_AFTER = 30
 POLL_SECONDS = 2
+LONG_TIMEOUT = 3600
 TICKS_PER_SECOND = os.sysconf("SC_CLK_TCK")
 
 
@@ -146,6 +148,28 @@ class Dispatcher:
                 raise
             self.active = None
 
+    async def verify_window(self, name, model):
+        profile = self.profiles[name]
+        if "disk_ple_mib" not in profile:
+            return True
+        if profile["engine"] == "basalt":
+            # /v1/models is served before weights have finished loading.
+            async with self.http.get(ENGINE + "/health", timeout=4) as response:
+                if response.status != 200:
+                    return False
+                status = await response.json(content_type=None)
+                if not status.get("loaded"):
+                    return False
+                actual = status.get("max_context")
+        else:
+            actual = model.get("meta", {}).get("n_ctx")
+            if actual == 0:
+                return False
+        if actual != profile["context"]:
+            LOG.error("%s reported a %s-token window, expected %d", name, actual, profile["context"])
+            raise RuntimeError("Unexpected engine context")
+        return True
+
     async def load(self, name, check=False, threads=None):
         if name == self.active:
             try:
@@ -182,7 +206,7 @@ class Dispatcher:
                     async with self.http.get(ENGINE + CATALOG, timeout=4) as response:
                         if response.status == 200:
                             models = (await response.json(content_type=None))["data"]
-                            if models:
+                            if models and await self.verify_window(name, models[0]):
                                 return models[0]["id"]
                 except (ClientError, TimeoutError):
                     pass
@@ -243,7 +267,7 @@ class Dispatcher:
                 result = await reply.json(content_type=None)
                 if reply.status != 200 or not result.get("choices"):
                     raise RuntimeError("Smoke test failed")
-                return web.json_response({"ready": name})
+                return web.json_response({"ready": name, "context": json.loads(capacity.PLAN.read_bytes())["context"]})
         return await self.relay(request, ENGINE + CHAT, payload)
 
     async def fallback(self, name):
@@ -277,7 +301,8 @@ class Dispatcher:
             return error(429, "Inference queue full")
         self.pending += 1
         try:
-            async with asyncio.timeout(900 if not check else 7200):
+            timeout = LONG_TIMEOUT if "disk_ple_mib" in self.profiles[name] else 900
+            async with asyncio.timeout(7200 if check else timeout):
                 async with self.queue:
                     with LOCK.open("a") as lock:
                         try:
@@ -290,9 +315,13 @@ class Dispatcher:
                                 await self.stop()
                             try:
                                 return await self.infer(request, name, body, check, threads)
+                            except capacity.InsufficientMemory:
+                                # An admission refusal is not a GPU driver failure.
+                                raise
                             except (OSError, RuntimeError, ClientError, TimeoutError,
                                     subprocess.SubprocessError, ValueError):
-                                if check or bench or self.device != "cuda" or request.transport is None:
+                                if (check or bench or self.device != "cuda" or request.transport is None
+                                        or self.profiles[name].get("cuda_only")):
                                     raise
                                 switched = await self.fallback(name)
                                 if not switched or request.get("response_started"):
@@ -340,7 +369,7 @@ async def failures(request, handler):
 
 
 def application(dispatcher, internal=False):
-    app = web.Application(middlewares=[failures], client_max_size=4 * 1024**2)
+    app = web.Application(middlewares=[failures], client_max_size=8 * 1024**2)
     fn = dispatcher.dispatch if internal else dispatcher.front
     app.router.add_get(CATALOG, fn, allow_head=False)
     app.router.add_post(CHAT, fn)
@@ -355,7 +384,8 @@ async def main():
     logging.basicConfig(level=logging.INFO)
     profiles = backend.profiles(device)
     secret = (Path(os.environ["CREDENTIALS_DIRECTORY"]) / "internal").read_text()
-    async with ClientSession(timeout=ClientTimeout(total=None, sock_connect=5, sock_read=960)) as http:
+    async with ClientSession(timeout=ClientTimeout(total=None, sock_connect=5, sock_read=LONG_TIMEOUT + 60),
+                             json_serialize=lambda obj: json.dumps(obj, ensure_ascii=False)) as http:
         router = Dispatcher(http, profiles, secret, device)
         router.tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         router.tls.minimum_version = ssl.TLSVersion.TLSv1_2

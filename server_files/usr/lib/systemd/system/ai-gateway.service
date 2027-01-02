@@ -7,7 +7,7 @@ User=ai-gateway
 WorkingDirectory=/var/lib/ai-gateway
 EnvironmentFile=/etc/my-fedora-ai/gateway.env
 Environment=HOST=127.0.0.1 SQLITE_PATH=/var/lib/ai-gateway/new-api.db
-Environment=RELAY_TIMEOUT=950 STREAMING_TIMEOUT=940 ERROR_LOG_ENABLED=false
+Environment=RELAY_TIMEOUT=3650 STREAMING_TIMEOUT=3640 ERROR_LOG_ENABLED=false
 ExecStart=/opt/my-fedora-ai/new-api --port 13000 --log-dir /var/lib/ai-gateway/logs
 Restart=on-failure
 RestartSec=10

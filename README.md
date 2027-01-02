@@ -15,7 +15,7 @@
 | **Classic DriftWM** | Тайлинговый оконный менеджер driftwm под Wayland, вход через greetd и tuigreet. | 1,29 ГБ | [ISO](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-classic-driftwm.iso) | [SHA-256](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-classic-driftwm.iso.sha256) |
 | **Atomic GNOME** | GNOME и GDM на базе Universal Blue Silverblue. Система обновляется целиком, доступен откат. | 8,65 ГБ | [001](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-gnome.iso.001) · [002](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-gnome.iso.002) · [003](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-gnome.iso.003) · [004](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-gnome.iso.004) · [005](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-gnome.iso.005) | [SHA-256](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-gnome.iso.sha256) |
 | **Atomic DriftWM** | driftwm и greetd на базе Universal Blue Base с обновлениями через bootc и откатом. | 8,39 ГБ | [001](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-driftwm.iso.001) · [002](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-driftwm.iso.002) · [003](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-driftwm.iso.003) · [004](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-driftwm.iso.004) · [005](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-driftwm.iso.005) | [SHA-256](https://github.com/mikiway902/My-Fedora-ISO/releases/download/desktop-f45-1/my-fedora-iso-driftwm.iso.sha256) |
-| **AI Server** | Сервер без рабочего стола. New API выдаёт ключи для доступа к моделям по HTTPS. Поддерживает NVIDIA и переход на CPU. | 1,26 ГБ | [ISO](https://github.com/mikiway902/My-Fedora-ISO/releases/download/server-ai-f45-1/my-fedora-classic-server-ai-nvidia.iso) | [SHA-256](https://github.com/mikiway902/My-Fedora-ISO/releases/download/server-ai-f45-1/my-fedora-classic-server-ai-nvidia.iso.sha256) |
+| **AI Server** | Консольный сервер с New API и HTTPS. На RTX 4060 доступны [два профиля Qwen4 на 256К](docs/ai-server.md#qwen4-на-256к). Для совместимых моделей есть режим CPU. | 1,26 ГБ | [ISO](https://github.com/mikiway902/My-Fedora-ISO/releases/download/server-ai-f45-1/my-fedora-classic-server-ai-nvidia.iso) | [SHA-256](https://github.com/mikiway902/My-Fedora-ISO/releases/download/server-ai-f45-1/my-fedora-classic-server-ai-nvidia.iso.sha256) |
 
 **Для установки всех сборок нужен интернет.** Classic и AI Server скачивают пакеты при установке и обновляются через DNF. Atomic обращается к `ghcr.io` и переключается на `latest` выбранного варианта. Система после установки может быть новее ISO. Если доступен только Wi-Fi, проще выбрать Classic или AI Server.
 
@@ -104,6 +104,8 @@ sudo systemctl reboot
 В GNOME войдите через GDM, в DriftWM — через текстовое меню tuigreet. Проверьте подключение к сети и выполните `systemctl --failed`. Для Classic проверьте репозитории командой `dnf5 repolist`, для Atomic — текущий образ командой `sudo bootc status`. Далее доступны [настройки рабочего стола](#после-первой-загрузки) и [инструкции по обновлению](#обновления-после-установки).
 
 ### Первый запуск AI Server
+
+Для [Qwen4 на 256К](docs/ai-server.md#qwen4-на-256к) нужен образ AI Server от 2 января 2027 года или новее. После настройки NVIDIA выберите `qwen4-256k` для RustingStrata или `qwen4-basalt` для Basalt-Ada. Оба профиля требуют CUDA.
 
 Сервер загружается в консоль. Веса моделей скачиваются отдельно. Для первого запроса можно использовать небольшой профиль `asm-test` с Qwen3 0.6B. На сервере выполните
 
@@ -554,7 +556,7 @@ Desktop доступны 13 плагинов, для PI Desktop 8 сторонн
 
 У Desktop 45 прошли все девять заданий на коммите `4de7db0`. В GitHub Actions доступны результаты [ShellCheck и проверки пакетов](https://github.com/mikiway902/My-Fedora-ISO/actions/runs/51953527278), [Classic GNOME и GNOME NVIDIA](https://github.com/mikiway902/My-Fedora-ISO/actions/runs/51953527307), [Classic DriftWM](https://github.com/mikiway902/My-Fedora-ISO/actions/runs/51953587743), [Atomic ISO](https://github.com/mikiway902/My-Fedora-ISO/actions/runs/51953590160) и [публикации контейнеров](https://github.com/mikiway902/My-Fedora-ISO/actions/runs/51953527427). CI проверяет структуру ISO и контрольные суммы. Полная установка пяти десктопных образов на реальном ПК в эти проверки не входит.
 
-AI Server 45 прошёл [чистую установку в QEMU/KVM](docs/ai-server.md#чистая-установка-итогового-iso) с Secure Boot. Проверены генерация на CPU, ключи API, HTTPS, обновления, выгрузка модели и виртуальный Wi-Fi. Загрузка рядом с Windows, физический Wi-Fi и CUDA на RTX 4060 требуют отдельной проверки на целевом ПК.
+AI Server 45 от 2 января 2027 года прошёл [чистую установку в QEMU/KVM](docs/ai-server.md#проверка-сборки-с-qwen4-на-256к-от-2-января-2027-года) с Secure Boot. Проверены регистрация MOK, генерация на CPU, ключи API и HTTPS. Обновления, выгрузка модели и виртуальный Wi-Fi проверялись [на декабрьской сборке](docs/ai-server.md#чистая-установка-итогового-iso). Загрузка рядом с Windows, физический Wi-Fi и CUDA на RTX 4060 требуют отдельной проверки на целевом ПК.
 
 ## Стек сборки
 
@@ -592,7 +594,7 @@ AI Server 45 прошёл [чистую установку в QEMU/KVM](docs/ai-
 
 ### Серверный профиль
 
-`server / ai-nvidia` использует сетевой установщик Classic и отдельные [пакеты и сценарии](build_files/server/). Установленная система работает в консоли. В комплект входят New API, диспетчер моделей, SSH и таймеры обновлений. Доступны [профили для Strata, RustingStrata, PolyStrata, llama.cpp и llm.asm](docs/ai-server.md#выбор-модели). [Серверные файлы](server_files/) отделены от настроек рабочего стола.
+`server / ai-nvidia` использует сетевой установщик Classic и отдельные [пакеты и сценарии](build_files/server/). Установленная система работает в консоли. В комплект входят New API, диспетчер моделей, SSH и таймеры обновлений. Доступны [профили для Strata, RustingStrata, Basalt-Ada, PolyStrata, llama.cpp и llm.asm](docs/ai-server.md#выбор-модели). [Серверные файлы](server_files/) отделены от настроек рабочего стола.
 
 ### Обновление и откат
 

@@ -14,6 +14,8 @@ from aiohttp.web import StreamResponse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "server_files/usr/libexec/my-fedora-ai"))
 import backend
+import benchmark
+import capacity
 import gateway
 import router
 
@@ -23,16 +25,23 @@ async def run(binary, temp):
     creds = {role: dict(username="test" + role, password=secrets.token_hex(20))
              for role in ("admin", "owner")}
     creds["internal"] = password
-    profiles = dict.fromkeys(["qwen4", "asm-test", "unloaded"], {})
+    catalog_path = Path(__file__).resolve().parents[2] / "server_files/etc/my-fedora-ai/profiles.json"
+    with patch.object(backend, "CATALOG", catalog_path):
+        catalog = backend.profiles("cuda")
+    profiles = {name: catalog[name] for name in ("qwen4", "asm-test", "qwen4-256k", "qwen4-basalt")}
+    profiles["unloaded"] = {}
+    long_prompt, _ = benchmark.prompt(260000)
     router.LOCK = temp / "gpu.lock"
     backend.READY = temp
-    (temp / "cpu").mkdir()
+    (temp / "cuda").mkdir(exist_ok=True)
     for name in ("qwen4", "asm-test"):
-        (temp / "cpu" / name).write_text("ready")
+        (temp / "cuda" / name).write_text("ready")
 
     async def engine(req):
         body = await req.json()
         assert body["model"] == "synthetic"
+        if body["messages"][0]["content"] != "Hi":
+            assert body["messages"][0]["content"] == long_prompt
         msg = {"role": "assistant", "content": "OK"}
         if body.get("stream"):
             return web.Response(content_type="text/event-stream",
@@ -40,10 +49,10 @@ async def run(binary, temp):
         return web.json_response({"id": "test", "object": "chat.completion", "model": "synthetic",
                                   "choices": [{"index": 0, "message": msg, "finish_reason": "stop"}]})
 
-    fake = web.Application()
+    fake = web.Application(client_max_size=8 * 1024**2)
     fake.router.add_post(router.CHAT, engine)
     async with ClientSession() as session, TestServer(fake) as worker:
-        route = router.Dispatcher(session, profiles, password, "cpu")
+        route = router.Dispatcher(session, profiles, password, "cuda")
         route.load = AsyncMock(return_value="synthetic")
         route.set_power = AsyncMock()
         router.ENGINE = str(worker.make_url("")).rstrip("/")
@@ -87,7 +96,18 @@ async def run(binary, temp):
                     result = await response.text()
                     assert response.status == 200 and "OK" in result, (response.status, result)
                     assert ("[DONE]" in result) == stream
-                owner.call("DELETE", "token/" + str(next(gateway.tokens(owner))["id"]))
+                # Exercise the actual gateway's body parser, limits, and key grants.
+                for alias in ("qwen4-256k", "qwen4-basalt"):
+                    (temp / "cuda" / alias).write_text("ready")
+                    chat.update(model=alias, messages=[{"role": "user", "content": long_prompt}])
+                    assert (await session.post(url(router.CHAT), headers=auth, json=chat)).status == 403
+                    token = gateway.issue(owner, "long", [alias], 1, 0)
+                    reply = await session.post(url(router.CHAT), json=chat,
+                                               headers={"Authorization": "Bearer " + token})
+                    result = await reply.text()
+                    assert reply.status == 200 and "[DONE]" in result, (reply.status, result)
+                for row in list(gateway.tokens(owner)):
+                    owner.call("DELETE", "token/" + str(row["id"]))
                 assert (await session.get(url(router.CATALOG), headers=auth)).status >= 400
                 assert route.pending == 0
             finally:
@@ -248,6 +268,34 @@ async def lifecycle(temp):
                 assert route.pending == 0
 
 
+async def windows():
+    info = {"loaded": False, "max_context": 262144}
+    async def health(req):
+        return web.json_response(info)
+
+    fake = web.Application()
+    fake.router.add_get("/health", health)
+    with patch.object(backend, "CATALOG", Path(__file__).resolve().parents[2] /
+                      "server_files/etc/my-fedora-ai/profiles.json"):
+        profiles = backend.profiles("cuda")
+    async with ClientSession() as session, TestServer(fake) as worker:
+        router.ENGINE = str(worker.make_url("")).rstrip("/")
+        dispatcher = router.Dispatcher(session, profiles, "internal", "cuda")
+        rust, basalt = "qwen4-256k", "qwen4-basalt"
+        assert not await dispatcher.verify_window(basalt, {})
+        info["loaded"] = True
+        assert await dispatcher.verify_window(basalt, {})
+        assert await dispatcher.verify_window(rust, {"meta": {"n_ctx": 262144}})
+        info["max_context"] = 32768
+        for name in (rust, basalt):
+            try:
+                await dispatcher.verify_window(name, {"meta": {"n_ctx": 8192}})
+            except RuntimeError:
+                pass
+            else:
+                raise AssertionError("Unexpected window must not be accepted")
+
+
 async def recovery(temp):
     from aiohttp.test_utils import make_mocked_request
     profiles = {"first": {}}
@@ -279,6 +327,18 @@ async def recovery(temp):
         route = router.Dispatcher(None, {"unprepared": {}}, "internal", "cuda")
         assert not await route.fallback("unprepared")
         assert not backend.FALLBACK.exists()
+        for reason in (capacity.InsufficientMemory("low RAM"), RuntimeError("CUDA lost")):
+            route = router.Dispatcher(None, {"first": {"cuda_only": True}}, "internal", "cuda")
+            route.set_power = AsyncMock()
+            route.infer = AsyncMock(side_effect=reason)
+            route.fallback = AsyncMock()
+            try:
+                await route.dispatch(req)
+            except RuntimeError as err:
+                assert err == reason
+            else:
+                raise AssertionError("A CUDA-only model cannot run on CPU")
+            route.fallback.assert_not_called()
 
 
 if __name__ == "__main__":
@@ -286,6 +346,7 @@ if __name__ == "__main__":
         raise SystemExit("Usage: test_api.py [path/to/new-api]")
     with tempfile.TemporaryDirectory() as tmp:
         asyncio.run(lifecycle(Path(tmp)))
+        asyncio.run(windows())
         asyncio.run(recovery(Path(tmp)))
         print("Dispatcher lifecycle: OK")
         if len(sys.argv) == 2:

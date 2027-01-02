@@ -33,7 +33,7 @@ grep -q 'ai-power@.service$' "$work/list"
 grep -q 'release_cache.py$' "$work/list"
 grep -Fxq '    tuned' "$ks"
 grep -q 'ai-update.timer$' "$work/list"
-if grep -E 'management.json|gateway.env|private_key|__pycache__|gnome|skel|flatpak|\.gguf$' "$work/list"; then exit 1; fi
+if grep -E 'management.json|gateway.env|private_key|__pycache__|gnome|skel|flatpak|\.(gguf|basalt)$' "$work/list"; then exit 1; fi
 grep -q 'akmod-nvidia' "$work/classic-post.sh"
 grep -q 'enable .*ai-update.timer' "$work/classic-post.sh"
 for script in build_files/server/*.sh server_files/usr/sbin/aictl server_files/usr/libexec/my-fedora-ai/{update,verify-kernels}; do
@@ -45,7 +45,8 @@ from pathlib import Path
 conf = Path("server_files/etc/my-fedora-ai")
 profiles = json.loads((conf / "profiles.json").read_text())
 downloads = json.loads((conf / "downloads.json").read_text())
-assert {p["engine"] for p in profiles.values()} == {"asm","poly","rust","strata","llama"}
+assert {p["engine"] for p in profiles.values()} == {"asm","poly","rust","strata","llama","basalt"}
+assert {"basalt", "cublas", "rust", "nvrtc"} <= downloads.keys()
 for name, profile in profiles.items():
     assert re.fullmatch("[a-z0-9-]+",name)
     assert set(profile["weights"]) <= downloads.keys()

@@ -18,7 +18,7 @@ from gateway import CONFIG
 REPOS = {"gateway": "QuantumNous/new-api", "rust": "RustingStudio/RustingStrata",
          "strata": "Niko1221/Strata", "llama": "ggml-org/llama.cpp",
          "poly": "simplexai-labs/PolyStrata", "asm": "alesha-pro/llm.asm"}
-INITIAL = {"gateway": "v1.0.0-rc.53", "rust": "v1.8.9", "strata": "v0.2.43",
+INITIAL = {"gateway": "v1.0.0-rc.53", "rust": "v1.9.7", "strata": "v0.2.43",
            "llama": "b13712", "poly": "v0.2.20-poly.18", "asm": "v0.0.0"}
 
 

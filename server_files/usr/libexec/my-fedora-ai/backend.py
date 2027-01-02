@@ -47,6 +47,9 @@ def mode():
 def profiles(device):
     catalog = json.loads(CATALOG.read_text())
     if device == "cpu":
+        # A .basalt pack is not a GGUF. The long-context GGUF profile also
+        # requires CUDA and cannot promise the same window on the CPU.
+        catalog = {k: v for k, v in catalog.items() if not v.get("cuda_only")}
         for profile in catalog.values():
             if "cpu_weights_from" in profile:
                 source = catalog[profile["cpu_weights_from"]]
@@ -61,6 +64,8 @@ def ready_names(catalog, device):
     # different pack. Conversely CPU preparation skips native engine setup.
     ready = set()
     for name, profile in catalog.items():
+        if device == "cpu" and profile.get("cuda_only"):
+            continue
         marker = READY / device / name
         if device == "cpu" and "cpu_weights_from" not in profile and not marker.exists():
             marker = READY / "cuda" / name

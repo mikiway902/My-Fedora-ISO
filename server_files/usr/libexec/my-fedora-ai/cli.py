@@ -2,6 +2,7 @@ import fcntl
 import json
 import subprocess
 import sys
+import urllib.error
 import urllib.request
 
 import backend
@@ -14,7 +15,11 @@ def main(args):
     if args == ["models"]:
         ready = backend.ready_names(profiles, device)
         for name, profile in profiles.items():
-            print(name, profile["engine"], "ready" if name in ready else "inactive")
+            print(name, profile["engine"], "ready" if name in ready else "inactive",
+                  f"max_ctx={profile['context']}")
+    elif (len(args) == 2 and args[0] in ("prepare", "check") and device == "cpu"
+          and args[1] in backend.profiles("cuda") and args[1] not in profiles):
+        sys.exit(f"{args[1]} requires CUDA. Check nvidia-smi and aictl status.")
     elif len(args) == 2 and args[0] in ("prepare", "check") and args[1] in profiles:
         name = args[1]
         marker = backend.READY / device / name
@@ -32,11 +37,16 @@ def main(args):
             {"Authorization": "Bearer " + (CONFIG / "internal").read_text(),
              "Content-Type": "application/json"})
         http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        with http.open(req, timeout=7250) as response:
-            if json.load(response).get("ready") != name:
-                sys.exit("Model probe failed")
+        try:
+            with http.open(req, timeout=7250) as response:
+                result = json.load(response)
+                if result.get("ready") != name:
+                    sys.exit("Model probe failed")
+        except urllib.error.HTTPError as error:
+            detail = json.load(error)["error"]["message"]
+            sys.exit(f"{name}: {detail}. See journalctl -u ai-router -u ai-model@{name}")
         marker.write_text("ready")
-        print(name, "ready")
+        print(name, "ready", f"ctx={result['context']}")
     else:
         sys.exit("aictl models | prepare NAME | check NAME | key create NAME [--models a,b] "
                  "[--days 365] [--quota N] | key list | key revoke ID | url | ca | update | engines | backup | restore DIR | benchmark [NAME] [--tune] | status")

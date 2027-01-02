@@ -1,4 +1,32 @@
 {
+  "qwen4-256k": {
+    "engine": "rust",
+    "cuda_only": true,
+    "context": 262144,
+    "threads": 6,
+    "kv": "q4",
+    "vram_margin_mib": 512,
+    "weights": [
+      "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+      "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf"
+    ],
+    "weights_mib": 30553,
+    "disk_ple_mib": 10980
+  },
+  "qwen4-basalt": {
+    "engine": "basalt",
+    "cuda_only": true,
+    "context": 262144,
+    "threads": 5,
+    "kv": "int8",
+    "kv_resident": 32768,
+    "vram_margin_mib": 640,
+    "weights": [
+      "Qwen4-35B-A3B-NVFP4.basalt"
+    ],
+    "weights_mib": 32792,
+    "disk_ple_mib": 10980
+  },
   "qwen4": {
     "engine": "strata",
     "context": 8192,
