@@ -31,38 +31,17 @@ func checkDownload(a artifact) (bool, error) {
 }
 
 func directInstall(t target, c sourceCatalog, key, src string, update bool) (string, error) {
+	apply := func() (string, error) { return applyDirect(t, c, key, src, update) }
+	if key == dshKey && update {
+		return t.guardDSH(c.Pins[key][t.arch][src].Version, apply)
+	}
+	return apply()
+}
+func applyDirect(t target, c sourceCatalog, key, src string, update bool) (string, error) {
 	id := c.Apps[key][src]
 	pin := c.Pins[key][t.arch][src]
 	if src == "appimage" {
-		dir := filepath.Join(t.home, "Applications")
-		if err := os.MkdirAll(dir, 0755); err != nil {
-			return "", err
-		}
-		dest := filepath.Join(dir, id+".AppImage")
-		tmp, err := os.MkdirTemp(dir, ".my-fedora-")
-		if err != nil {
-			return "", err
-		}
-		defer os.RemoveAll(tmp)
-		file := filepath.Join(tmp, "download")
-		if err = download(pin, file); err != nil {
-			return "", err
-		}
-		if err = os.Chmod(file, 0755); err != nil {
-			return "", err
-		}
-		if update {
-			err = os.Rename(file, dest)
-		} else {
-			err = os.Link(file, dest)
-		}
-		if err != nil {
-			return "", err
-		}
-		if hash, e := fileDigest(dest); e != nil || hash != pin.SHA256 {
-			return "", fmt.Errorf("не удалось подтвердить установленный AppImage %s", id)
-		}
-		return dest, appImageLauncher(dest, id, c.Titles[key])
+		return t.writeAppImage(c, key, update, download)
 	}
 	return temporary(func(dir string) (string, error) {
 		file := filepath.Join(dir, id+"."+src)
@@ -143,19 +122,32 @@ func (t target) installSource(c sourceCatalog, key, src string) (string, error) 
 		return "", err
 	}
 	if inv[id] == "" {
+		if src == "aur" {
+			return "", fmt.Errorf("Pacman не нашёл %s. Сборка AUR отменена или завершилась с ошибкой. Проверьте вывод терминала", id)
+		}
 		return "", fmt.Errorf("не удалось подтвердить установку %s", id)
 	}
-	if c.Pins[key][t.arch][src].URL != "" {
-		if src != "appimage" && !directVersionMatches(src, inv[id], c.Pins[key][t.arch][src].Version) {
+	if src != "appimage" && c.Pins[key][t.arch][src].URL != "" {
+		if !directVersionMatches(src, inv[id], c.Pins[key][t.arch][src].Version) {
 			return "", fmt.Errorf("не удалось подтвердить версию %s · установлена %s", id, inv[id])
 		}
 		if err = saveReceipt(key, src, inv[id], c.Pins[key][t.arch][src]); err != nil {
 			return "", err
 		}
 	}
+	version := inv[id]
+	if src == "appimage" {
+		version = c.Pins[key][t.arch][src].Version
+	}
+	if version != "" && version != "present" {
+		return "Проверено · " + version, nil
+	}
 	return status, nil
 }
 func (t target) buildAUR(id string) error {
+	if t.platform != "linux" || t.native != "pacman" || !safePackage.MatchString(id) {
+		return fmt.Errorf("неверный пакет AUR")
+	}
 	helper, term := t.aurTools()
 	if helper == "" {
 		return fmt.Errorf("нужны paru или yay и терминал")
@@ -165,6 +157,9 @@ func (t target) buildAUR(id string) error {
 		args = append([]string{"-e"}, args...)
 	}
 	_, err := t.run(term, args...)
+	if exitCode(err) == 130 {
+		return errAURCanceled
+	}
 	return err
 }
 
@@ -179,4 +174,68 @@ func (p *favoritePlan) verified(title, detail string, pin artifact, fn action) {
 		return
 	}
 	p.add(title, detail, fn)
+}
+
+func (t target) writeAppImage(c sourceCatalog, key string, update bool, fetch func(artifact, string) error) (string, error) {
+	id, pin := c.Apps[key]["appimage"], c.Pins[key][t.arch]["appimage"]
+	if !safePackage.MatchString(id) || !filepath.IsAbs(t.home) {
+		return "", fmt.Errorf("неверный путь AppImage")
+	}
+	dir := filepath.Join(t.home, "Applications")
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return "", err
+	}
+	dest := filepath.Join(dir, id+".AppImage")
+	var old receipt
+	if update {
+		live, err := managedReceipt(key, dest)
+		if err != nil {
+			return "", err
+		}
+		old = live
+	}
+	launcher := filepath.Join(t.dataHome(), "applications", "my-fedora-"+id+".desktop")
+	if _, e := os.Lstat(launcher); !os.IsNotExist(e) && (!update || launchPath(desktopCommand(smallText(launcher))) != dest) {
+		return "", fmt.Errorf("ярлык AppImage уже занят или изменён")
+	}
+	tmp, err := os.MkdirTemp(dir, ".my-fedora-")
+	if err != nil {
+		return "", err
+	}
+	defer os.RemoveAll(tmp)
+	file := filepath.Join(tmp, "download")
+	if err = fetch(pin, file); err != nil {
+		return "", err
+	}
+	if err = os.Chmod(file, 0755); err != nil {
+		return "", err
+	}
+	if update {
+		err = swapImage(key, dest, file, old, receipt{"appimage", "present", pin.Version, pin.SHA256})
+	} else {
+		err = os.Link(file, dest)
+	}
+	if err != nil {
+		return "", err
+	}
+	if hash, e := fileDigest(dest); e != nil || hash != pin.SHA256 {
+		return "", fmt.Errorf("не удалось подтвердить установленный AppImage %s", id)
+	}
+	if update {
+		return dest, nil
+	}
+	if err = appImageLauncher(dest, id, c.Titles[key]); err == nil {
+		if err = saveReceipt(key, "appimage", "present", pin); err != nil {
+			if launchPath(desktopCommand(smallText(launcher))) == dest {
+				_ = os.Remove(launcher)
+			}
+		}
+	}
+	if err != nil {
+		if hash, e := fileDigest(dest); e == nil && hash == pin.SHA256 {
+			_ = os.Remove(dest)
+		}
+		return "", err
+	}
+	return dest, nil
 }

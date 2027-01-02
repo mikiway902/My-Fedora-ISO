@@ -88,6 +88,9 @@ func TestWinget(t *testing.T) {
 			t.Fatal(name)
 		}
 		if args[0] == "list" {
+			if invoked {
+				return "FreeCAD FreeCAD.FreeCAD 1.0.2 winget", nil
+			}
 			return "", nil
 		}
 		want := []string{"install", "--id", "FreeCAD.FreeCAD", "--exact", "--source", "winget", "--no-upgrade", "--disable-interactivity"}

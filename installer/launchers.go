@@ -172,20 +172,74 @@ func desktopCommand(raw string) string {
 	}
 	return command
 }
-func launchPath(command string) string {
-	var path string
-	if strings.HasPrefix(command, "\"") {
-		s, _, ok := strings.Cut(command[1:], "\"")
-		if !ok {
-			return ""
+
+// Parse the Desktop Entry Exec field as data. The only generic wrapper we
+// unwrap is env with plain assignments. Never evaluate shell expressions.
+var envAssignment = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
+
+func desktopArgs(command string) []string {
+	command = strings.ReplaceAll(command, `\\`, `\`)
+	var args []string
+	var word strings.Builder
+	quoted, escaped := false, false
+	for _, r := range command {
+		switch {
+		case escaped:
+			if !strings.ContainsRune("\\\"$` ", r) {
+				return nil
+			}
+			word.WriteRune(r)
+			escaped = false
+		case r == '\\':
+			escaped = true
+		case r == '"':
+			quoted = !quoted
+		case !quoted && (r == ' ' || r == '\t'):
+			if word.Len() != 0 {
+				args = append(args, word.String())
+				word.Reset()
+			}
+		case r == '\n' || r == '\r' || r == 0:
+			return nil
+		default:
+			word.WriteRune(r)
 		}
-		path = s
-	} else if fields := strings.Fields(command); len(fields) > 0 {
-		path = fields[0]
 	}
-	if path == "" {
+	if quoted || escaped {
+		return nil
+	}
+	if word.Len() != 0 {
+		args = append(args, word.String())
+	}
+	if len(args) > 0 && (args[0] == "env" || args[0] == "/usr/bin/env" || args[0] == "/bin/env") {
+		args = args[1:]
+		if len(args) > 0 && args[0] == "--" {
+			args = args[1:]
+		}
+		for len(args) > 0 && envAssignment.MatchString(args[0]) {
+			name, _, _ := strings.Cut(args[0], "=")
+			if name == "PATH" || strings.HasPrefix(name, "LD_") {
+				return nil
+			}
+			args = args[1:]
+		}
+	}
+	if len(args) == 0 || strings.HasPrefix(args[0], "-") {
+		return nil
+	}
+	switch filepath.Base(args[0]) {
+	case "sh", "bash", "zsh", "fish", "dash", "env", "pkexec", "sudo", "flatpak-spawn":
+		return nil
+	}
+	args[0] = strings.ReplaceAll(args[0], "%%", "%")
+	return args
+}
+func launchPath(command string) string {
+	args := desktopArgs(command)
+	if len(args) == 0 {
 		return ""
 	}
+	path := args[0]
 	if !filepath.IsAbs(path) {
 		if filepath.Base(path) != path {
 			return ""
@@ -213,6 +267,7 @@ func (t target) markLaunchers(items []installedCopy) {
 	for i, a := range items {
 		if a.wrapper != "" {
 			redirects[a.wrapper] = a.redirect
+			items[i].binding = digest([]byte(smallText(a.wrapper)))
 		}
 		if a.Path != "" && a.flatID == "" {
 			path, err := filepath.EvalSymlinks(a.Path)
@@ -237,7 +292,13 @@ func (t target) markLaunchers(items []installedCopy) {
 			}
 			seen[name] = true
 			link := filepath.Join(dir, name)
-			cmd := desktopCommand(smallText(link))
+			raw := smallText(link)
+			cmd := desktopCommand(raw)
+			bind := func(idx int, target string) {
+				a := &items[idx]
+				a.Launcher = link
+				a.binding = digest([]byte(strings.Join([]string{a.binding, link, raw, target}, "\x00")))
+			}
 			path := launchPath(cmd)
 			if path == "" {
 				continue
@@ -249,7 +310,7 @@ func (t target) markLaunchers(items []installedCopy) {
 				continue
 			}
 			if filepath.Base(path) == "flatpak" {
-				fields := strings.Fields(cmd)
+				fields := desktopArgs(cmd)
 				if len(fields) < 3 || fields[1] != "run" {
 					continue
 				}
@@ -271,7 +332,7 @@ func (t target) markLaunchers(items []installedCopy) {
 							}
 						}
 						if matches {
-							items[idx].Launcher = link
+							bind(idx, path)
 						}
 					}
 					break
@@ -283,10 +344,14 @@ func (t target) markLaunchers(items []installedCopy) {
 				continue
 			}
 			for _, idx := range byPath[real] {
-				items[idx].Launcher = link
+				bind(idx, real)
 			}
 		}
 	}
+	markActive(items)
+}
+
+func markActive(items []installedCopy) {
 	counts := map[string]int{}
 	for _, a := range items {
 		if a.Launcher != "" {

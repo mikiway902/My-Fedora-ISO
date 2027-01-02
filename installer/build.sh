@@ -2,8 +2,9 @@
 # CGO-free builds use the system web view at run time.
 set -euo pipefail
 cd "$(dirname "$0")"
-out="$PWD/../output/my-fedora"
-version=${MY_FEDORA_VERSION:-0.1.1}
+out=${MY_FEDORA_OUTPUT:-"$PWD/../output/my-fedora"}
+[[ $out == /* ]] || out="$PWD/$out"
+version=${MY_FEDORA_VERSION:-0.1.2}
 number='(0|[1-9][0-9]{0,8})'
 if [[ ! $version =~ ^$number\.$number\.$number$ ]]; then
     echo "Invalid My Fedora release version: $version" >&2
@@ -15,7 +16,7 @@ mkdir -p "$out"
 # full system overlay. All pins come from the same sources as the ISO.
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
-cp -r ./*.go go.mod go.sum editor.html favorites.json data "$stage/"
+cp -r ./*.go go.mod go.sum editor.html favorites.json data ui "$stage/"
 cp ../cosign.pub "$stage/data/"
 cp ../system_files/usr/share/my-fedora/{vendor-flatpaks.tsv,python-requirements.txt} "$stage/data/"
 cp -r ../system_files/etc/skel/.local/share/gnome-shell/extensions "$stage/data/"

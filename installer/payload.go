@@ -15,7 +15,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"time"
 )
 
 //go:embed data
@@ -85,32 +84,6 @@ func secureRedirect(req *http.Request, via []*http.Request) error {
 		return fmt.Errorf("небезопасное перенаправление")
 	}
 	return nil
-}
-
-// Download to a private, disposable directory. Nothing consumes unverified bytes.
-func download(a artifact, dest string) error {
-	client := http.Client{Timeout: 20 * time.Minute, CheckRedirect: secureRedirect}
-	if !strings.HasPrefix(a.URL, "https://") || len(a.SHA256) != 64 {
-		return fmt.Errorf("нет проверенного источника")
-	}
-	res, err := client.Get(a.URL)
-	if err != nil {
-		return err
-	}
-	defer res.Body.Close()
-	if res.StatusCode != http.StatusOK {
-		return fmt.Errorf("ошибка загрузки: %s", res.Status)
-	}
-	f, err := os.OpenFile(dest, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
-	if err != nil {
-		return err
-	}
-	err = verifyCopy(f, res.Body, a.SHA256)
-	closeErr := f.Close()
-	if err != nil {
-		return err
-	}
-	return closeErr
 }
 
 func temporary(fn func(string) (string, error)) (string, error) {

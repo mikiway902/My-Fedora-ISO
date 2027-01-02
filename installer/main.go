@@ -3,7 +3,7 @@ package main
 
 import (
 	"bytes"
-	_ "embed"
+	"embed"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -21,13 +21,24 @@ var catalog []byte
 //go:embed editor.html
 var page []byte
 
+//go:embed ui
+var frontend embed.FS
+
 func render() ([]byte, error) {
 	var data bytes.Buffer
 	if !json.Valid(catalog) {
 		return nil, fmt.Errorf("invalid favorites catalog")
 	}
 	json.HTMLEscape(&data, catalog)
-	return bytes.Replace(page, []byte("/*CATALOG*/"), data.Bytes(), 1), nil
+	html := page
+	for _, name := range []string{"theme.css", "panels.html", "panels.js", "profiles.js", "offline.js"} {
+		body, err := frontend.ReadFile("ui/" + name)
+		if err != nil {
+			return nil, err
+		}
+		html = bytes.Replace(html, []byte("/*"+name+"*/"), body, 1)
+	}
+	return bytes.Replace(html, []byte("/*CATALOG*/"), data.Bytes(), 1), nil
 }
 
 func run() error {

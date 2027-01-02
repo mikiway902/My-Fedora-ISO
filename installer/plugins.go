@@ -30,10 +30,7 @@ func (t target) plugins(p *favoritePlan, r recipes, parent string, ids []string,
 		Enabled bool
 	}
 	var registry []piPlugin
-	var profile struct {
-		Dependencies map[string]string
-		DSH          struct{ Profile struct{ Bundles []string } }
-	}
+	var profile dshProfile
 	var dsh string
 	var problem string
 	switch parent {
@@ -49,17 +46,15 @@ func (t target) plugins(p *favoritePlan, r recipes, parent string, ids []string,
 			problem = "Не удалось прочитать список плагинов PI Desktop"
 		}
 	case "rpm:deepseek-harness":
-		root := os.Getenv("DSH_HOME")
-		if root == "" {
-			root = filepath.Join(t.home, ".dsh")
+		var err error
+		profile, err = t.readDSH()
+		if err == nil {
+			_, dsh, err = t.dshCLI()
 		}
-		raw, err := os.ReadFile(filepath.Join(root, "profiles", "desktop", "package.json"))
-		dsh = "/opt/DeepSeek Harness/resources/runtime/cli/bin/dsh"
-		if t.platform != "linux" || !t.has(dsh) {
-			dsh = "dsh"
-		}
-		if !t.has(dsh) || err != nil || json.Unmarshal(raw, &profile) != nil || len(profile.DSH.Profile.Bundles) == 0 {
-			problem = "Нужен DSH CLI и профиль desktop. Запустите DSH Desktop один раз, полностью закройте и повторите проверку."
+		if err != nil {
+			problem = err.Error()
+		} else if profile.DSH.Profile.Bundles == nil {
+			problem = "Нужен профиль desktop. Запустите DSH Desktop один раз, полностью закройте и повторите проверку."
 		}
 	}
 	for _, id := range ids {
@@ -104,27 +99,27 @@ func (t target) plugins(p *favoritePlan, r recipes, parent string, ids []string,
 			p.add(title, "Скачать .piplug "+pin.Version+" · SHA256 · разрешения подтвердите в PI Desktop", func() (string, error) { return preparePI(t.home, id, pin) })
 		case "rpm:deepseek-harness":
 			if slices.Contains(profile.DSH.Profile.Bundles, id) {
-				p.installed(title)
+				if err := t.checkDSHPlugin(id, dsh, r.DSH[id], false); err != nil {
+					p.add(title, "Уже добавлен · "+err.Error(), nil)
+				} else {
+					p.installed(title)
+				}
 				continue
 			}
 			if _, exists := profile.Dependencies[id]; exists {
-				p.add(title, "Уже добавлен в профиль. Проверьте включение в DSH Desktop.", nil)
+				p.add(title, "Плагин отключён. Состояние оставлено без изменений.", nil)
 				continue
 			}
-			if version := r.DSH[id]; version == "" {
+			pin := r.DSH[id]
+			if pin == "" {
 				p.add(title, r.DSHManual[id]+" Проверьте совместимость в DSH Desktop · "+id, nil)
 				continue
 			}
-			spec := id + "@" + r.DSH[id]
-			p.add(title, "Закройте DSH Desktop · профиль desktop · "+spec, func() (string, error) {
-				if _, err := t.run(dsh, "plugin", "--profile", "desktop", "add", spec); err != nil {
-					if strings.Contains(err.Error(), "--accept-risk") || strings.Contains(err.Error(), "incompatible") {
-						return "", fmt.Errorf("DSH отклонил несовместимый плагин %s. Проверьте версию в DSH Desktop", id)
-					}
-					return "", err
-				}
-				return "Добавлен в профиль desktop", nil
-			})
+			if dsh != dshTested {
+				p.add(title, "Для DSH "+dsh+" совместимость не подтверждена. Проверенная версия · "+dshTested, nil)
+				continue
+			}
+			p.add(title, "Закройте DSH Desktop · профиль desktop · "+id+"@"+pin+" · DSH "+dsh, func() (string, error) { return t.addDSH(id, pin, dsh) })
 		}
 	}
 }

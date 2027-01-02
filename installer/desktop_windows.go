@@ -47,3 +47,19 @@ func trayHost() bool { return true }
 func prepareCommand(cmd *exec.Cmd)                 { cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true} }
 func appImageLauncher(exe, id, title string) error { return os.ErrInvalid }
 func (t target) discordShortcut() error            { return os.ErrInvalid }
+
+func systemNotice(message string) {
+	// No application-provided text is evaluated as PowerShell.
+	const script = `Add-Type -AssemblyName System.Windows.Forms
+    $n = New-Object System.Windows.Forms.NotifyIcon
+    try {
+        $n.Icon = [System.Drawing.SystemIcons]::Information
+        $n.Visible = $true
+        $n.ShowBalloonTip(5000, 'My Fedora', $env:MY_FEDORA_NOTICE, [System.Windows.Forms.ToolTipIcon]::Info)
+        Start-Sleep -Seconds 6
+    } finally { $n.Dispose() }`
+	cmd := exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script)
+	cmd.Env = append(os.Environ(), "MY_FEDORA_NOTICE="+message)
+	prepareCommand(cmd)
+	_ = cmd.Run()
+}

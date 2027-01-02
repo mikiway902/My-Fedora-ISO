@@ -82,6 +82,9 @@ func sourcesFor(t target) (sourceCatalog, error) {
 			put(k, src, strings.TrimPrefix(k, "extra:"))
 		}
 	}
+	if t.native == "apt" {
+		put(ruKey, "vendor-deb", "rudesktop")
+	}
 	t.releaseRoutes(c)
 	return c, nil
 }

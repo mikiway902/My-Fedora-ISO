@@ -20,7 +20,7 @@ import (
 )
 
 // Release builds set this from a validated my-fedora-vMAJOR.MINOR.PATCH tag.
-var appVersion = "0.1.1"
+var appVersion = "0.1.2"
 
 const (
 	appRepo       = "mikiway902/My-Fedora-ISO"

@@ -4,6 +4,7 @@ go 1.22
 
 require (
 	fyne.io/systray v1.12.2
+	github.com/Masterminds/semver/v3 v3.4.0
 	github.com/ebitengine/purego v0.10.2
 	github.com/godbus/dbus/v5 v5.1.0
 	github.com/gofrs/flock v0.12.1

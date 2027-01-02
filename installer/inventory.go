@@ -13,6 +13,7 @@ import (
 
 // Inventory is read-only. Display metadata is never used as an installation ID.
 type installedCopy struct {
+	Rollback          string   `json:"rollback,omitempty"`
 	Key               string   `json:"key"`
 	Title             string   `json:"title"`
 	ID                string   `json:"id"`
@@ -29,9 +30,11 @@ type installedCopy struct {
 	Profile           string   `json:"profile,omitempty"`
 	Trash             string   `json:"trash,omitempty"`
 	native            bool
+	aur               bool
 	build             string
 	managed           bool
 	wrapper, redirect string
+	binding           string
 	flatID            string
 }
 type inventoryReport struct {
@@ -117,8 +120,12 @@ func (t target) installedApps() inventoryReport {
 		if err != nil {
 			r.issue("RPM", err)
 		}
+		versions := map[string]string{}
 		for _, line := range strings.Split(out, "\n") {
 			f := strings.Split(line, "\t")
+			if len(f) == 4 && f[2] == t.linuxArch() {
+				versions[f[0]] = f[1]
+			}
 			if len(f) != 4 || byName[f[0]] == "" {
 				continue
 			}
@@ -126,12 +133,17 @@ func (t target) installedApps() inventoryReport {
 			key := byName[f[0]]
 			r.Items = append(r.Items, installedCopy{Key: key, Title: c.Titles[key], ID: f[0] + "." + f[2], Version: f[1], Source: "RPM", Scope: machine, Size: displaySize(size), Path: systemExecutable(key, f[0]), native: true})
 		}
+		for i := range r.Items {
+			if id, ok := strings.CutPrefix(r.Items[i].Key, "rpm:"); ok {
+				r.Items[i].Note, _ = asconStatus(id, versions)
+			}
+		}
 	}
 	if t.native == "apt" || t.native == "pacman" {
 		src := t.native
 		ids := []string{src}
 		if src == "apt" {
-			ids = append(ids, "ghdeb", "deb")
+			ids = append(ids, "ghdeb", "deb", "vendor-deb")
 		} else {
 			ids = append(ids, "aur")
 		}
@@ -141,7 +153,15 @@ func (t target) installedApps() inventoryReport {
 		}
 		for id, key := range catalogIndex(c, ids...) {
 			if versions[id] != "" {
-				r.Items = append(r.Items, installedCopy{Key: key, Title: c.Titles[key], ID: id, Version: versions[id], Source: sourceNames[src], Scope: machine, Path: systemExecutable(key, id), native: true})
+				item := installedCopy{Key: key, Title: c.Titles[key], ID: id, Version: versions[id], Source: sourceNames[src], Scope: machine, Path: systemExecutable(key, id), native: true}
+				if src == "pacman" && id == c.Apps[key]["aur"] && id != c.Apps[key]["pacman"] {
+					item.aur = true
+					item.Note = "Имя совпадает с пакетом AUR. Перед обновлением проверьте PKGBUILD в терминале."
+					if id == "localsend-bin" {
+						item.Path = systemExecutable(key, "localsend")
+					}
+				}
+				r.Items = append(r.Items, item)
 			}
 		}
 	}
@@ -272,6 +292,9 @@ func (t target) localApps(r *inventoryReport, c sourceCatalog) {
 		}
 		r.Items = append(r.Items, installedCopy{Key: discordKey, Title: "Discord", ID: "discord", Source: "Discord Stable", Scope: personal, Version: version, Path: filepath.Join(t.discordDir(), "discord")})
 	}
+	if t.hasMathcad() {
+		r.Items = append(r.Items, installedCopy{Key: "local:mathcad15", Title: "PTC Mathcad 15", Source: "Локальный ярлык", ID: "io.local.Mathcad15", Scope: personal, Path: filepath.Join(t.dataHome(), "mathcad15/bin/mathcad15"), Note: "Найден ярлык Wine. Установку и лицензию проверьте в Mathcad."})
+	}
 	t.customLaunchers(r, c)
 }
 
@@ -283,7 +306,24 @@ $apps=foreach($root in 'HKCU:\Software','HKLM:\Software','HKLM:\Software\WOW6432
   [PSCustomObject]@{Title=[string]$_.DisplayName;Version=[string]$_.DisplayVersion;Path=[string]$_.InstallLocation;ID=[string]$_.PSChildName;User=$root.StartsWith('HKCU');KB=[long]$_.EstimatedSize}
  }
 }
-ConvertTo-Json -Compress -InputObject @($apps)`
+# Read only Start menu links on local drives. Never execute a target, read
+# shortcut arguments, run uninstall commands or persist a shortcut.
+$links = try {
+ $shell = New-Object -ComObject WScript.Shell
+ foreach ($menu in 'Programs','CommonPrograms') {
+  $dir=[Environment]::GetFolderPath($menu)
+  if ($dir -notmatch '^[A-Za-z]:\\') {continue}
+  Get-ChildItem -LiteralPath $dir -Filter '*.lnk' -File -Recurse -ErrorAction SilentlyContinue | Sort-Object FullName | ForEach-Object {
+   try {
+    $target=[string]$shell.CreateShortcut($_.FullName).TargetPath
+    if ($target -match '^[A-Za-z]:\\.+\.exe$' -and [System.IO.File]::Exists($target)) {
+     [PSCustomObject]@{Link=$_.FullName;Target=$target;User=($menu -eq 'Programs')}
+    }
+   } catch {}
+  }
+ }
+} catch { @() }
+ConvertTo-Json -Compress -InputObject (@($apps)+@($links))`
 
 func (t target) windowsApps(r *inventoryReport, c sourceCatalog) {
 	if !t.has("powershell.exe") {
@@ -291,11 +331,7 @@ func (t target) windowsApps(r *inventoryReport, c sourceCatalog) {
 		return
 	}
 	out, err := t.run("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", listWindowsApps)
-	var rows []struct {
-		Title, Version, Path, ID string
-		User                     bool
-		KB                       int64
-	}
+	var rows []windowsRow
 	if err == nil {
 		err = json.Unmarshal([]byte(out), &rows)
 	}
@@ -313,6 +349,10 @@ func (t target) windowsApps(r *inventoryReport, c sourceCatalog) {
 			r.Items = append(r.Items, installedCopy{Key: "windows:" + strings.ToLower(a.Title), Title: a.Title, ID: a.ID, Source: "Реестр Windows", Scope: scope, Version: a.Version, Path: a.Path, Size: displaySize(a.KB * 1024)})
 		}
 	}
+	if t.has("winget") && err == nil {
+		t.matchWinGet(r, c)
+	}
+	windowsLinks(r.Items, rows)
 	if t.has("scoop") || t.has("scoop.cmd") {
 		versions, err := nativeVersions(t.run, "scoop")
 		if err != nil {
@@ -325,7 +365,19 @@ func (t target) windowsApps(r *inventoryReport, c sourceCatalog) {
 			if title == "" {
 				title = filepath.Base(id)
 			}
-			r.Items = append(r.Items, installedCopy{Key: "windows:" + strings.ToLower(title), Title: title, ID: id, Source: "Scoop", Version: v})
+			key := ids[id]
+			if key == "" {
+				key = "windows:" + strings.ToLower(title)
+			}
+			r.Items = append(r.Items, installedCopy{Key: key, Title: title, ID: id, Source: "Scoop", Version: v})
 		}
 	}
+}
+
+func (t target) hasMathcad() bool {
+	if t.platform != "linux" || !filepath.IsAbs(t.home) {
+		return false
+	}
+	exe := filepath.Join(t.dataHome(), "mathcad15/bin/mathcad15")
+	return executable(exe) && launchPath(desktopCommand(smallText(filepath.Join(t.dataHome(), "applications/io.local.Mathcad15.desktop")))) == exe
 }

@@ -272,6 +272,13 @@ func (t target) installRelease(key, src, scope string, a artifact, upgrade bool)
 	return t.installReleaseMode(key, src, scope, a, upgrade, false)
 }
 func (t target) installReleaseMode(key, src, scope string, a artifact, upgrade, reinstall bool) (string, error) {
+	install := func() (string, error) { return t.applyRelease(key, src, scope, a, upgrade, reinstall) }
+	if key == dshKey && upgrade {
+		return t.guardDSH(a.Version, install)
+	}
+	return install()
+}
+func (t target) applyRelease(key, src, scope string, a artifact, upgrade, reinstall bool) (string, error) {
 	id := strings.SplitN(key, ":", 2)[1]
 	if src == "canary" {
 		if scope != "--user" && scope != "--system" {
@@ -309,25 +316,10 @@ func (t target) installReleaseMode(key, src, scope string, a artifact, upgrade, 
 		if err := download(a, file); err != nil {
 			return "", err
 		}
-		var details string
-		var err error
-		if src == "ghrpm" {
-			details, err = t.run("rpm", "-qp", "--qf", "%{NAME} %{VERSION} %{ARCH}", file)
-		} else if src == "ghdeb" {
-			details, err = t.run("dpkg-deb", "--show", "--showformat=${Package} ${Version} ${Architecture}", file)
-		} else {
-			return "", fmt.Errorf("неизвестный формат")
-		}
-		if err != nil {
+		if err := t.validatePackage(file, src, id, a.Version); err != nil {
 			return "", err
 		}
-		arch := t.arch
-		if src == "ghrpm" {
-			arch = t.linuxArch()
-		}
-		if !packageMatches(details, id, a.Version, arch) {
-			return "", fmt.Errorf("не совпали имя, версия или архитектура %s", id)
-		}
+		var err error
 		if src == "ghrpm" {
 			op := "install"
 			if upgrade {
@@ -353,6 +345,29 @@ func (t target) installReleaseMode(key, src, scope string, a artifact, upgrade, 
 		return "Проверено · " + now, nil
 	})
 }
+func (t target) validatePackage(file, src, id, version string) error {
+	var details string
+	var err error
+	if src == "ghrpm" {
+		details, err = t.run("rpm", "-qp", "--qf", "%{NAME} %{VERSION} %{ARCH}", file)
+	} else if src == "ghdeb" {
+		details, err = t.run("dpkg-deb", "--show", "--showformat=${Package} ${Version} ${Architecture}", file)
+	} else {
+		return fmt.Errorf("неизвестный формат")
+	}
+	if err != nil {
+		return err
+	}
+	arch := t.arch
+	if src == "ghrpm" {
+		arch = t.linuxArch()
+	}
+	if !packageMatches(details, id, version, arch) {
+		return fmt.Errorf("не совпали имя, версия или архитектура %s", id)
+	}
+	return nil
+}
+
 func normalizedVersion(v string) string {
 	v = strings.ReplaceAll(v, "~rc.", "-rc.")
 	if i := strings.LastIndexByte(v, '-'); i > 0 {

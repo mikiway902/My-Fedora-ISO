@@ -115,7 +115,22 @@ func appImageLauncher(exe, id, title string) error {
 		return err
 	}
 	body := "[Desktop Entry]\nType=Application\nName=" + title + "\n" + cmd + "\nTerminal=false\nCategories=Utility;\n"
-	return writeAtomic(filepath.Join(dir, "applications", "my-fedora-"+id+".desktop"), []byte(body), 0644)
+	// Install a new entry without replacing files that appeared between
+	// the initial check and the end of a long download.
+	apps := filepath.Join(dir, "applications")
+	if err = os.MkdirAll(apps, 0755); err != nil {
+		return err
+	}
+	tmp, err := os.MkdirTemp(apps, ".my-fedora-launcher-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(tmp)
+	stage := filepath.Join(tmp, "launcher")
+	if err = os.WriteFile(stage, []byte(body), 0644); err != nil {
+		return err
+	}
+	return os.Link(stage, filepath.Join(apps, "my-fedora-"+id+".desktop"))
 }
 
 func (t target) discordShortcut() error {
@@ -147,4 +162,11 @@ func (t target) discordShortcut() error {
 		return writeAtomic(path, []byte(body), 0644)
 	}
 	return fmt.Errorf("не удалось создать ярлык Discord")
+}
+
+func systemNotice(message string) {
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "notify-send", "--app-name=My Fedora", "--icon=my-fedora", "--", "My Fedora", message)
+	_ = cmd.Run()
 }

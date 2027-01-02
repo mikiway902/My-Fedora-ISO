@@ -112,6 +112,9 @@ func (t target) directUpdates(c sourceCatalog, skip map[string]bool) ([]componen
 			if live[id] == "" || src != "appimage" && (live[id] == rec.Installed || !directVersionMatches(src, live[id], pin.Version)) {
 				return fmt.Errorf("новая версия не подтверждена")
 			}
+			if src == "appimage" {
+				return nil
+			}
 			return saveReceipt(key, src, live[id], pin)
 		}})
 	}
@@ -232,6 +235,12 @@ func (t target) additionalScans(report *updateReport, add func(string, []compone
 	}
 	if err == nil {
 		t.scanReleases(c, pref, add)
+		if t.home != "" && t.platform == "linux" && (t.native == "apt" || t.fedora) {
+			items, e := t.ruUpdate()
+			if e != nil || len(items) > 0 {
+				add("RuDesktop", items, e)
+			}
+		}
 	}
 	skip := map[string]bool{}
 	if t.home != "" {

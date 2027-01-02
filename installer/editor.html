@@ -6,21 +6,21 @@
 <title>My Fedora · Избранное</title>
 <style>
 *{box-sizing:border-box}
-:root{font:15px/1.45 system-ui,sans-serif;color:#1b2435;background:#f7f8fb;--blue:#4558d8;--edge:#e1e5ef;--muted:#626d82}
+:root{font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--canvas);--blue:#4558d8;--edge:#e1e5ef;--muted:#626d82}
 body,h1,h2,p{margin:0}
 button,input{font:inherit;color:inherit}
 button,label,input[type=checkbox]{cursor:pointer}
 button{border:0;background:none;font-size:14px;font-weight:550;padding:9px 13px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-button:hover{background:#edf0f7}
+button:hover{background:var(--hover)}
 button:focus-visible,input:focus-visible{outline:3px solid #90abff;outline-offset:2px}
 button:disabled{opacity:.55;cursor:default}
 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
-aside{position:fixed;inset:0 auto 0 0;width:268px;padding:27px 16px 18px;background:white;border-right:1px solid var(--edge);overflow:auto;display:flex;flex-direction:column}
+aside{position:fixed;inset:0 auto 0 0;width:268px;padding:27px 16px 18px;background:var(--surface);border-right:1px solid var(--edge);overflow:auto;display:flex;flex-direction:column}
 .brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:730;letter-spacing:-.7px;margin:0 12px 30px}
-.brand svg{height:36px;width:36px;background:var(--blue);color:white;padding:6px;border-radius:11px}
-nav button{display:flex;width:100%;justify-content:start;padding:11px 12px;gap:11px;font-weight:500;margin-bottom:3px;color:#444f64;text-align:left}
+.brand svg{height:36px;width:36px;background:var(--accent);color:white;padding:6px;border-radius:11px}
+nav button{display:flex;width:100%;justify-content:start;padding:11px 12px;gap:11px;font-weight:500;margin-bottom:3px;color:var(--ink-soft);text-align:left}
 nav button small{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
-nav button[aria-current=true]{background:#edf0ff;color:#384ec8;font-weight:650}
+nav button[aria-current=true]{background:var(--tint);color:var(--blue);font-weight:650}
 nav button[aria-current=true] small{color:inherit}
 nav h2{color:#7b8597;font-size:11px;text-transform:uppercase;letter-spacing:1.1px;margin:25px 12px 10px}
 aside p{margin:auto 12px 0;padding-top:24px;color:var(--muted);font-size:13px}
@@ -29,38 +29,38 @@ header,.tools,.actions,.preset-title,.app,.plugin{display:flex;gap:10px;align-it
 header,.tools,.preset-title{justify-content:space-between;flex-wrap:wrap}
 h1{font-size:29px;letter-spacing:-.9px;line-height:1.25}
 #stats{margin-top:5px;color:var(--muted);font-size:14px}
-.actions button{background:white;border:1px solid #d9deea;box-shadow:0 1px 2px #1b254209;white-space:nowrap}
+.actions button{background:var(--surface);border:1px solid var(--border);box-shadow:0 1px 2px #1b254209;white-space:nowrap}
 .actions button:hover{border-color:var(--blue);color:var(--blue)}
-.actions .primary{background:var(--blue);color:white;border-color:var(--blue)}
+.actions .primary{background:var(--accent);color:white;border-color:var(--blue)}
 .actions .primary:hover{color:white;background:#374ac8}
 .tools{margin:27px 0 24px;gap:6px}
-#category,#sort{max-width:100%;width:235px;min-height:42px;padding:8px 10px;background:white;border:1px solid #d8deea;border-radius:10px;font:inherit;font-size:14px;color:inherit;cursor:pointer;margin-right:8px}
-.search{display:flex;align-items:center;gap:10px;flex:1;background:white;border:1px solid #d8deea;border-radius:10px;padding:10px 14px;color:var(--muted);min-width:215px;margin-right:8px}
+#category,#sort{max-width:100%;width:235px;min-height:42px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;font:inherit;font-size:14px;color:inherit;cursor:pointer;margin-right:8px}
+.search{display:flex;align-items:center;gap:10px;flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--muted);min-width:215px;margin-right:8px}
 .search:focus-within{border-color:var(--blue)}
-.search input{width:100%;min-width:0;background:transparent;border:none;outline:none;padding:0;color:#1b2435;font-size:14px}
+.search input{width:100%;min-width:0;background:transparent;border:none;outline:none;padding:0;color:var(--ink);font-size:14px}
 .tools button,.preset-title button{font-size:13px;color:var(--blue);padding:8px}
 .group{margin:0 0 24px}
 .group h2{font-size:16px;letter-spacing:-.2px;margin:0 0 10px}
 .group h2 span{font-size:13px;font-weight:500;color:var(--muted);margin-left:10px}
-.list{border:1px solid var(--edge);background:white;border-radius:15px;overflow:hidden;box-shadow:0 2px 3px #1b254204}
+.list{border:1px solid var(--edge);background:var(--surface);border-radius:15px;overflow:hidden;box-shadow:0 2px 3px #1b254204}
 article+article{border-top:1px solid var(--edge)}
 .app{gap:14px;min-height:67px;padding:11px 19px}
-.app:hover{background:#f9faff}
+.app:hover{background:var(--raised)}
 .app label{display:flex;align-items:center;gap:15px;flex:1;min-width:0}
 input[type=checkbox]{width:19px;height:19px;flex:none;accent-color:var(--blue);margin:0}
 strong{font-size:15px;font-weight:610;overflow-wrap:anywhere}
 .info{display:block;color:var(--muted);font-size:12px;margin-top:1px;overflow-wrap:anywhere}
-.manual{color:#98601d}
-.expand{color:var(--blue);font-size:13px;background:#f0f3ff}
+.manual{color:var(--warn)}
+.expand{color:var(--blue);font-size:13px;background:var(--tint)}
 .expand[aria-expanded=true] svg{transform:rotate(180deg)}
 .expand svg{width:16px}
-.plugins{background:#f9faff;padding:6px 21px 12px 53px;border-top:1px solid var(--edge)}
+.plugins{background:var(--raised);padding:6px 21px 12px 53px;border-top:1px solid var(--edge)}
 .preset-title{font-size:13px;font-weight:600;padding:6px 0}
-.plugin{justify-content:space-between;padding:10px 0;border-top:1px solid #e8ebf3;font-size:14px;font-weight:550}
+.plugin{justify-content:space-between;padding:10px 0;border-top:1px solid var(--edge);font-size:14px;font-weight:550}
 .plugin .info{font-weight:400}
-input.switch{appearance:none;position:relative;width:38px;height:22px;border-radius:12px;background:#b9c1d0;transition:background .15s}
-.switch:checked{background:var(--blue)}
-.switch:after{content:'';position:absolute;left:3px;top:3px;background:white;height:16px;width:16px;border-radius:50%;box-shadow:0 1px 3px #0002;transition:transform .15s}
+input.switch{appearance:none;position:relative;width:38px;height:22px;border-radius:12px;background:var(--track);transition:background .15s}
+.switch:checked{background:var(--accent)}
+.switch:after{content:'';position:absolute;left:3px;top:3px;background:var(--surface);height:16px;width:16px;border-radius:50%;box-shadow:0 1px 3px #0002;transition:transform .15s}
 .switch:checked:after{transform:translateX(16px)}
 #empty{text-align:center;padding:50px 10px;color:var(--muted)}
 #notice{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#222e48;padding:12px 19px;border-radius:12px;color:white;box-shadow:0 4px 18px #0002}
@@ -80,9 +80,9 @@ input.switch{appearance:none;position:relative;width:38px;height:22px;border-rad
  #category,#sort{width:100%;margin-right:0}
  h1{font-size:24px}header{gap:16px}.actions button{font-size:13px}
 }
-#favorite-bar,#extension-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#eef1ff;padding:14px 18px;border-radius:12px;margin:18px 0;position:sticky;top:8px;z-index:1}
+#favorite-bar,#extension-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--tint);padding:14px 18px;border-radius:12px;margin:18px 0;position:sticky;top:8px;z-index:1}
 #favorite-hint,#hint{font-size:14px;flex:1;min-width:190px}
-#review-favorites,#review,#confirm{background:var(--blue);color:white}
+#review-favorites,#review,#confirm{background:var(--accent);color:white}
 dialog{border:none;border-radius:18px;padding:24px;width:min(92vw,565px);color:inherit;box-shadow:0 10px 40px #18223c30}
 dialog::backdrop{background:#121c3666}
 dialog p{margin:12px 0;color:var(--muted);font-size:14px}
@@ -90,21 +90,21 @@ dialog p{margin:12px 0;color:var(--muted);font-size:14px}
 #plan summary{cursor:pointer;padding:12px 0;font-weight:600}
 #plan>details,#plan>div,#plan details>div{border-top:1px solid var(--edge);padding:9px 0}
 #plan p{margin:3px 0 0;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
-.failed{color:#a03928}
-.done{color:#14744f}
+.failed{color:var(--danger)}
+.done{color:var(--success)}
 dialog footer{display:flex;gap:10px;justify-content:end;flex-wrap:wrap}
 .badge{color:var(--muted);font-size:12px;font-weight:550}
 #discovery,.sources{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #discovery{justify-content:space-between;margin:18px 0 0}
-.sources{padding:4px;background:#e8ebf3;border-radius:12px}
+.sources{padding:4px;background:var(--edge);border-radius:12px}
 .sources button{font-size:13px;color:var(--muted)}
-.sources [aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 1px 3px #223a6f1c}
+.sources [aria-pressed=true]{background:var(--surface);color:var(--blue);box-shadow:0 1px 3px #223a6f1c}
 #sort{margin:0;width:auto}
 #discovery:not([hidden])+.tools{margin:12px 0 14px}
 .results{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 #result-label{margin:0 0 14px;overflow-wrap:anywhere}
 #installed-filter{display:flex;gap:8px;align-items:center;margin-bottom:14px}
-#more,#find-more{margin:10px auto;color:var(--blue);display:flex;background:#eef0ff}
+#more,#find-more{margin:10px auto;color:var(--blue);display:flex;background:var(--tint)}
 #feed .info{white-space:normal;overflow-wrap:anywhere}
 #feed .badge{white-space:nowrap}
 #reload{font-size:13px;color:var(--blue)}
@@ -117,65 +117,67 @@ dialog footer{display:flex;gap:10px;justify-content:end;flex-wrap:wrap}
 .update-row>:first-child:not(input,svg),.summary div{flex:1;min-width:0}
 label.update-row{cursor:pointer}
 #updates input:disabled{opacity:.52;cursor:default}
-.summary{background:#eef1ff}
+.summary{background:var(--tint)}
 .summary svg{width:24px;height:24px;color:var(--blue)}
 #update-items{max-height:300px;overflow:auto}
 #update-items label div{flex:1;min-width:0}
-#update-items label:hover{background:#f8f9ff}
+#update-items label:hover{background:var(--raised)}
 #update-tools{justify-content:space-between;padding:10px 12px;color:var(--blue)}
-#update-selected{background:var(--blue);color:white}
+#update-selected{background:var(--accent);color:white}
 #updates #update-note{margin-top:11px}
 #update-results{padding:10px 18px;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap;max-height:180px;overflow:auto}
-#updates select{font:inherit;font-size:13px;background:white;color:inherit;border:1px solid #d8deea;border-radius:8px;padding:8px}
+#updates select{font:inherit;font-size:13px;background:var(--surface);color:inherit;border:1px solid var(--border);border-radius:8px;padding:8px}
 #install-my{white-space:normal}
-#self-action{color:var(--blue);background:#eef1ff;white-space:normal}
-#updates #self-message.failed{color:#a02e20}
+#self-action{color:var(--blue);background:var(--tint);white-space:normal}
+#updates #self-message.failed{color:var(--danger)}
 @media(max-width:900px){nav #updates-tab{order:-1}}
 @media(max-width:550px){.update-row{flex-wrap:wrap;gap:8px;padding:12px}.update-row>div:first-child,.update-row>label{min-width:160px}.update-row input.switch{margin-left:auto}}
 
 #source-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 8px;color:var(--muted);font-size:13px}
-#source-bar select,#source-choice{font:inherit;background:white;border:1px solid #d8deea;border-radius:9px;padding:8px;color:inherit}
+#source-bar select,#source-choice{font:inherit;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:8px;color:inherit}
 #source-order{font-size:12px}
-.pick-source{font-size:12px;padding:6px 9px;color:#4052c3;background:#f1f3ff;max-width:170px}
+.pick-source{font-size:12px;padding:6px 9px;color:var(--blue);background:var(--tint);max-width:170px}
 #source-dialog label{display:flex;gap:10px;align-items:center;margin:15px 0}
 #source-choice{width:100%}
 #source-dialog h2{margin:0;font-size:20px}
-#source-error{color:#ae3a25}
+#source-error{color:var(--danger)}
 @media(max-width:740px){.app{flex-wrap:wrap}.app label{flex-basis:60%}.pick-source{margin-left:auto}}
 #inventory header p,#inventory-status,#inventory .copy-note{font-size:13px;color:var(--muted);margin:5px 0}
 #inventory .tools{margin:20px 0 12px;gap:12px}
-#inventory .tools select{background:white;border:1px solid #d8deea;border-radius:10px;font:inherit;font-size:14px;padding:10px;max-width:100%}
+#inventory .tools select{background:var(--surface);border:1px solid var(--border);border-radius:10px;font:inherit;font-size:14px;padding:10px;max-width:100%}
 #inventory .tools label{display:flex;align-items:center;gap:8px;font-size:14px}
 #inventory-list{margin-top:14px}
 #inventory-list article{padding:14px 18px;overflow-wrap:anywhere}
 #inventory-list h2{display:flex;align-items:center;gap:10px;font-size:16px;margin:0}
-#inventory-list h2 span,#inventory-list .active-copy{font-size:12px;padding:3px 9px;border-radius:12px;background:#edf0ff;color:#384ec8;font-weight:550}
-#inventory-list .active-copy{background:#e2f6ec;color:#126942}
+#inventory-list h2 span,#inventory-list .active-copy{font-size:12px;padding:3px 9px;border-radius:12px;background:var(--tint);color:var(--blue);font-weight:550}
+#inventory-list .active-copy{background:var(--success-bg);color:var(--success)}
 #inventory-list details{margin-top:8px}
-#inventory-list summary{cursor:pointer;font-size:14px;color:#4052ae}
+#inventory-list summary{cursor:pointer;font-size:14px;color:var(--blue)}
 #inventory-list summary span{display:inline-block;margin:2px 6px 2px 0}
-#inventory-list dl{display:grid;grid-template-columns: minmax(75px,auto) 1fr;gap:5px 15px;background:#f7f8fb;padding:12px;border-radius:10px;margin:8px 0 0;font-size:13px;user-select:text}
+#inventory-list dl{display:grid;grid-template-columns: minmax(75px,auto) 1fr;gap:5px 15px;background:var(--canvas);padding:12px;border-radius:10px;margin:8px 0 0;font-size:13px;user-select:text}
 #inventory-list dt{color:var(--muted)}
 #inventory-list dd{margin:0;min-width:0}
-#inventory-issues{color:#953d1c;font-size:13px;overflow-wrap:anywhere}
+#inventory-issues{color:var(--danger);font-size:13px;overflow-wrap:anywhere}
 @media(max-width:900px){nav #inventory-tab{order:-1}}
 .copy-tools{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0 6px}
-.copy-tools button,.copy-tools select{font-size:13px;border:1px solid var(--edge);background:white;color:#384ec8;border-radius:9px;padding:8px;max-width:100%}
-.copy-tools button:hover{background:#edf0ff}
-.copy-tools .remove-copy,#copy-dialog .danger{color:#ae3024;background:#fff2ef}
+.copy-tools button,.copy-tools select{font-size:13px;border:1px solid var(--edge);background:var(--surface);color:var(--blue);border-radius:9px;padding:8px;max-width:100%}
+.copy-tools button:hover{background:var(--tint)}
+.copy-tools .remove-copy,#copy-dialog .danger{color:var(--danger);background:var(--danger-bg)}
 #copy-dialog h2{margin-top:0;font-size:20px}
 #copy-dialog p,#copy-plan li{overflow-wrap:anywhere}
 #copy-plan{padding-left:22px;max-height:42vh;overflow:auto;font-size:14px}
 #copy-plan li{padding:5px 0}
 #copy-dialog label{display:flex;gap:10px;align-items:center;font-size:14px}
-#copy-message[role="alert"]{color:#ae3024}
-#copy-confirm{background:var(--blue);color:white}
+#copy-message[role="alert"]{color:var(--danger)}
+#copy-confirm{background:var(--accent);color:white}
 #copy-confirm.danger{background:#aa3224;color:white}
+/*theme.css*/
 </style>
 <aside>
  <div class="brand"><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>My Fedora</div>
  <nav aria-label="Каталог"></nav>
  <p id="date"></p>
+ <label class="theme-picker"><span>Тема</span><select id="theme" aria-label="Тема оформления"><option value="system">Системная</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label>
 </aside>
 <main id="library">
  <header>
@@ -186,6 +188,10 @@ label.update-row{cursor:pointer}
    <button id="save" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Сохранить профиль</button>
   </div>
  </header>
+ <div id="recovery-bar" class="callout" hidden>
+  <div><strong>Незавершённая установка</strong><p id="recovery-message"></p></div>
+  <button id="recovery-dismiss">Сбросить план</button><button id="recovery-review" class="primary">Проверить заново</button>
+ </div>
  <div id="source-bar" hidden>
   <label for="source-default">Предпочтительный источник</label>
   <select id="source-default"></select><span id="source-order"></span>
@@ -252,6 +258,9 @@ label.update-row{cursor:pointer}
     <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
     <div role="status"><strong id="update-summary">Загрузка…</strong><p id="update-when"></p></div>
    </div>
+   <div class="progress-line" id="update-progress" hidden></div>
+   <div id="update-reboot" class="callout" hidden>Во время последней проверки система рекомендовала перезагрузку. Если вы ещё не перезагружались, сохраните работу и сделайте это в удобное время.</div>
+   <div id="update-waiting" class="callout" hidden><div><strong>Ожидание выхода</strong><p id="waiting-text"></p></div><button id="waiting-cancel">Отменить повтор</button></div>
    <div id="update-items"></div>
    <div id="update-tools" class="update-row" hidden><button id="update-all">Выбрать все</button><button id="update-selected">Обновить выбранные</button></div>
    <div id="update-results" hidden></div>
@@ -268,6 +277,7 @@ label.update-row{cursor:pointer}
     <div role="status"><strong id="self-version">My Fedora</strong><p id="self-message"></p></div>
     <button id="self-action">Проверить версию</button>
    </div>
+   <label class="update-row"><div><strong>Системные уведомления</strong><p>Показывать результаты обновления и предупреждения, когда My Fedora свёрнута.</p></div><input id="pref-notifications" class="switch" type="checkbox"></label>
    <label class="update-row" id="self-setting" hidden>
     <div><strong>Обновлять My Fedora автоматически</strong><p>Проверять подписанные выпуски на GitHub каждые 6 часов. После загрузки приложение перезапустится при простое или обновится при следующем запуске.</p></div>
     <input id="pref-self" class="switch" type="checkbox">
@@ -300,10 +310,12 @@ label.update-row{cursor:pointer}
   <p id="update-note">Для фоновой работы установите My Fedora. Системные пакеты обновляются только после подтверждения.</p>
  </section>
 </main>
+/*panels.html*/
 <dialog id="copy-dialog" aria-labelledby="copy-title">
  <h2 id="copy-title"></h2>
  <p id="copy-message" role="status"></p>
  <label id="copy-keep"><input type="checkbox" checked id="keep-settings">Сохранить настройки на месте</label>
+ <div id="copy-progress" class="progress-line" hidden></div>
  <ol id="copy-plan"></ol>
  <footer><button id="copy-close">Отмена</button><button id="copy-confirm" hidden>Подтвердить</button></footer>
 </dialog>
@@ -323,6 +335,7 @@ label.update-row{cursor:pointer}
 <dialog id="review-dialog" aria-labelledby="plan-title">
  <h2 id="plan-title">Проверка перед установкой</h2>
  <p id="method"></p>
+ <div id="install-progress" class="progress-line" hidden></div>
  <div id="plan" aria-live="polite"></div>
  <footer><button id="cancel">Отмена</button><button id="confirm">Установить</button></footer>
 </dialog>
@@ -476,6 +489,7 @@ function notify(text) {
   clearTimeout(timer);
   timer = setTimeout(() => $('#notice').hidden = true, 4000);
 }
+/*panels.js*/
 function refresh() {
   if(bridge)syncSources();
   let total = 0, count = 0;
@@ -540,10 +554,12 @@ function filter() {
 }
 function navigate(index) {
   tab = index;
+  showPanel(index);
   $('#library').hidden = index < 0;
   $('#inventory').hidden = index !== -2;
   $('#updates').hidden = index !== -1;
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current',Number(b.dataset.page) === index));
+  if (index <= -3) return;
   if (index === -2) {
     loadInventory();
     window.scrollTo(0,0);
@@ -569,16 +585,18 @@ function navigate(index) {
 function addApp(list, group, key, title) {
   const node = el('article'), app = el('div','app'), label = el('label'), box = el('input');
   box.type = 'checkbox';
-  box.checked = true;
+  box.checked = !(catalog.optIn||[]).includes(key);
   box.onchange = refresh;
   box.setAttribute('aria-label',title);
   const name = el('span'), info = el('span','info',sources[key.split(':')[0]]);
   if(bridge && routeFor(key).length)info.textContent=routeFor(key).map(id=>bridge.sourceNames[id]).join(' · ');
+  else if(key==='rpm:rudesktop')info.textContent='rudesktop.ru · удалённый доступ · по подтверждению';
+  else if(key.startsWith('gnome:') && catalog.formerlyManual.includes(key))info.textContent='GNOME Extensions · проверка совместимости';
   else if(bridge && catalog.formerlyManual.includes(key))info.textContent='Нет источника для этой системы';
   if (manual.has(key)) info.append(el('span','manual',' · Установить вручную'));
   name.append(el('strong','',title),info);
   label.append(box,name);
-  app.append(label);
+  app.append(appMark(key,title),label);
   sourceControl(app,key,title);
   node.append(app);
   list.append(node);
@@ -633,7 +651,7 @@ function exportProfile() {
   if (store.length) profile.store = store;
   return profile;
 }
-function loadProfile(profile) {
+function decodeProfile(profile) {
   const legacy = profile.format === 'my-fedora-favorites-v1';
   const check = valid => { if (!valid) throw Error('Несовместимый профиль'); };
   check(legacy || profile.format === 'my-fedora-favorites-v2');
@@ -653,19 +671,23 @@ function loadProfile(profile) {
   if (Object.hasOwn(profile,'extras')) {
     check(!legacy && Array.isArray(profile.extras));
     for (const key of profile.extras) {
-      check(typeof key === 'string' && Object.hasOwn(extras,key));
+      check(typeof key === 'string' && Object.hasOwn(extras,key) && !chosen.has(key));
       chosen.add(key);
     }
   }
   if (Object.hasOwn(profile,'store')) {
-    check(!legacy && Array.isArray(profile.store) && profile.store.every(storeID));
+    check(!legacy && Array.isArray(profile.store) && profile.store.every(storeID) && new Set(profile.store).size===profile.store.length);
   }
   check(plugins && typeof plugins === 'object' && !Array.isArray(plugins));
   for (const [key, ids] of Object.entries(plugins)) {
     check(Object.hasOwn(presets,key) && (legacy || chosen.has(key)) && Array.isArray(ids));
-    check(ids.every(id => typeof id === 'string' && Object.hasOwn(presets[key],id)));
+    check(ids.every(id => typeof id === 'string' && Object.hasOwn(presets[key],id)) && new Set(ids).size===ids.length);
   }
   if (!legacy) for (const key of Object.keys(presets)) check(chosen.has(key) === Object.hasOwn(plugins,key));
+  return {chosen,plugins};
+}
+function loadProfile(profile) {
+  const {chosen,plugins}=decodeProfile(profile);
   for (const [key,row] of rows) {
     row.box.checked = chosen.has(key);
     row.toggles.forEach((toggle,id) => toggle.checked = (plugins[key] || []).includes(id));
@@ -696,7 +718,7 @@ labels.forEach((title,i) => {
     updates.onclick = () => navigate(-1);
     $('nav').append(updates);
   }
-  if (i === 3) $('nav').append(el('h2','','Категории'));
+  if (i === 3) { addPanels(); $('nav').append(el('h2','','Категории')); }
   const button = el('button');
   button.dataset.page = i;
   if (i === 2) button.dataset.section = 'extras';
@@ -804,7 +826,7 @@ function renderFeed() {
     if (item.description) text.append(el('span','info',item.description));
     if (item.id) text.append(el('span','info',item.id));
     label.append(box,text);
-    app.append(label);
+    app.append(appMark(key,item.title),label);
     sourceControl(app,key,item.title);
     if (bridge && (!supported(key)||remote.get(key)?.installed)) {
       const status = !supported(key) ? (extras[key]?.linuxX64Only ? 'Только x86-64' : 'Недоступно') :
@@ -849,6 +871,7 @@ $('#file').onchange = async event => {
   const file = event.target.files[0];
   if (!file) return;
   try {
+    if(file.size>512*1024) throw Error();
     loadProfile(JSON.parse(await file.text()));
     notify('Профиль открыт');
   } catch {
@@ -889,12 +912,13 @@ function post(path, body) {
 }
 let inventory = [], inventoryBackups = [], scanning = false;
 const copyDialog = $('#copy-dialog');
-const copyLabels = {update:'Обновить',reinstall:'Переустановить',backup:'Сохранить настройки',restore:'Восстановить',remove:'Удалить',
+const copyLabels = {driver:'Установить прошивку',rollback:'Откатить версию',update:'Обновить',reinstall:'Переустановить',backup:'Сохранить настройки',restore:'Восстановить',remove:'Удалить',
   'switch-rpm':'Перейти на RPM','switch-flatpak':'Перейти на Flatpak','switch-appimage':'Перейти на AppImage'};
 function copyTools(app) {
   const tools = el('div','copy-tools');
   for (const action of app.actions || []) {
     const button = el('button',action === 'remove' ? 'remove-copy' : '',copyLabels[action]);
+    if (action==='rollback') button.textContent='Вернуть '+app.rollback;
     button.onclick = () => previewCopy(app,action);
     tools.append(button);
   }
@@ -912,6 +936,7 @@ function copyTools(app) {
     tools.append(select,restore);
   }
   if (!tools.children.length) tools.append(el('span','info','Для этой копии доступен только просмотр.'));
+  if (!app.rollback && app.actions?.includes('update')) tools.append(el('span','info','Откат недоступен. Нет проверенной предыдущей версии для этой копии.'));
   return tools;
 }
 async function copyRequest(path,body) {
@@ -942,7 +967,7 @@ function previewCopy(app,action,snapshot='') {
     message.setAttribute('role','status');
     message.textContent = 'Проверяем выбранную копию…';
     try {
-      const data = await copyRequest('copy-plan',{ref:app.ref,action,snapshot,trash:removing && !!app.trash && !keep.checked});
+      const data = action==='driver' ? await copyRequest('driver-plan',{name:app.device.name,package:app.device.package}) : await copyRequest('copy-plan',{ref:app.ref,action,snapshot,trash:removing && !!app.trash && !keep.checked});
       if (id!==generation || !copyDialog.open) return;
       for (const step of data.steps) plan.append(el('li','',step));
       message.textContent = action.startsWith('switch-') ? 'Проверьте оба формата перед заменой.' :
@@ -954,6 +979,7 @@ function previewCopy(app,action,snapshot='') {
         $('#copy-keep').hidden = true;
         plan.replaceChildren();
         message.textContent = 'Выполняем операцию и проверяем результат…';
+        const finish=watchTransfer('#copy-progress',copyLabels[action]);
         try {
           const result = await copyRequest('copy-apply',{token:data.token});
           message.textContent = result.status;
@@ -961,7 +987,8 @@ function previewCopy(app,action,snapshot='') {
         finally {
           close.textContent = 'Закрыть';
           close.disabled = false;
-          loadInventory();
+          finish();
+          if(action==='driver')loadHardware();else loadInventory();
         }
       };
     } catch(e) { if (id===generation) error(e); }
@@ -1051,7 +1078,7 @@ $('#inventory-refresh').onclick = loadInventory;
 $('#inventory-query').oninput = showInventory;
 inventorySource.onchange = $('#duplicates').onchange = showInventory;
 function showPlan() { return showFavorites(true); }
-async function showFavorites(additional=false) {
+async function showFavorites(additional=false,resume="") {
   if (!bridge || installing) return;
   const plan = $('#plan');
   plan.replaceChildren();
@@ -1064,7 +1091,7 @@ async function showFavorites(additional=false) {
   review.addEventListener('close', () => controller.abort(), {once:true});
   try {
     const {selected, manual, presets} = exportProfile();
-    const response = await post('favorites-plan', additional ? {extraKeys:chosenExtras().filter(supported)} : {selected,manual,presets});
+    const response = await post('favorites-plan', resume ? {resume} : additional ? {extraKeys:chosenExtras().filter(supported)} : {selected,manual,presets});
     if (!response.ok) throw Error(response.status === 409 ? 'Дождитесь окончания другой операции.' : 'Перезапустите My Fedora.');
     const data = await response.json();
     if (controller.signal.aborted) return;
@@ -1093,12 +1120,30 @@ async function showFavorites(additional=false) {
     }
     $('#plan-title').textContent = (additional?'Ещё программы':'Избранное')+' · проверка перед установкой';
     const notes = ['Проверьте источники программ и плагинов. Установщик также загрузит необходимые зависимости.'];
-    if(data.steps.some(s=>s.state==='ready'&&s.detail.startsWith('AUR')))notes.push('AUR содержит пользовательские сценарии сборки. Проверьте их в терминале.');
+    if (resume) notes.unshift(data.changed?'План изменился после повторной проверки. Подтвердите новый состав.':'План проверен заново. Подтвердите оставшиеся шаги.');
+    if(data.steps.some(s=>s.state==='ready'&&s.detail.startsWith('AUR')))notes.push('В AUR сценарии составляют пользователи. Проверьте PKGBUILD в терминале. Для отмены выберите Abort или завершите ввод по Ctrl+D до начала установки.');
     if (windows) notes.push('Windows может запросить подтверждение.');
     if (data.steps.some(s => s.state === 'ready' && s.detail.includes('Polkit'))) notes.push('Для системных пакетов нужны права администратора.');
     if (data.steps.some(s => s.state === 'ready' && /^(Flathub|Flatpak)/.test(s.detail))) notes.push('При необходимости добавится Flathub для текущего пользователя.');
     $('#method').textContent = actions.length ? notes.join(' ') : 'Нет автоматических действий для этого выбора.';
     if (actions.length) confirmPlan(actions, 'Выполнить', data.steps.filter(step => step.state === 'manual').length);
+    else if (resume) {
+      $('#method').textContent = data.steps.every(step=>step.state==='installed') ?
+        'Уже установлено всё, что было в сохранённом плане. Можно завершить план.' :
+        'Остались ручные действия. Можно сохранить план для повтора или завершить его.';
+      const done = $('#confirm');
+      done.textContent = 'Завершить план';
+      done.hidden = false;
+      done.onclick = async () => {
+        done.disabled = true;
+        try {
+          await copyRequest('discard-plan',{id:resume});
+          $('#recovery-bar').hidden = true;
+          review.close();
+        } catch(e) { $('#method').textContent = e.message; }
+        finally { done.disabled=false; }
+      };
+    }
     plan.scrollTop = 0;
   } catch (e) {
     if (controller.signal.aborted) return;
@@ -1120,7 +1165,8 @@ function confirmPlan(actions, label, manualCount = 0) {
       status.textContent = 'Установка…';
       status.scrollIntoView({block:'nearest'});
       try {
-        const response = await post(path, body);
+        const finish=watchTransfer('#install-progress','Шаг '+index+' из '+actions.length);
+        const response = await post(path, body).finally(finish);
         if (!response.ok) throw Error(response.status === 409 ? 'Установка уже выполняется' : 'Перезапустите My Fedora.');
         const result = await response.json();
         if (result.error) throw Object.assign(Error(result.error), {canceled: result.canceled === true});
@@ -1158,6 +1204,7 @@ function confirmPlan(actions, label, manualCount = 0) {
     $('#cancel').textContent = 'Закрыть';
     $('#cancel').disabled = false;
     installing = false;
+    loadRecovery();
     filter();
   };
 }
@@ -1179,7 +1226,8 @@ if (bridge) {
     const shortcut = {KeyO:'#open',KeyS:'#save',KeyF:'#search'}[event.code];
     if (!shortcut || !event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
-    if (review.open || copyDialog.open || $('#source-dialog').open || event.repeat || tab === -1) return;
+    if (document.querySelector('dialog[open]') || event.repeat || tab === -1) return;
+    if(tab<=-3){ if(tab===-4 && shortcut==='#search') $('#history-query').focus(); return; }
     if (tab === -2) {
       if (shortcut === '#search') { $('#inventory-query').focus(); $('#inventory-query').select(); }
       return;
@@ -1192,7 +1240,7 @@ if (bridge) {
   restoreSelection(bridge.selected || []);
 }
 let updateState, updatingUI = false;
-const settingsKeys = ['self','toTray','startup','check','auto','hours'];
+const settingsKeys = ['notifications','self','toTray','startup','check','auto','hours'];
 const initialProfile = JSON.stringify(exportProfile());
 let idleSince = Date.now();
 function safeToRestart() {
@@ -1269,6 +1317,7 @@ function renderUpdates(state) {
     if (done.length) log.append(el('div','done','Обновлено · '+done.join(', ')));
     for (const message of issues) log.append(el('div','failed',message));
   }
+  renderActivity(state);
   renderSelf(state);
   updateState = state;
   $('#update-tools').hidden = !count;
@@ -1379,6 +1428,9 @@ if (bridge?.desktop) {
     if (!review.open && tab!==-1 && updateState?.current && updateState.prefs.self && !updateState.restarting) desktopRequest('updates-status');
   }, 30000);
 }
+/*profiles.js*/
+/*offline.js*/
+loadRecovery();
 navigate(bridge?.browse || selection.size ? 2 : 0);
 if (bridge?.profile) {
   loadProfile({format:'my-fedora-favorites-v2', ...bridge.profile});

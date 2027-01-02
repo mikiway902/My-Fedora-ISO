@@ -149,3 +149,36 @@ func TestInventoryAccess(t *testing.T) {
 		}
 	}
 }
+
+func TestLauncherBindings(t *testing.T) {
+	h := inventoryHome(t)
+	dest := filepath.Join(h.home, "Applications", "localsend.AppImage")
+	inventoryFile(t, dest, "custom")
+	if err := saveReceipt("extra:localsend", "appimage", "present", artifact{Version: "1.18.1", SHA256: digest([]byte("custom"))}); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(h.dataHome(), "applications", "my-fedora-localsend.desktop")
+	command := "/usr/bin/env LANG=C GTK_THEME=\"Test Theme\" \"" + dest + "\" %U"
+	for _, unsafe := range []string{"env PATH=/elsewhere " + dest, "env LD_PRELOAD=user " + dest, "sh -c " + dest, "env -S " + dest, "\"" + dest, "../" + dest} {
+		if launchPath(unsafe) != "" {
+			t.Fatalf("unexpected executable %s", unsafe)
+		}
+	}
+	if launchPath(command) != dest {
+		t.Fatal(command)
+	}
+	inventoryFile(t, link, "[Desktop Entry]\nExec="+command+"\n")
+	inv := h.installedApps()
+	if len(inv.Items) != 1 || !inv.Items[0].Active {
+		t.Fatal(inv)
+	}
+	a := inv.Items[0]
+	p, err := h.prepareCopy(copyRequest{Ref: a.Ref, Action: "remove"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	inventoryFile(t, link, "[Desktop Entry]\nExec="+command+" --new\n")
+	if _, err = p.execute(); err == nil || smallText(dest) != "custom" {
+		t.Fatal("modified launcher accepted", err)
+	}
+}

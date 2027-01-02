@@ -62,6 +62,8 @@ func (t target) rpmRemoval(a installedCopy) ([]string, error) {
 func (t target) removeCopy(a installedCopy, rpmIDs []string) error {
 	var err error
 	switch {
+	case a.Source == "WinGet":
+		return t.winGetRun(a, "uninstall", a.Version)
 	case a.flatID != "":
 		_, err = t.run("flatpak", "uninstall", a.scopeFlag(), "--app", "--noninteractive", "app/"+a.ID)
 	case a.native && safePackage.MatchString(a.ID):
@@ -118,6 +120,22 @@ func (t target) removeCopy(a installedCopy, rpmIDs []string) error {
 }
 
 func (t target) planChange(c sourceCatalog, a installedCopy, op, dest string) (copyChange, error) {
+	if a.Source == "WinGet" {
+		return t.winGetChange(a, op)
+	}
+	if a.Key == ruKey {
+		live, err := t.ruInstalled()
+		if err != nil {
+			return copyChange{}, err
+		}
+		_, pin := t.ruPackage()
+		if live == "" || live != normalizedVersion(a.Version) || op == "update" && !newerRelease(pin.Version, live) || op == "reinstall" && pin.Version != live {
+			return copyChange{}, fmt.Errorf("для этой версии RuDesktop нет подходящего проверенного пакета")
+		}
+		return copyChange{ruWarning + " · rudesktop.ru · " + pin.Version + " · SHA256 " + pin.SHA256, func() error { _, e := t.installRu(live, op == "reinstall"); return e }, func(b installedCopy) bool {
+			return b.Source == a.Source && b.ID == a.ID && normalizedVersion(b.Version) == pin.Version
+		}}, nil
+	}
 	move := strings.HasPrefix(op, "switch-")
 	if !move {
 		dest = a.format()
@@ -147,6 +165,12 @@ func (t target) planChange(c sourceCatalog, a installedCopy, op, dest string) (c
 		return copyChange{message, func() error { _, err := t.installDiscordMode(true, v, op == "reinstall"); return err }, func(b installedCopy) bool { return same(b) && (b.Version == v || newerRelease(b.Version, v)) }}, nil
 	}
 	src := t.nativeSource()
+	if a.aur {
+		if src != "pacman" || op != "update" || c.Apps[a.Key]["aur"] != a.ID {
+			return copyChange{}, fmt.Errorf("пакет AUR не подтверждён")
+		}
+		src = "aur"
+	}
 	if a.Source == "Scoop" {
 		src = "scoop"
 	}
@@ -177,6 +201,9 @@ func (t target) planChange(c sourceCatalog, a installedCopy, op, dest string) (c
 			continue
 		}
 		return copyChange{"Обновление · " + item.Next, func() error {
+			if src == "aur" {
+				return item.custom()
+			}
 			if src == "scoop" {
 				_, e := scoop(t.run, "update", id)
 				return e
@@ -383,10 +410,8 @@ func (t target) artifactChange(c sourceCatalog, a installedCopy, op, dest string
 				return fmt.Errorf("AppImage изменился")
 			}
 		}
-		if _, err := directInstall(t, c, a.Key, "appimage", !move); err != nil {
-			return err
-		}
-		return saveReceipt(a.Key, "appimage", "present", pin)
+		_, err := directInstall(t, c, a.Key, "appimage", !move)
+		return err
 	}, func(b installedCopy) bool {
 		return b.managed && b.Path == path && b.build == pin.SHA256 && b.Version == pin.Version
 	}}, nil

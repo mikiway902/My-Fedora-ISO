@@ -22,6 +22,7 @@ type copyRequest struct {
 	Trash    bool
 }
 type copyPlan struct {
+	event   historyEntry
 	Token   string   `json:"token"`
 	Steps   []string `json:"steps"`
 	expires time.Time
@@ -34,7 +35,7 @@ type copyChange struct {
 }
 
 func (a installedCopy) fingerprint() string {
-	data, _ := json.Marshal([]string{a.Key, a.Source, a.Scope, a.ID, a.Path, a.Version, a.build})
+	data, _ := json.Marshal([]string{a.Key, a.Source, a.Scope, a.ID, a.Path, a.Version, a.build, a.Launcher, a.binding, a.wrapper, a.redirect})
 	return digest(data)
 }
 func (a installedCopy) scopeFlag() string {
@@ -73,11 +74,24 @@ func (t target) actions(r *inventoryReport, c sourceCatalog) {
 				a.Actions = append(a.Actions, "update", "reinstall")
 			}
 			removable = true
+		case a.aur && !t.has("pkexec"):
+			if helper, _ := t.aurTools(); helper != "" {
+				a.Actions = append(a.Actions, "update")
+			}
 		case a.native && t.has("pkexec") && safePackage.MatchString(a.ID):
 			if a.Source == "RPM" && !t.fedora && t.native != "zypper" {
 				continue
 			}
-			a.Actions = append(a.Actions, "update", "reinstall")
+			switch {
+			case a.aur:
+				if helper, _ := t.aurTools(); helper != "" {
+					a.Actions = append(a.Actions, "update")
+				}
+			case a.Key == "rpm:"+kompasStudy || a.Key == "rpm:"+polynomLibrary:
+				// Updates need a local licensed distribution.
+			default:
+				a.Actions = append(a.Actions, "update", "reinstall")
+			}
 			removable = true
 			if a.Key == dshKey && slices.ContainsFunc(r.Items, func(b installedCopy) bool {
 				return b.Key == dshKey && b.Source == "DSH Desktop · локальная сборка"
@@ -86,10 +100,17 @@ func (t target) actions(r *inventoryReport, c sourceCatalog) {
 				a.Note = "Удаление недоступно, пока локальная сборка зависит от системной."
 			}
 		case a.managed:
+			if old, _, err := previousImage(*a); err == nil {
+				a.Actions = append(a.Actions, "rollback")
+				a.Rollback = old.Version
+			}
 			a.Actions = append(a.Actions, "update", "reinstall")
 			removable = true
 		case a.Source == "Discord Stable" && t.arch == "amd64":
 			a.Actions = append(a.Actions, "update", "reinstall")
+		case a.Source == "WinGet" && a.ID != "" && c.Apps[a.Key]["winget"] == a.ID && (a.Scope == machine || a.Scope == personal):
+			a.Actions = append(a.Actions, "update")
+			removable = true
 		case a.Source == "Scoop" && c.Titles[c.keyFor("scoop", a.ID)] != "":
 			a.Actions = append(a.Actions, "update")
 		}
@@ -200,6 +221,8 @@ func (s *session) copyAPI(w http.ResponseWriter, r *http.Request, endpoint strin
 	defer s.installing.Store(false)
 	s.plan = nil
 	status, err := plan.execute()
+	plan.event.Outcome = resultLabel(err)
+	s.desktop.record(plan.event)
 	if err != nil {
 		fail(err)
 		return
@@ -251,6 +274,10 @@ func (t target) prepareCopy(req copyRequest) (*copyPlan, error) {
 	if !(slices.Contains(a.Actions, req.Action) || req.Action == "restore" && a.Profile != "") || req.Trash && (req.Action != "remove" || a.Trash == "") {
 		return nil, fmt.Errorf("действие недоступно для выбранной копии")
 	}
+	var saved receipt
+	if req.Action == "remove" && a.managed {
+		saved, _, _ = savedAppImage(a)
+	}
 	var trashInfo os.FileInfo
 	if req.Trash {
 		trashInfo, err = os.Lstat(a.Trash)
@@ -262,10 +289,16 @@ func (t target) prepareCopy(req copyRequest) (*copyPlan, error) {
 	if _, err = rand.Read(nonce[:]); err != nil {
 		return nil, err
 	}
-	plan := &copyPlan{Token: hex.EncodeToString(nonce[:]), expires: time.Now().Add(10 * time.Minute)}
+	plan := &copyPlan{event: historyEntry{Title: a.Title, Source: a.Source, Before: a.Version, Action: operationLabels[req.Action]}, Token: hex.EncodeToString(nonce[:]), expires: time.Now().Add(10 * time.Minute)}
 	plan.Steps = append(plan.Steps, strings.Join([]string{a.Title, a.Source, a.Scope, a.ID, a.Version}, " · "))
 	if a.Path != "" {
 		plan.Steps = append(plan.Steps, a.Path)
+	}
+	if a.Source == "WinGet" && req.Action == "remove" {
+		plan.Steps = append(plan.Steps, "WinGet вызовет штатное удаление этой версии. Сохранение пользовательских данных зависит от деинсталлятора программы.")
+	}
+	if a.Launcher != "" {
+		plan.Steps = append(plan.Steps, "Ярлык выбранной копии · "+a.Launcher)
 	}
 	if a.Note != "" {
 		plan.Steps = append(plan.Steps, a.Note)
@@ -306,6 +339,13 @@ func (t target) prepareCopy(req copyRequest) (*copyPlan, error) {
 			return nil, err
 		}
 	}
+	if req.Action == "rollback" {
+		change, err = t.rollbackChange(a)
+		if err != nil {
+			return nil, err
+		}
+		plan.Steps = append(plan.Steps, change.description)
+	}
 	if move || req.Action == "update" || req.Action == "reinstall" {
 		c, e := sourcesFor(t)
 		if e != nil {
@@ -323,16 +363,19 @@ func (t target) prepareCopy(req copyRequest) (*copyPlan, error) {
 			msg = "Проверить новую копию и только затем удалить прежнюю · " + a.ID
 		}
 		plan.Steps = append(plan.Steps, msg)
+		if saved.SHA256 != "" {
+			plan.Steps = append(plan.Steps, "Удалить сохранённую копию AppImage "+saved.Version+" · SHA256 "+saved.SHA256)
+		}
 		if len(rpmIDs) > 1 {
 			plan.Steps = append(plan.Steps, "Вместе с приложением будут удалены связанные пакеты той же сборки · "+strings.Join(rpmIDs[1:], ", "))
 		}
 		if req.Trash {
 			plan.Steps = append(plan.Steps, "Переместить в корзину весь каталог настроек · "+a.Trash)
-		} else {
+		} else if a.Source != "WinGet" {
 			plan.Steps = append(plan.Steps, "Сохранить пользовательские настройки на месте. Другой формат может использовать отдельный профиль.")
 		}
 	}
-	if a.native || dest == "rpm" || a.Scope == machine && a.flatID != "" {
+	if a.Source == "WinGet" && a.Scope == machine || a.native || dest == "rpm" || a.Scope == machine && a.flatID != "" {
 		plan.Steps = append(plan.Steps, "Могут потребоваться права администратора. Установка может добавить зависимости.")
 	}
 	if req.Action != "backup" {
@@ -347,6 +390,9 @@ func (t target) prepareCopy(req copyRequest) (*copyPlan, error) {
 		now, e := findCopy(live, a.Ref)
 		if e != nil || !slices.Equal(initial, groupIDs(live, a.Key)) || !slices.Equal(now.Actions, a.Actions) || now.Trash != a.Trash {
 			return "", fmt.Errorf("установки изменились, повторите проверку")
+		}
+		if req.Action != "backup" && activeProcesses(t).copyBusy(a) {
+			return "", errAppRunning
 		}
 		latest, e := p.read()
 		if e != nil || digest(latest) != digest(raw) {
@@ -380,6 +426,7 @@ func (t target) prepareCopy(req copyRequest) (*copyPlan, error) {
 			if len(matched) != 1 {
 				return "", fmt.Errorf("не удалось подтвердить новую копию или версию")
 			}
+			plan.event.After = matched[0].Version
 			others = append(others, matched[0].Ref)
 			slices.Sort(others)
 			expected := slices.Clone(others)
@@ -394,6 +441,11 @@ func (t target) prepareCopy(req copyRequest) (*copyPlan, error) {
 				return "Результат проверен · " + matched[0].ID + " " + matched[0].Version, nil
 			}
 		}
+		if saved.SHA256 != "" {
+			if current, _, err := savedAppImage(a); err != nil || current != saved {
+				return "", fmt.Errorf("сохранённая копия изменилась, повторите предпросмотр")
+			}
+		}
 		if err := t.removeCopy(a, rpmIDs); err != nil {
 			if move {
 				return "", fmt.Errorf("новая копия проверена, не удалось удалить прежнюю · %w", err)
@@ -406,6 +458,11 @@ func (t target) prepareCopy(req copyRequest) (*copyPlan, error) {
 		}
 		if !slices.Equal(others, groupIDs(remaining, a.Key)) {
 			return "", fmt.Errorf("удаление выбранной копии без изменения остальных не подтверждено")
+		}
+		if saved.SHA256 != "" {
+			if err := removeSavedAppImage(a, saved); err != nil {
+				return "", fmt.Errorf("приложение удалено, проверьте резервную копию · %w", err)
+			}
 		}
 		if req.Trash {
 			dir, statErr := os.Lstat(a.Trash)

@@ -3,6 +3,7 @@ package main
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"path/filepath"
 	"slices"
@@ -20,10 +21,14 @@ type component struct {
 	Build   string `json:"build,omitempty"`
 	// The native package manager is the only source of executable arguments.
 	manager, scope, id string
+	silentRetry        bool
 	custom             func() error
 }
 
 type updateReport struct {
+	events     []historyEntry
+	Deferred   []string    `json:"deferred,omitempty"`
+	Reboot     bool        `json:"reboot,omitempty"`
 	Checked    int64       `json:"checked"`
 	Generation string      `json:"generation"`
 	Items      []component `json:"items"`
@@ -273,7 +278,12 @@ func (r *updateReport) applyChecked(run runner, selected map[string]component, a
 		if before != nil {
 			if err := before(item); err != nil {
 				remaining = append(remaining, item)
-				r.Errors = append(r.Errors, item.Title+" · не удалось сохранить настройки · "+err.Error())
+				r.outcome(item, err)
+				if errors.Is(err, errAppRunning) {
+					r.Deferred = append(r.Deferred, item.Title)
+				} else {
+					r.Errors = append(r.Errors, item.Title+" · не удалось сохранить настройки · "+err.Error())
+				}
 				continue
 			}
 		}
@@ -282,8 +292,8 @@ func (r *updateReport) applyChecked(run runner, selected map[string]component, a
 		case "flatpak":
 			_, err = run("flatpak", "update", item.scope, "--noninteractive", "app/"+item.id)
 		case "winget":
-			args := []string{"upgrade", "--id", item.id, "--exact", "--source", "winget", "--scope", item.scope, "--disable-interactivity"}
-			if automatic {
+			args := []string{"upgrade", "--id", item.id, "--exact", "--source", "winget", "--scope", item.scope, "--version", item.Next, "--disable-interactivity"}
+			if automatic || item.silentRetry {
 				args = append(args, "--silent")
 			}
 			_, err = run("winget", args...)
@@ -299,10 +309,12 @@ func (r *updateReport) applyChecked(run runner, selected map[string]component, a
 			err = fmt.Errorf("неизвестный источник")
 		}
 		if err != nil {
+			r.outcome(item, err)
 			r.Errors = append(r.Errors, item.Title+" · "+err.Error())
 			remaining = append(remaining, item)
 		} else if item.manager == "direct" || item.manager == "aur" {
 			// These handlers verify their own artifacts and versions.
+			r.outcome(item, nil)
 			r.Applied = append(r.Applied, item.Title)
 		} else {
 			pending = append(pending, item)
@@ -329,9 +341,11 @@ func (r *updateReport) applyChecked(run runner, selected map[string]component, a
 		}
 		if err != nil {
 			remaining = append(remaining, item)
+			r.outcome(item, err)
 			r.Errors = append(r.Errors, item.Title+" · "+err.Error())
 			continue
 		}
+		r.outcome(item, nil)
 		r.Applied = append(r.Applied, item.Title)
 	}
 	r.Items = remaining
@@ -340,10 +354,24 @@ func (r *updateReport) applyChecked(run runner, selected map[string]component, a
 // Caller holds desktop.mu. A single worker owns both scan and application,
 // serialized with the existing favorites and store installers.
 func (s *session) beginUpdates(apply bool, req updateRequest, automatic bool) error {
+	return s.startUpdates(apply, req, automatic, false)
+}
+func (s *session) startUpdates(apply bool, req updateRequest, automatic, retryWaiting bool) error {
 	d := s.desktop
 	var selected map[string]component
 	var err error
-	if apply && !automatic {
+	retries := map[string]queuedUpdate{}
+	if retryWaiting {
+		selected = map[string]component{}
+		for _, key := range req.Keys {
+			retry, ok := d.waiting[key]
+			if !ok {
+				return fmt.Errorf("отложенный выбор изменился")
+			}
+			retries[key] = retry
+			selected[key] = retry.Item
+		}
+	} else if apply && !automatic {
 		selected, err = d.result.selection(req)
 		if err != nil {
 			return err
@@ -351,6 +379,9 @@ func (s *session) beginUpdates(apply bool, req updateRequest, automatic bool) er
 	}
 	if !s.busy.TryLock() {
 		return fmt.Errorf("другая операция ещё выполняется")
+	}
+	for key := range selected {
+		delete(d.waiting, key)
 	}
 	d.running = "Проверяем обновления…"
 	if apply {
@@ -363,10 +394,18 @@ func (s *session) beginUpdates(apply bool, req updateRequest, automatic bool) er
 		t := host(s.run)
 		report := t.scan()
 		if apply {
-			report.applyChecked(s.run, selected, automatic, t.backupBeforeUpdate())
+			s.applyUpdates(t, &report, selected, automatic, retries)
 		}
+		report.Reboot = t.rebootRequired()
 		d.mu.Lock()
 		defer d.mu.Unlock()
+		outcome := "Готово"
+		if len(report.Errors) > 0 {
+			outcome = "Ошибка"
+		}
+		report.events = append(report.events, historyEntry{Action: "Проверка", Title: "Обновления", Source: "My Fedora", Outcome: outcome})
+		d.record(report.events...)
+		d.notifyReport(report)
 		d.result = report
 		d.running = ""
 		if err := writeJSON(filepath.Join(d.dir, "last-check.json"), report); err != nil {
@@ -399,7 +438,7 @@ func (s *session) schedule() {
 		if d.selfDue(time.Now()) {
 			_ = d.checkSelf(false)
 		}
-		if d.due(time.Now()) {
+		if !s.pendingUpdates(time.Now()) && d.due(time.Now()) {
 			_ = s.beginUpdates(d.prefs.Auto, updateRequest{}, true)
 		}
 		d.mu.Unlock()

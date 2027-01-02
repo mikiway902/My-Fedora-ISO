@@ -48,10 +48,8 @@ func (t target) releaseItem(cache releaseCache, c sourceCatalog, key, src, scope
 				return fmt.Errorf("файл вручную изменён, обновление пропущено")
 			}
 			c.remember(key, t.arch, src, a)
-			if _, err := directInstall(t, c, key, src, true); err != nil {
-				return err
-			}
-			return saveReceipt(key, src, "present", a)
+			_, err = directInstall(t, c, key, src, true)
+			return err
 		case "canary":
 			now, err := t.compassVersion(scope)
 			if err != nil {

@@ -101,6 +101,9 @@ func TestFavoritesWinGet(t *testing.T) {
 		if args[2] != "Hibbiki.Chromium" || !slices.Contains(args, "--exact") {
 			t.Fatal(args)
 		}
+		if args[0] == "list" && slices.Contains(calls, "install") {
+			return "Chromium Hibbiki.Chromium 140.0.1 winget", nil
+		}
 		if args[0] == "show" {
 			return "Chromium [Hibbiki.Chromium]", nil
 		}
@@ -110,7 +113,7 @@ func TestFavoritesWinGet(t *testing.T) {
 	if err != nil || strings.Join(calls, " ") != "list show" {
 		t.Fatal(err, calls)
 	}
-	if _, err = p.Steps[0].execute(); err != nil || strings.Join(calls, " ") != "list show list list install" {
+	if _, err = p.Steps[0].execute(); err != nil || strings.Join(calls, " ") != "list show list list install list" {
 		t.Fatal(err, calls)
 	}
 }
@@ -118,9 +121,12 @@ func TestFavoritesWinGet(t *testing.T) {
 func TestFavoritesPlugins(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("DSH_HOME", filepath.Join(home, ".dsh"))
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
+	t.Setenv("XDG_DATA_HOME", filepath.Join(home, ".local/share"))
 	for name, data := range map[string]string{
-		".dsh/profiles/desktop/package.json": `{"dependencies":{"dsh-pocket":"2"},"dsh":{"profile":{"bundles":["dsh-ops"]}}}`,
-		".pi-desktop/plugins/registry.json":  `[{"id":"pi.thinkrail","enabled":false},{"id":"pi.web-access","enabled":true}]`,
+		".dsh/profiles/desktop/node_modules/dsh-ops/package.json": `{"name":"dsh-ops","version":"0.5.7","engines":{"dsh":">=0.3.0-rc.1 <0.4.0-0"}}`,
+		".dsh/profiles/desktop/package.json":                      `{"dependencies":{"dsh-pocket":"2"},"dsh":{"profile":{"bundles":["dsh-ops"]}}}`,
+		".pi-desktop/plugins/registry.json":                       `[{"id":"pi.thinkrail","enabled":false},{"id":"pi.web-access","enabled":true}]`,
 	} {
 		path := filepath.Join(home, name)
 		if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
@@ -140,8 +146,13 @@ func TestFavoritesPlugins(t *testing.T) {
 				return "SST-Dev.OpenCode\n", nil
 			}
 		case "dsh":
+			if args[0] == "--version" {
+				return "0.3.0-rc.3", nil
+			}
 			if strings.Join(args, " ") == "plugin --profile desktop add dsh-free-search@1.0.9" {
 				calls++
+				inventoryFile(t, filepath.Join(home, ".dsh/profiles/desktop/package.json"), `{"dependencies":{"dsh-pocket":"2","dsh-free-search":"1.0.9"},"dsh":{"profile":{"bundles":["dsh-ops","dsh-free-search"]}}}`)
+				inventoryFile(t, filepath.Join(home, ".dsh/profiles/desktop/node_modules/dsh-free-search/package.json"), `{"name":"dsh-free-search","version":"1.0.9"}`)
 				return "", nil
 			}
 		}

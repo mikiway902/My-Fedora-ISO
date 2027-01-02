@@ -333,10 +333,40 @@ func (r *resolver) probe(key, src, id string) (bool, error) {
 	return false, fmt.Errorf("неизвестный источник")
 }
 
+var errDebConflict = errors.New("Установка остановлена из-за конфликта зависимостей")
+
+// APT simulation runs unprivileged. Keep --no-remove on the real command
+// as well in case the solver result changes between preview and execution.
+func debPreflight(run runner, file string) error {
+	if !filepath.IsAbs(file) || !strings.HasSuffix(file, ".deb") {
+		return fmt.Errorf("неверный путь к DEB")
+	}
+	raw, err := run("apt-get", "--simulate", "install", file)
+	if err != nil {
+		return fmt.Errorf("APT не подтвердил зависимости DEB · %w", err)
+	}
+	var removals []string
+	for _, line := range strings.Split(raw, "\n") {
+		f := strings.Fields(line)
+		if len(f) >= 2 && (f[0] == "Remv" || f[0] == "Purg") {
+			removals = append(removals, f[1])
+		}
+	}
+	if len(removals) > 0 {
+		return fmt.Errorf("%w. APT потребовалось бы удалить пакеты · %s. Проверьте их вручную", errDebConflict, strings.Join(removals, ", "))
+	}
+	return nil
+}
+
 func nativeInstall(run runner, src, id string, upgrade bool) (string, error) {
 	var args []string
 	switch src {
 	case "apt", "deb":
+		if src == "deb" {
+			if err := debPreflight(run, id); err != nil {
+				return "", err
+			}
+		}
 		args = []string{"/usr/bin/apt-get", "-y", "--no-remove", "install"}
 		if upgrade && src == "apt" {
 			args = append(args, "--only-upgrade")

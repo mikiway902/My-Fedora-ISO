@@ -11,6 +11,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -20,17 +21,19 @@ import (
 )
 
 type session struct {
-	desktop    *desktop
-	host, path string
-	html       []byte
-	store      map[string]extra
-	run        runner
-	plan       *favoritePlan
-	copyPlan   *copyPlan
-	busy       sync.Mutex
-	installing atomic.Bool
-	saving     atomic.Bool
-	scanning   atomic.Bool
+	art          sync.Mutex
+	hardwareScan sync.Mutex
+	desktop      *desktop
+	host, path   string
+	html         []byte
+	store        map[string]extra
+	run          runner
+	plan         *favoritePlan
+	copyPlan     *copyPlan
+	busy         sync.Mutex
+	installing   atomic.Bool
+	saving       atomic.Bool
+	scanning     atomic.Bool
 }
 
 func (s *session) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -63,7 +66,42 @@ func (s *session) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.desktopAPI(w, r, endpoint)
 		return
 	}
-	if endpoint == "favorites-plan" || endpoint == "favorites-step" || endpoint == "sources" {
+	if endpoint == "hardware" || endpoint == "driver-plan" {
+		s.hardwareAPI(w, r, endpoint)
+		return
+	}
+	if endpoint == "appearance" && s.desktop != nil {
+		var q struct{ Theme string }
+		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 256)).Decode(&q) != nil || (q.Theme != "system" && q.Theme != "light" && q.Theme != "dark") {
+			http.Error(w, "invalid", 400)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		if err := writeJSON(filepath.Join(s.desktop.dir, "appearance.json"), q); err != nil {
+			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+			return
+		}
+		json.NewEncoder(w).Encode(q)
+		return
+	}
+	if endpoint == "art" {
+		s.artAPI(w, r)
+		return
+	}
+	if endpoint == "offline-list" || endpoint == "offline-plan" {
+		s.offlineAPI(w, r, endpoint)
+		return
+	}
+	if endpoint == "journal" {
+		s.journalAPI(w)
+		return
+	}
+	if endpoint == "progress" {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(currentTransfer())
+		return
+	}
+	if endpoint == "favorites-plan" || endpoint == "favorites-step" || endpoint == "recovery" || endpoint == "discard-plan" || endpoint == "sources" {
 		s.favorites(w, r, endpoint)
 		return
 	}
@@ -130,15 +168,21 @@ func serve(listener net.Listener, html []byte, selected []string, browse bool, q
 		return fmt.Errorf("настройки источников: %w", err)
 	}
 	aliases := map[string]string{}
+	flatIDs := map[string]string{}
 	for k, row := range db.Apps {
 		if id := row["flatpak"]; id != "" {
 			aliases["flathub:"+id] = k
+			flatIDs[k] = id
 		}
 		if id := row["winget"]; id != "" {
 			aliases["winget:"+id] = k
 		}
 	}
-	bridge, _ := json.Marshal(map[string]any{"routes": db.options(t), "sourceNames": sourceNames, "sourceOrder": t.order(), "aliases": aliases, "desktop": d != nil, "profile": profile, "platform": runtime.GOOS, "arch": runtime.GOARCH, "available": managerAvailable(), "selected": selected, "browse": browse, "query": query})
+	var appearance struct{ Theme string }
+	if d != nil {
+		_ = readJSON(filepath.Join(d.dir, "appearance.json"), &appearance)
+	}
+	bridge, _ := json.Marshal(map[string]any{"theme": appearance.Theme, "flatIDs": flatIDs, "routes": db.options(t), "sourceNames": sourceNames, "sourceOrder": t.order(), "aliases": aliases, "desktop": d != nil, "profile": profile, "platform": runtime.GOOS, "arch": runtime.GOARCH, "available": managerAvailable(), "selected": selected, "browse": browse, "query": query})
 	s := &session{desktop: d, host: listener.Addr().String(), path: "/" + hex.EncodeToString(token[:]) + "/",
 		run: command, html: bytes.Replace(html, []byte("/*BRIDGE*/null"), bridge, 1)}
 	if d != nil {
@@ -192,22 +236,35 @@ func (s *session) favorites(w http.ResponseWriter, r *http.Request, endpoint str
 		out.Encode(prefs)
 		return
 	}
+	if endpoint == "recovery" || endpoint == "discard-plan" {
+		_, info := s.pending()
+		if endpoint == "discard-plan" {
+			var input struct{ ID string }
+			if err != nil || json.Unmarshal(raw, &input) != nil || input.ID == "" || input.ID != info.ID {
+				fail("План изменился. Обновите список.")
+				return
+			}
+			if err := os.Remove(s.checkpointPath()); err != nil {
+				fail(err.Error())
+				return
+			}
+			s.plan = nil
+			info = recoverySummary{}
+		}
+		out.Encode(info)
+		return
+	}
 	if endpoint == "favorites-plan" {
 		s.plan = nil
 		var req struct {
-			favoritesRequest
-			ExtraKeys []string `json:"extraKeys"`
+			planInput
+			Resume string `json:"resume"`
 		}
 		if err != nil || json.Unmarshal(raw, &req) != nil {
 			fail("Неверный профиль")
 			return
 		}
-		prefs, e := loadSources()
-		if e != nil {
-			fail(e.Error())
-			return
-		}
-		plan, err := host(s.run).prepare(req.favoritesRequest, req.ExtraKeys, s.store, prefs)
+		plan, err := s.review(req.planInput, req.Resume)
 		if err != nil {
 			fail(err.Error())
 			return
@@ -232,12 +289,20 @@ func (s *session) favorites(w http.ResponseWriter, r *http.Request, endpoint str
 		if i != *req.Index {
 			break
 		}
+		if err := s.checkpointStep(true, false); err != nil {
+			fail("Не удалось сохранить план · " + err.Error())
+			return
+		}
 		run := step.execute
 		step.execute = nil
 		s.installing.Store(true)
 		defer s.installing.Store(false)
 		status, err := run()
-		if errors.Is(err, errAuthCanceled) {
+		s.desktop.record(installHistory(*step, status, err))
+		if saveErr := s.checkpointStep(false, err == nil); saveErr != nil {
+			err = errors.Join(err, fmt.Errorf("проверьте результат шага, не удалось обновить сохранённый план · %w", saveErr))
+		}
+		if errors.Is(err, errAuthCanceled) || errors.Is(err, errAURCanceled) {
 			out.Encode(map[string]any{"error": err.Error(), "canceled": true})
 			return
 		}

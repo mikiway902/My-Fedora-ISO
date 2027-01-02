@@ -1,5 +1,13 @@
 {
-  "date": "2026-12-19",
+  "date": "2027-01-02",
+  "optIn": [
+    "flatpak:io.github.Compass_Browser.Compass",
+    "flatpak:cz.viceverse.serein",
+    "flatpak:ai.storyteller.cadcraft",
+    "flatpak:io.tangencylabs.solidcraft",
+    "flatpak:ai.storyteller.figcraft",
+    "rpm:rudesktop"
+  ],
   "groups": {
     "Браузеры и общение": {
       "flatpak:org.chromium.Chromium": "Chromium",
@@ -151,15 +159,15 @@
   "formerlyManual": [
     "flatpak:io.github.Compass_Browser.Compass",
     "local:discord",
-    "rpm:deepseek-harness"
+    "rpm:deepseek-harness",
+    "rpm:rudesktop",
+    "gnome:quick-settings-audio-panel@rayzeq.github.io",
+    "gnome:ResourceBuzzLite@hridoybuzz.dev"
   ],
   "manual": [
     "rpm:ascon-kompas-study-v25",
     "rpm:ascon-polynom-library-24.0",
-    "local:mathcad15",
-    "rpm:rudesktop",
-    "gnome:quick-settings-audio-panel@rayzeq.github.io",
-    "gnome:ResourceBuzzLite@hridoybuzz.dev"
+    "local:mathcad15"
   ],
   "presets": {
     "rpm:deepseek-harness": {

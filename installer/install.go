@@ -14,6 +14,7 @@ import (
 	"time"
 )
 
+var errAURCanceled = errors.New("Сборка AUR прервана в терминале")
 var errAuthCanceled = errors.New("Запрос прав администратора отменён")
 
 // Only these fields from approved catalogs can reach the package manager.
@@ -42,7 +43,7 @@ func commandEnv(env []string, name string, args ...string) (string, error) {
 	defer cancel()
 	cmd := exec.CommandContext(ctx, name, args...)
 	prepareCommand(cmd)
-	if name == "apt-cache" || name == "apt" || name == "pacman" || name == "paru" || name == "yay" {
+	if name == "lpstat" || name == "mokutil" || name == "gnome-shell" || name == "apt-cache" || name == "apt-get" || name == "apt" || name == "pacman" || name == "paru" || name == "yay" {
 		env = append(env, "LC_ALL=C")
 	}
 	if len(env) > 0 {
@@ -54,6 +55,11 @@ func commandEnv(env []string, name string, args ...string) (string, error) {
 	if err != nil {
 		if ctx.Err() != nil {
 			return "", ctx.Err()
+		}
+		// DNF5 uses exit status 1 for a positive reboot hint. Preserve
+		// the structured answer to distinguish it from a command failure.
+		if name == "dnf5" && slices.Contains(args, "needs-restarting") && exitCode(err) == 1 {
+			return string(out), err
 		}
 		if name == "/usr/bin/pkexec" && exitCode(err) == 126 {
 			return "", errAuthCanceled
@@ -116,6 +122,15 @@ func install(app extra, platform string, run runner) (string, error) {
 		if err != nil {
 			return "", err
 		}
+		found, err = run("winget", "list", "--id", app.Winget, "--exact", "--source", "winget", "--disable-interactivity")
+		if err != nil {
+			return "", fmt.Errorf("не удалось подтвердить установку %s · %w", app.Winget, err)
+		}
+		rows := knownWinGet(found, map[string]string{app.Winget: app.Winget})
+		if len(rows) != 1 {
+			return "", fmt.Errorf("WinGet не подтвердил единственную установленную версию %s. Проверьте раздел «Установленные»", app.Winget)
+		}
+		return "Проверено · " + rows[0].version, nil
 	case "linux":
 		if app.LinuxX64Only && runtime.GOARCH != "amd64" {
 			return "", fmt.Errorf("нет версии для этой архитектуры Linux")
@@ -141,7 +156,6 @@ func install(app extra, platform string, run runner) (string, error) {
 	default:
 		return "", fmt.Errorf("платформа не поддерживается")
 	}
-	return "Установлено", nil
 }
 
 func managerAvailable() bool {

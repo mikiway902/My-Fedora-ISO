@@ -19,15 +19,21 @@ import (
 )
 
 type preferences struct {
-	Self    bool `json:"self"`
-	Startup bool `json:"startup"`
-	ToTray  bool `json:"toTray"`
-	Check   bool `json:"check"`
-	Auto    bool `json:"auto"`
-	Hours   int  `json:"hours"`
+	Notifications bool `json:"notifications"`
+	Self          bool `json:"self"`
+	Startup       bool `json:"startup"`
+	ToTray        bool `json:"toTray"`
+	Check         bool `json:"check"`
+	Auto          bool `json:"auto"`
+	Hours         int  `json:"hours"`
 }
 
 type desktop struct {
+	journalMu                      sync.Mutex
+	journalError                   string
+	notice, lastNotice, noticeID   string
+	noticeSequence                 uint64
+	waiting                        map[string]queuedUpdate
 	self                           selfStatus
 	selfCancel                     context.CancelFunc
 	restarting                     bool
@@ -315,6 +321,8 @@ func (s *session) desktopAPI(w http.ResponseWriter, r *http.Request, endpoint st
 	} else {
 		switch endpoint {
 		case "updates-status":
+		case "updates-cancel-wait":
+			d.waiting = nil
 		case "desktop-self-check":
 			err = d.checkSelf(true)
 		case "desktop-self-restart":
@@ -351,6 +359,7 @@ func (s *session) desktopAPI(w http.ResponseWriter, r *http.Request, endpoint st
 		return
 	}
 	out.Encode(map[string]any{
+		"waiting": d.waitingTitles(), "notice": d.notice, "noticeID": d.noticeID,
 		"version": appVersion, "self": d.self, "selfChecking": d.selfCancel != nil, "restarting": d.restarting,
 		"awaitingReady": d.startupID != "", "saving": s.saving.Load(),
 		"installed": d.installed, "current": d.current, "path": d.exe,

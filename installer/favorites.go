@@ -68,8 +68,11 @@ type favoriteStep struct {
 	execute action
 }
 type favoritePlan struct {
-	Token string         `json:"token"`
-	Steps []favoriteStep `json:"steps"`
+	checkpoint   checkpoint
+	checkpointID string
+	Changed      bool           `json:"changed,omitempty"`
+	Token        string         `json:"token"`
+	Steps        []favoriteStep `json:"steps"`
 }
 
 func (p *favoritePlan) add(title, detail string, fn action) {
@@ -169,10 +172,22 @@ func (t target) prepare(req favoritesRequest, extras []string, store map[string]
 		kind, id, _ := strings.Cut(key, ":")
 		manual := slices.Contains(c.Manual, key)
 		if linux && kind == "gnome" {
-			if _, err := os.Stat(filepath.Join(t.home, ".local/share/gnome-shell/extensions", id, "metadata.json")); err == nil {
+			t.planExtension(p, title, id)
+			continue
+		}
+		if key == ruKey {
+			live, e := t.ruInstalled()
+			if e != nil {
+				skip(key, e)
+				continue
+			}
+			if live != "" {
 				p.installed(title)
 				continue
 			}
+			_, a := t.ruPackage()
+			p.add(title, "rudesktop.ru · "+a.Version+" · SHA256 · Polkit · "+ruWarning, func() (string, error) { return t.installRu("", false) })
+			continue
 		}
 		if linux && (kind == "rpm" || kind == "flatpak") {
 			inventory, invErr := resolver.inventory(kind)
@@ -181,7 +196,17 @@ func (t target) prepare(req favoritesRequest, extras []string, store map[string]
 				if kind == "flatpak" {
 					label = "Flatpak"
 				}
-				p.Steps = append(p.Steps, favoriteStep{title, "Уже установлено · " + label + " · " + id, "installed", nil})
+				detail := "Уже установлено · " + label + " · " + id
+				if kind == "rpm" {
+					if note, ok := asconStatus(id, inventory); note != "" {
+						detail += " · " + inventory[id] + " · " + note
+						if !ok {
+							p.add(title, detail, nil)
+							continue
+						}
+					}
+				}
+				p.Steps = append(p.Steps, favoriteStep{title, detail, "installed", nil})
 				continue
 			}
 			// Standalone bundles have no alternate route for the resolver to check.
@@ -195,7 +220,19 @@ func (t target) prepare(req favoritesRequest, extras []string, store map[string]
 			continue
 		}
 		if manual {
-			p.add(title, "Установите вручную из своего источника", nil)
+			if key == "local:mathcad15" && t.hasMathcad() {
+				p.add(title, "Найден ярлык Wine. Установку и лицензию проверьте в Mathcad.", nil)
+				continue
+			}
+			hint := map[string]string{
+				"rpm:ascon-kompas-study-v25":     "Понадобятся учебный дистрибутив АСКОН v25 и его зависимости. Активируйте лицензию в КОМПАС-3D.",
+				"rpm:ascon-polynom-library-24.0": "Используйте пакет АСКОН ПОЛИНОМ 24.0 вместе с ascon-commons-24.0. Сверьте версию с дистрибутивом КОМПАС-3D.",
+				"local:mathcad15":                "Нужны ваш дистрибутив Mathcad 15 и лицензия. Используйте отдельное окружение Wine или Bottles.",
+			}[key]
+			if hint == "" {
+				hint = "Установите вручную из своего источника"
+			}
+			p.add(title, hint, nil)
 			continue
 		}
 		if len(t.choices(db.Apps[key], sourcePrefs{}, key)) > 0 {
@@ -247,12 +284,6 @@ func (t target) prepare(req favoritesRequest, extras []string, store map[string]
 			} else {
 				p.add(title, "Нет подходящей сборки Flatpak", nil)
 			}
-		case kind == "gnome":
-			if _, err := assets.ReadFile("data/extensions/" + id + "/metadata.json"); err != nil || !t.gnome {
-				p.add(title, "Нужен GNOME и совместимое расширение из снимка", nil)
-				continue
-			}
-			p.add(title, "Расширение GNOME из снимка · без перезаписи", func() (string, error) { return installExtension(id, t.run) })
 		case key == "cli:opencode" && t.arch == "amd64" && r.Packages[id].URL != "":
 			p.verified(title, "GitHub Releases · SHA256 · ~/.local/bin", r.Packages[id], func() (string, error) { return installOpenCode(t.home, r.Packages[id]) })
 		case key == "npm:rea-agents":

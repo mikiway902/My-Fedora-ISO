@@ -169,7 +169,7 @@ def build_window(app):
     checks = {}
     switches = {}
     sections = {}
-    selected = set(ITEMS)
+    selected = set(ITEMS) - set(SNAPSHOT.get("optIn", []))
 
     def update_count():
         scope = EXTRAS if extra_tab.get_active() else ITEMS

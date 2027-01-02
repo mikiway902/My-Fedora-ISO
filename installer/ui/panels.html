@@ -1,0 +1,78 @@
+<main id="profiles-page" class="extra-page" hidden>
+ <header>
+  <div><h1>Профили</h1><p>Соберите набор программ и сохраните его для этого или другого компьютера.</p></div>
+  <div class="actions"><button id="save-current" class="primary">Сохранить профиль</button></div>
+ </header>
+ <div id="profile-summary" class="callout"></div>
+ <div id="profile-tiles" class="tile-grid"></div>
+ <section class="group">
+  <h2>Перенос между компьютерами</h2>
+  <div class="list">
+   <div class="split-row" id="import-row">
+    <div><strong>Из установленных программ</strong><p>Сверить приложения этого компьютера с каталогом и выбрать, что добавить.</p></div>
+    <button id="import-installed">Сверить список</button>
+   </div>
+   <div class="split-row">
+    <div><strong>Сравнить с другим профилем</strong><p>Откройте JSON с другого компьютера или из общей папки. Выберите, какие программы и плагины сохранить при расхождениях.</p></div>
+    <input type="file" id="merge-file" accept=".json,application/json" hidden>
+    <button id="merge-profile">Сравнить…</button>
+   </div>
+  </div>
+  <p class="help">Файлы остаются у вас. После объединения сохраните профиль и откройте его на втором компьютере. Пароли и настройки аккаунтов в профиль не входят.</p>
+ </section>
+</main>
+<main id="history-page" class="extra-page" hidden>
+ <header>
+  <div><h1>Журнал</h1><p>До 500 последних операций за 30 дней на этом компьютере.</p></div>
+  <div class="actions"><button id="history-refresh">Обновить</button></div>
+ </header>
+ <div class="history-filters">
+  <label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6"/></svg><input id="history-query" type="search" aria-label="Поиск по журналу" placeholder="Программа или источник"></label>
+  <select id="history-days" aria-label="Период"><option value="30">30 дней</option><option value="7">7 дней</option><option value="1">За сутки</option></select>
+  <select id="history-action" aria-label="Действие"><option value="">Все действия</option></select>
+  <select id="history-result" aria-label="Результат"><option value="">Все результаты</option></select>
+ </div>
+ <p class="help" id="history-status" role="status"></p>
+ <div class="list" id="history-list"></div>
+</main>
+<main id="hardware-page" class="extra-page" hidden>
+ <header>
+  <div><h1>Оборудование</h1><p>Устройства, драйверы и пакеты прошивок этого компьютера.</p></div>
+  <div class="actions"><button id="hardware-refresh">Проверить ещё раз</button></div>
+ </header>
+ <div class="callout" id="hardware-info" role="status"></div>
+ <div id="device-list"></div>
+ <div id="hardware-notes"></div>
+</main>
+<main id="offline-page" class="extra-page" hidden>
+ <header><div><h1>Офлайн-набор</h1><p>Подготовьте проверенные файлы для установки без сети на Linux той же архитектуры.</p></div></header>
+ <div class="callout"><div><strong>Личный набор в домашнем каталоге</strong><p id="offline-about"></p></div><select id="offline-set" aria-label="Готовый набор"></select><button id="open-offline" class="soft">Проверить набор</button></div>
+ <p id="offline-info" class="help" role="status"></p>
+ <div id="offline-list" class="list"></div>
+ <div class="actions" style="margin-top:16px"><button class="primary" id="prepare-offline">Подготовить…</button></div>
+ <p class="help">Используйте набор для личного переноса. Соблюдайте условия распространения каждой программы. Для зависимостей RPM на целевой Fedora рекомендуется createrepo_c. Лицензионные дистрибутивы АСКОН и Mathcad не включаются.</p>
+</main>
+<dialog id="profile-dialog" aria-labelledby="profile-title">
+ <h2 id="profile-title"></h2>
+ <p id="profile-description"></p>
+ <div id="profile-issues"></div>
+ <div id="profile-lines"></div>
+ <p id="profile-count" role="status"></p>
+ <footer>
+  <label id="profile-append-row"><input type="checkbox" id="profile-append">Добавить к текущему выбору</label>
+  <button id="profile-cancel">Отмена</button>
+  <button class="primary" id="profile-apply">Применить</button>
+ </footer>
+</dialog>
+<dialog id="art-dialog" aria-labelledby="shot-title">
+ <h2 id="shot-title"></h2>
+ <p id="shot-summary"></p>
+ <img id="shot-image" hidden alt="">
+ <p id="shot-source" role="status"></p>
+ <footer><button id="shot-close">Закрыть</button><button class="primary" id="shot-load">Показать снимок</button></footer>
+</dialog>
+<dialog id="offline-dialog" aria-labelledby="offline-title">
+ <h2 id="offline-title"></h2><p id="offline-message" role="status"></p>
+ <ul id="offline-steps"></ul><div id="offline-progress" class="progress-line" hidden></div>
+ <footer><button id="offline-close">Отмена</button><button class="primary" id="offline-confirm">Подтвердить</button></footer>
+</dialog>

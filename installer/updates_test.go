@@ -110,7 +110,7 @@ func TestUpdateWinGet(t *testing.T) {
 		t.Fatal(r)
 	}
 	r.apply(run, nil, true)
-	if !slices.Equal(changed, []string{"upgrade --id Microsoft.VisualStudioCode --exact --source winget --scope user --disable-interactivity --silent"}) || len(r.Items) != 2 || len(r.Errors) != 1 || len(r.Applied) != 0 {
+	if !slices.Equal(changed, []string{"upgrade --id Microsoft.VisualStudioCode --exact --source winget --scope user --version 1.2 --disable-interactivity --silent"}) || len(r.Items) != 2 || len(r.Errors) != 1 || len(r.Applied) != 0 {
 		t.Fatal(r, changed)
 	}
 }
